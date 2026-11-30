@@ -376,6 +376,39 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const mapElRef = useRef(null);
   const mapRef = useRef(null);
   const hoverPopupRef = useRef(null);
+  // 시점 비교가 열리면 가운데 선을 좌우로 한 번 움직여 보여 주고, '좌우로 비교' 말풍선을 몇 초 띄운다. 직접 끌기 시작하면 바로 멈춘다.
+  const [cmpHint, setCmpHint] = useState(false);
+  const cmpHintStopRef = useRef(null);
+  useEffect(() => {
+    if (!state.compareOpen) { setCmpHint(false); return undefined; }
+    let raf = 0;
+    let stopped = false;
+    const base = stateRef.current.swipeX;
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      cancelAnimationFrame(raf); clearTimeout(startT); clearTimeout(hideT);
+      cmpHintStopRef.current = null;
+      setCmpHint(false);
+    };
+    cmpHintStopRef.current = stop;
+    setCmpHint(true);
+    const hideT = setTimeout(stop, 4500);
+    const startT = setTimeout(() => {
+      if (reduce || stopped) return;
+      const DUR = 2200, AMP = 18;
+      const t0 = performance.now();
+      const tick = (now) => {
+        if (stopped) return;
+        const t = Math.min(1, (now - t0) / DUR);
+        patch({ swipeX: Math.max(4, Math.min(96, base + AMP * Math.sin(2 * Math.PI * t))) });
+        if (t < 1) raf = requestAnimationFrame(tick); else patch({ swipeX: base });
+      };
+      raf = requestAnimationFrame(tick);
+    }, 600);
+    return stop;
+  }, [state.compareOpen]);
   const detailPopupRef = useRef(null);
   const popupReopenRef = useRef(null);
   const markerPosRef = useRef({});
@@ -1018,12 +1051,15 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
   const toggleCompare = () => {
     // 비교를 열 때는 열려 있던 오른쪽 상세 패널과 지도 팝업을 닫는다.
+    let pick = null;
     if (!stateRef.current.compareOpen) {
+      // 선택해 둔 자료(상세 패널이 열렸거나 목록에서 눌러 둔 것)가 있으면 그 위치의 비교로 연다.
+      pick = comparePickFor(itemById(stateRef.current.drawerId || stateRef.current.activeId));
       if (stateRef.current.drawerId) closeDrawer();
       if (detailPopupRef.current) { detailPopupRef.current.remove(); detailPopupRef.current = null; }
       if (hoverPopupRef.current) { hoverPopupRef.current.remove(); hoverPopupRef.current = null; }
     }
-    patch((s) => ({ compareOpen: !s.compareOpen }));
+    patch((s) => ({ ...(pick || {}), compareOpen: !s.compareOpen }));
   };
 
   // 이벤트의 '전후 비교'로 열린 경우, 닫으면 그 이벤트 드로어로 되돌아간다.
@@ -1039,6 +1075,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
   const beginSwipe = (e) => {
     if (e && e.preventDefault) e.preventDefault();
+    if (cmpHintStopRef.current) cmpHintStopRef.current();
     const move = (ev) => {
       const el = document.getElementById('cmp-swipe');
       if (!el) return;
@@ -2179,8 +2216,14 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                 <div onPointerDown={beginSwipe} style={{ position: 'absolute', top: 0, bottom: 0, left: `${s.swipeX}%`, width: 0, zIndex: 4, cursor: 'ew-resize', touchAction: 'none' }}>
                   <div style={{ position: 'absolute', top: 0, bottom: 0, left: -1.5, width: 3, background: 'rgba(255,255,255,0.92)', boxShadow: '0 0 8px rgba(0,0,0,0.45)' }} />
                   <div style={{ position: 'absolute', top: '50%', left: -19, width: 38, height: 38, transform: 'translateY(-50%)', borderRadius: '50%', background: '#fff', boxShadow: '0 2px 12px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ant-primary)' }}>
-                    <Icon name="IconSwapRightOutlined" size={19} />
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'block' }}><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" /></svg>
                   </div>
+                  {cmpHint && (
+                    <div role="status" style={{ position: 'absolute', top: 'calc(50% - 62px)', left: 0, transform: 'translateX(-50%)', whiteSpace: 'nowrap', pointerEvents: 'none', background: 'rgba(0,0,0,0.82)', color: '#fff', fontSize: 12, fontWeight: 600, padding: '7px 12px', borderRadius: 8, boxShadow: '0 2px 10px rgba(0,0,0,0.35)' }}>
+                      좌우로 비교
+                      <span style={{ position: 'absolute', left: '50%', bottom: -4, width: 8, height: 8, background: 'rgba(0,0,0,0.82)', transform: 'translateX(-50%) rotate(45deg)' }} />
+                    </div>
+                  )}
                 </div>
                 <button onClick={closeCompare} style={{ position: 'absolute', top: 14, right: 14, zIndex: 5, display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 16px', border: 'none', borderRadius: 8, background: '#fff', color: 'var(--ant-text)', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 2px 12px rgba(0,0,0,0.45)', transition: 'background .15s, color .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--ant-primary)'; e.currentTarget.style.color = '#fff'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--ant-text)'; }}>
                   <Icon name="IconCloseOutlined" size={14} />비교 닫기
