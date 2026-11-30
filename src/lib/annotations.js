@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import { ITEMS } from '../data/explorerData';
 import { readStore, writeStore } from './serverStore';
-import { isAdmin, onAdminChange } from './auth';
+import { AUTH_REQUIRED, isAdmin, isLoggedIn, onAdminChange } from './auth';
 import layerMemo from '../assets/annotation/layer-memo.svg';
 import layerPhoto from '../assets/annotation/layer-photo.svg';
 import layerPano from '../assets/annotation/layer-panorama.svg';
@@ -66,7 +66,7 @@ let snapshotMerged = false;
 function persist() {
   let ok = true;
   try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { ok = false; }
-  if (serverOn) { writeStore('annotations', list); return true; } // 서버가 원본이라 브라우저 저장소 용량이 차도 저장은 된다
+  if (serverOn || AUTH_REQUIRED) { writeStore('annotations', list); return true; } // 서버가 원본이라 브라우저 저장소 용량이 차도 저장은 된다
   return ok;
 }
 async function syncFromServer() {
@@ -81,7 +81,7 @@ async function syncFromServer() {
     return;
   }
   serverOn = true;
-  if (r.data === undefined) { if (list.length) writeStore('annotations', list); return; } // 서버가 비어 있으면 이 브라우저의 메모로 채운다
+  if (r.data === undefined) { if (list.length && isAdmin()) writeStore('annotations', list); return; } // 서버가 비어 있으면 이 브라우저의 메모로 채운다
   if (!Array.isArray(r.data)) return;
   if (JSON.stringify(r.data) !== JSON.stringify(list)) {
     list = r.data;
@@ -90,8 +90,12 @@ async function syncFromServer() {
   }
 }
 syncFromServer();
-// 로그인하면 비공개 메모까지 다시 받고, 로그아웃하면 이 브라우저에 남은 비공개 메모를 치운다.
+// 로그인하면 (관리자는 비공개 메모까지) 다시 받고, 로그아웃하면 이 브라우저에 남은 메모를 치운다(서버가 있으면 로그인해야 보이므로 전부, 아니면 비공개만).
 onAdminChange(() => {
+  if (AUTH_REQUIRED && !isLoggedIn()) {
+    if (list.length) { list = []; try { localStorage.removeItem(KEY); } catch { /* 캐시일 뿐 */ } emit(); }
+    return;
+  }
   if (!isAdmin()) {
     const pub = list.filter((a) => a.visibility === 'public');
     if (pub.length !== list.length) { list = pub; try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* 캐시일 뿐 */ } emit(); }
@@ -111,6 +115,7 @@ export function useAnnotations() {
 
 // Returns false when the browser storage quota rejects the write (big photos).
 export function saveAnnotation(a) {
+  if (!isAdmin()) return false; // 로그인한 관리자만(서버도 같은 이유로 거부한다)
   const prev = list;
   const i = list.findIndex((x) => x.id === a.id);
   list = i >= 0 ? list.map((x) => (x.id === a.id ? a : x)) : [...list, a];
@@ -119,6 +124,7 @@ export function saveAnnotation(a) {
   return true;
 }
 export function deleteAnnotation(id) {
+  if (!isAdmin()) return;
   list = list.filter((x) => x.id !== id);
   persist();
   emit();

@@ -4,6 +4,7 @@ import Icon from '../components/Icon';
 import Logo from '../components/Logo';
 import ConfirmDialog from '../components/ConfirmDialog';
 import AdminButton from '../components/AdminButton';
+import { onStoreError } from '../lib/serverStore';
 import { saveItemStatus } from '../lib/itemStatus';
 import { saveItemEdits } from '../lib/itemEdits';
 import { MemoThumb } from '../components/AnnotationPanel';
@@ -102,6 +103,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => setToast(null), 2200);
   };
+  useEffect(() => onStoreError((name, reason) => showToast(reason === 413 ? '저장 용량이 너무 커서 서버에 저장하지 못했습니다 · 사진 수를 줄여 주세요' : reason === 'offline' ? '서버에 연결하지 못했습니다 · 연결되면 자동으로 다시 저장합니다' : '서버에 저장하지 못했습니다')), []); // 서버에 저장하지 못했을 때 알린다
 
   // ── Project ──────────────────────────────────────────────
   const pick = (name) => { setSelected(name); setDraft(makeCollDraft(name)); setCollAdd(false); setCollItemQuery(''); };

@@ -1,6 +1,7 @@
 // 아이템 공개 여부(status: 'published' | 'draft')를 저장해 새로고침해도, (개발 서버가 있으면) 다른 브라우저에서도 유지한다.
 // 아이템 id 는 엑셀을 다시 가져오면 바뀔 수 있어 공간·제목·날짜로 키를 만든다.
 import { readStore, writeStore } from './serverStore';
+import { AUTH_REQUIRED, isAdmin } from './auth';
 
 const KEY = 'sams.itemStatus.v1';
 const keyOf = (it) => it._key || `${it.space}|${it.title}|${it.date}`; // 제목을 고쳐도 키가 변하지 않게 원래 값(_key)을 쓴다
@@ -21,7 +22,7 @@ export async function loadItemStatus() {
     return;
   }
   serverOn = true;
-  if (r.data === undefined) { if (Object.keys(map).length) writeStore('itemStatus', map); return; }
+  if (r.data === undefined) { if (Object.keys(map).length && isAdmin()) writeStore('itemStatus', map); return; }
   if (r.data && typeof r.data === 'object' && !Array.isArray(r.data)) {
     map = r.data;
     try { localStorage.setItem(KEY, JSON.stringify(map)); } catch { /* 캐시일 뿐 */ }
@@ -33,8 +34,9 @@ export function applyStoredStatus(items) {
 }
 
 export function saveItemStatus(it, status) {
+  if (!isAdmin()) return; // 로그인한 관리자만(서버도 같은 이유로 거부한다)
   it.status = status;
   map = { ...map, [keyOf(it)]: status };
   try { localStorage.setItem(KEY, JSON.stringify(map)); } catch { /* 저장소를 못 쓰면 서버·이번 화면에서만 유지 */ }
-  if (serverOn) writeStore('itemStatus', map);
+  if (serverOn || AUTH_REQUIRED) writeStore('itemStatus', map); // 서버가 있는 배포는 읽기에 실패했어도 쓰기는 서버로 보낸다(실패하면 보관해 두고 다시 시도)
 }

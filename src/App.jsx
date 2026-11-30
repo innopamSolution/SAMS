@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import Explorer from './pages/Explorer';
 import DataManagement from './pages/DataManagement';
 import { loadSpatialLogData } from './data/spatiallog';
-import { useAdmin } from './lib/auth';
+import LoginPage from './components/LoginPage';
+import { AUTH_REQUIRED, useAdmin, useLoggedIn } from './lib/auth';
 
 export default function App() {
   // 두 화면 모두 mount를 유지한다. 관리에서 지도로 건너갔다 돌아와도 편집 중이던
@@ -15,6 +16,8 @@ export default function App() {
   const [focus, setFocus] = useState(null);
   const [manageFocus, setManageFocus] = useState(null);
   const admin = useAdmin();
+  const loggedIn = useLoggedIn();
+  const gated = AUTH_REQUIRED && !loggedIn; // 저장소 서버가 있으면 로그인해야 앱을 볼 수 있다
   const [resetTick, setResetTick] = useState(0); // 로고를 눌러 탐색 화면을 처음 상태로 돌릴 때마다 올린다
 
   // 데이터는 Spatial Log API 에서 받아온다. 받아오기 전에 화면을 그리면
@@ -22,12 +25,14 @@ export default function App() {
   const [load, setLoad] = useState({ state: 'loading', error: null });
 
   useEffect(() => {
+    if (gated) return undefined; // 로그인한 뒤에 받는다
     let alive = true;
+    setLoad({ state: 'loading', error: null });
     loadSpatialLogData()
       .then(() => { if (alive) setLoad({ state: 'ready', error: null }); })
       .catch((e) => { if (alive) setLoad({ state: 'error', error: String(e.message || e) }); });
     return () => { alive = false; };
-  }, []);
+  }, [gated]);
 
   // 로그아웃하면(또는 로그인하지 않았으면) 관리 화면을 벗어난다.
   useEffect(() => { if (!admin && page === 'manage') setPage('explorer'); }, [admin, page]);
@@ -41,6 +46,8 @@ export default function App() {
     setManageFocus(name === 'manage' ? req : null);
     setPage(name);
   };
+
+  if (gated) return <LoginPage />;
 
   if (load.state !== 'ready') {
     return (
