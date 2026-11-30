@@ -35,7 +35,7 @@ const PIPE = [
   { id: 'bundle', label: '파일을 아이템으로 묶는 중' },
   { id: 'detect', label: '선택한 유형 확인 중' },
   { id: 'extract', label: '파일에서 메타데이터 읽는 중' },
-  { id: 'inherit', label: 'Project 기본값 채우는 중' },
+  { id: 'inherit', label: '프로젝트 기본값 채우는 중' },
   { id: 'suggest', label: '연관 아이템 찾는 중' },
   { id: 'thumbnail', label: '미리보기 만드는 중' },
 ];
@@ -113,8 +113,8 @@ export default function DataManagement({ onNavigate, focus = null }) {
 
   const saveColl = () => {
     const name = draft.name.trim();
-    if (!name) { showToast('Project 이름을 입력하세요'); return; }
-    if (name !== draft.orig && PROJECTS.includes(name)) { showToast('같은 이름의 Project가 이미 있습니다'); return; }
+    if (!name) { showToast('프로젝트 이름을 입력하세요'); return; }
+    if (name !== draft.orig && PROJECTS.includes(name)) { showToast('같은 이름의 프로젝트가 이미 있습니다'); return; }
     if (draft.orig == null) {
       PROJECTS.push(name);
       COLLECTIONS[name] = { desc: draft.desc };
@@ -139,7 +139,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
 
   const deleteColl = () => {
     if (draft.orig == null) { pick(collNames()[0] || null); return; }
-    ask(`"${draft.orig}" Project를 삭제할까요?`, () => doDeleteColl(), { detail: '담긴 아이템 자체는 삭제되지 않습니다.' });
+    ask(`"${draft.orig}" 프로젝트를 삭제할까요?`, () => doDeleteColl(), { detail: '담긴 아이템 자체는 삭제되지 않습니다.' });
   };
 
   const doDeleteColl = () => {
@@ -151,7 +151,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
     setSelected(next);
     setDraft(makeCollDraft(next));
     bump();
-    showToast('Project가 삭제되었습니다');
+    showToast('프로젝트가 삭제되었습니다');
   };
 
   // ── 데이터 아이템 ────────────────────────────────────────
@@ -185,7 +185,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
   // Project의 담긴 아이템 → 그 아이템 편집기. Project draft 는 손대지 않아
   // 되돌아왔을 때 편집 중이던 제목·설명·담긴 목록이 그대로 남는다.
   const openItemFromCollection = (id) => {
-    setBackToColl(draft.orig || draft.name.trim() || 'Project');
+    setBackToColl(draft.orig || draft.name.trim() || '프로젝트');
     setTab('items');
     pickItem(id);
   };
@@ -472,7 +472,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
               <span style={{ position: 'absolute', left: 8, display: 'flex', color: 'var(--ant-text-tertiary)', pointerEvents: 'none' }}>
                 <Icon name="IconSearchOutlined" size={14} />
               </span>
-              <input value={sideQuery} onChange={(e) => setSideQuery(e.target.value)} placeholder="Project · 아이템 검색"
+              <input value={sideQuery} onChange={(e) => setSideQuery(e.target.value)} placeholder="프로젝트 · 아이템 검색"
                 style={{ width: '100%', height: 32, padding: '0 28px', borderRadius: 8, border: '1px solid var(--ant-border)', background: 'var(--ant-bg)', fontSize: 12, fontFamily: 'inherit', outline: 'none', color: 'var(--ant-text)' }} />
               {!!sideQuery && (
                 <span onClick={() => setSideQuery('')} style={{ position: 'absolute', right: 8, color: 'var(--ant-text-tertiary)', display: 'flex', cursor: 'pointer' }}>
@@ -482,7 +482,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
             </div>
           </div>
           <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--ant-border-secondary)', display: 'flex', gap: 8 }}>
-            {[['collections', `Project ${collNames().length}`], ['items', `아이템 ${ITEMS.length}`], ['annotations', `메모 ${annotations.length}`]].map(([key, lbl]) => {
+            {[['collections', `프로젝트 ${collNames().length}`], ['items', `아이템 ${ITEMS.length}`], ['annotations', `메모 ${annotations.length}`]].map(([key, lbl]) => {
               const on = tab === key;
               return (
                 <button key={key} onClick={() => setTab(key)} style={{ flex: 1, height: 32, borderRadius: 8, border: 'none', background: on ? '#ECEEFC' : 'transparent', color: on ? 'var(--ant-text-heading)' : 'var(--ant-text-secondary)', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
@@ -534,7 +534,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
             <>
               <div style={{ padding: '12px 16px', display: 'flex', justifyContent: 'flex-end' }}>
                 <button onClick={startNew} style={{ height: 28, padding: '0 12px', borderRadius: 14, border: '1px solid var(--ant-primary)', background: 'var(--ant-bg)', color: 'var(--ant-primary)', fontSize: 12, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
-                  + 새 Project
+                  + 새 프로젝트
                 </button>
               </div>
               <div style={{ flex: 1, overflowY: 'auto', padding: '0 8px 8px' }}>
@@ -552,7 +552,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                 })}
                 {draft.orig == null && (
                   <div style={{ padding: '12px', borderRadius: 8, background: '#ECEEFC' }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ant-primary)' }}>{draft.name.trim() || '새 Project'}</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ant-primary)' }}>{draft.name.trim() || '새 프로젝트'}</div>
                     <div style={{ marginTop: 4, fontSize: 11.5, color: 'var(--ant-text-tertiary)' }}>작성 중 · 아이템 {draftCount}건</div>
                   </div>
                 )}
@@ -762,14 +762,14 @@ export default function DataManagement({ onNavigate, focus = null }) {
 
           {tab === 'collections' && (
             <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 24px 40px' }}>
-              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>{draft.orig == null ? '새 Project 만들기' : draft.orig}</div>
+              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>{draft.orig == null ? '새 프로젝트 만들기' : draft.orig}</div>
 
               <div style={label}>제목</div>
-              <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Project 이름"
+              <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="프로젝트 이름"
                 style={{ ...field, height: 36, padding: '0 12px' }} />
 
               <div style={{ ...label, marginTop: 20 }}>설명</div>
-              <textarea value={draft.desc} onChange={(e) => setDraft({ ...draft, desc: e.target.value })} placeholder="Project 설명" rows={3}
+              <textarea value={draft.desc} onChange={(e) => setDraft({ ...draft, desc: e.target.value })} placeholder="프로젝트 설명" rows={3}
                 style={{ ...field, padding: '8px 12px', resize: 'vertical', lineHeight: 1.6 }} />
 
               <div style={{ ...label, marginTop: 20 }}>담긴 아이템 <span style={{ fontWeight: 500, color: 'var(--ant-text-quaternary)' }}>· {draftCount}건</span></div>
@@ -793,7 +793,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                                 <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.title}</div>
                                 <div style={{ fontSize: 11.5, color: 'var(--ant-text-tertiary)' }}>{c.label} · {it.date} · {it.size}</div>
                               </div>
-                              <span onClick={(e) => { e.stopPropagation(); setDraft({ ...draft, members: { ...draft.members, [it.id]: false } }); }} title="Project에서 제외"
+                              <span onClick={(e) => { e.stopPropagation(); setDraft({ ...draft, members: { ...draft.members, [it.id]: false } }); }} title="프로젝트에서 제외"
                                 style={{ flex: 'none', display: 'flex', alignItems: 'center', padding: '4px', color: 'var(--ant-text-tertiary)', cursor: 'pointer' }}>
                                 <Icon name="IconCloseOutlined" size={12} />
                               </span>
@@ -814,7 +814,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                       return (
                         <div style={{ background: 'var(--ant-bg)', border: '1px solid var(--ant-border)', borderRadius: 12, padding: 8 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-                            <span style={{ flex: 1, fontSize: 11, fontWeight: 700, color: 'var(--ant-text-secondary)' }}>이 Project에 담을 아이템을 선택하세요</span>
+                            <span style={{ flex: 1, fontSize: 11, fontWeight: 700, color: 'var(--ant-text-secondary)' }}>이 프로젝트에 담을 아이템을 선택하세요</span>
                             <button onClick={() => { setCollAdd(false); setCollItemQuery(''); }} style={{ height: 24, padding: '0 8px', border: 'none', background: 'transparent', color: 'var(--ant-text-tertiary)', fontSize: 12, fontFamily: 'inherit', cursor: 'pointer' }}>닫기</button>
                           </div>
                           <input autoFocus value={collItemQuery} onChange={(e) => setCollItemQuery(e.target.value)} placeholder="제목 · 공간 · 유형 검색"
@@ -838,7 +838,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                             })}
                             {matched.length === 0 && (
                               <div style={{ padding: '12px 8px', fontSize: 12, color: 'var(--ant-text-tertiary)' }}>
-                                {candidates.length === 0 ? '모든 아이템이 이미 이 Project에 담겨 있습니다.' : '검색 결과가 없습니다.'}
+                                {candidates.length === 0 ? '모든 아이템이 이미 이 프로젝트에 담겨 있습니다.' : '검색 결과가 없습니다.'}
                               </div>
                             )}
                           </div>
@@ -986,10 +986,10 @@ export default function DataManagement({ onNavigate, focus = null }) {
                 if (colls.length === 0) return null;
                 return (
                   <>
-                    <div style={{ ...label, marginTop: 20 }}>연결된 Project <span style={{ fontWeight: 500, color: 'var(--ant-text-quaternary)' }}>· {colls.length}개 · Project 탭에서 편집</span></div>
+                    <div style={{ ...label, marginTop: 20 }}>연결된 프로젝트 <span style={{ fontWeight: 500, color: 'var(--ant-text-quaternary)' }}>· {colls.length}개 · 프로젝트 탭에서 편집</span></div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                       {colls.map((n) => (
-                        <span key={n} onClick={() => { setTab('collections'); pick(n); }} title="Project 탭에서 열기"
+                        <span key={n} onClick={() => { setTab('collections'); pick(n); }} title="프로젝트 탭에서 열기"
                           style={{ display: 'inline-flex', alignItems: 'center', height: 28, padding: '0 12px', borderRadius: 14, border: '1px solid var(--ant-border)', background: 'var(--ant-fill-quaternary)', color: 'var(--ant-text-secondary)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>
                           {n}
                         </span>
@@ -1246,7 +1246,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                         </div>
                         <div style={{ display: 'flex', gap: 12, marginTop: 8, fontSize: 11, color: 'var(--ant-text-tertiary)' }}>
                           <span><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: 'var(--ant-success)', marginRight: 4 }} />파일에서 {fromFiles}</span>
-                          {fromColl > 0 && <span><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: 'var(--ant-primary)', marginRight: 4 }} />Project에서 {fromColl}</span>}
+                          {fromColl > 0 && <span><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: 'var(--ant-primary)', marginRight: 4 }} />프로젝트에서 {fromColl}</span>}
                           {needs > 0 && <span><span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: 'var(--ant-warning)', marginRight: 4 }} />직접 입력 {needs}</span>}
                         </div>
                       </div>
@@ -1259,7 +1259,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                       <textarea value={itemDraft.desc} onChange={(e) => setItemDraft({ ...itemDraft, desc: e.target.value })} placeholder="6개월 뒤에 못 알아볼 것 같으면 한 줄 남겨두세요" rows={2}
                         style={{ ...field, padding: '8px 12px', resize: 'vertical', lineHeight: 1.6 }} />
 
-                      <div style={{ ...label, marginTop: 20 }}>Project 연결 <span style={{ fontWeight: 500, color: 'var(--ant-text-quaternary)' }}>· {linkedCnt}개 · 없어도 등록됩니다</span></div>
+                      <div style={{ ...label, marginTop: 20 }}>프로젝트 연결 <span style={{ fontWeight: 500, color: 'var(--ant-text-quaternary)' }}>· {linkedCnt}개 · 없어도 등록됩니다</span></div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                         {collNames().map((n) => {
                           const on = !!itemDraft.colls[n];
