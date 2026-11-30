@@ -153,6 +153,16 @@ const ENABLE_3D_MEMO = false;
 const SHOW_COMMENTS = false;
 const COMPARE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>';
 
+// 시점 비교의 A·B 선택 박스. 기본 화살표를 없애고 오른쪽에서 충분히 띄운 화살표를 직접 그린다. 테두리는 A·B 색으로 구분한다.
+const CmpSelect = ({ color, value, onChange, children }) => (
+  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', minWidth: 0, maxWidth: 320 }}>
+    <select value={value} onChange={onChange} style={{ height: 36, maxWidth: '100%', boxSizing: 'border-box', border: `2px solid ${color}`, borderRadius: 8, padding: '0 36px 0 12px', fontSize: 12.5, fontWeight: 600, fontFamily: 'inherit', color: 'var(--ant-text)', background: '#fff', appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer', outline: 'none', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
+      {children}
+    </select>
+    <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color, display: 'flex' }}><Icon name="IconDownOutlined" size={11} /></span>
+  </div>
+);
+
 const FlagGlyph = ({ color, size = 28 }) => (
   <svg width={Math.round(size * 0.8)} height={size} viewBox="0 0 48 60" style={{ flex: 'none', display: 'block' }}>
     <g strokeLinejoin="round" strokeLinecap="round">
