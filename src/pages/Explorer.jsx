@@ -1453,7 +1453,8 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const richest = Object.values(bySite).sort((x, y) => y.length - x.length)[0];
     const def = richest.length >= 2 ? [richest[0], richest[richest.length - 1]] : [nodes[0], nodes[nodes.length - 1]];
     const a = nodes.find((n) => n.id === idA) || def[0];
-    const same = nodes.filter((n) => n.item.space === a.item.space);
+    // 성수 클러스터 드론은 그 일대(HQ 등 각 공간 포함)를 모두 덮으므로, 어느 공간이든 같은 위치의 다른 시기 비교 대상이 된다.
+    const same = nodes.filter((n) => n.item.space === a.item.space || n.item.space === DRONE_SPACE);
     const candidatesB = same.length >= 2 ? same : nodes;
     const b = candidatesB.find((n) => n.id === idB && n.id !== a.id) || [...candidatesB].reverse().find((n) => n.id !== a.id) || candidatesB[0];
     return { a, b, candidatesB };
