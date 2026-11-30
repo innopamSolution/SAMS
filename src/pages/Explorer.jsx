@@ -155,8 +155,8 @@ const COMPARE_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"
 
 // 시점 비교의 A·B 선택 박스. 기본 화살표를 없애고 오른쪽에서 충분히 띄운 화살표를 직접 그린다. 테두리는 A·B 색으로 구분한다.
 const CmpSelect = ({ color, value, onChange, children }) => (
-  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', minWidth: 0, maxWidth: 320 }}>
-    <select value={value} onChange={onChange} style={{ height: 36, maxWidth: '100%', boxSizing: 'border-box', border: `2px solid ${color}`, borderRadius: 8, padding: '0 36px 0 12px', fontSize: 12.5, fontWeight: 600, fontFamily: 'inherit', color: 'var(--ant-text)', background: '#fff', appearance: 'none', WebkitAppearance: 'none', cursor: 'pointer', outline: 'none', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
+  <div style={{ position: 'relative', display: 'flex', alignItems: 'center', minWidth: 0, maxWidth: 320, flex: '0 1 auto' }}>
+    <select value={value} onChange={onChange} style={{ height: 36, maxWidth: '100%', boxSizing: 'border-box', border: `2px solid ${color}`, borderRadius: 8, padding: '0 36px 0 12px', fontSize: 12.5, fontWeight: 600, fontFamily: 'inherit', color: 'var(--ant-text)', background: '#fff', appearance: 'none', WebkitAppearance: 'none', textOverflow: 'ellipsis', cursor: 'pointer', outline: 'none', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
       {children}
     </select>
     <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color, display: 'flex' }}><Icon name="IconDownOutlined" size={11} /></span>
@@ -2182,22 +2182,26 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                     <Icon name="IconSwapRightOutlined" size={19} />
                   </div>
                 </div>
-                <button onClick={closeCompare} style={{ position: 'absolute', top: 60, right: 14, zIndex: 5, display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 16px', border: 'none', borderRadius: 8, background: '#fff', color: 'var(--ant-text)', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 2px 12px rgba(0,0,0,0.45)', transition: 'background .15s, color .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--ant-primary)'; e.currentTarget.style.color = '#fff'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--ant-text)'; }}>
+                <button onClick={closeCompare} style={{ position: 'absolute', top: 14, right: 14, zIndex: 5, display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 16px', border: 'none', borderRadius: 8, background: '#fff', color: 'var(--ant-text)', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 2px 12px rgba(0,0,0,0.45)', transition: 'background .15s, color .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--ant-primary)'; e.currentTarget.style.color = '#fff'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--ant-text)'; }}>
                   <Icon name="IconCloseOutlined" size={14} />비교 닫기
                 </button>
-                <div style={{ position: 'absolute', top: 14, left: 14, zIndex: 5, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ position: 'absolute', top: 14, left: 14, zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, maxWidth: `calc(${s.swipeX}% - 28px)` }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: 'var(--ant-primary)', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>A</span>
                   <CmpSelect color="var(--ant-primary)" value={cmpNodeA.id} onChange={(e) => patch({ compareA: e.target.value })}>
                     {cmpNodesAll.map((n) => <option key={n.id} value={n.id}>{cmpNodeName(n)}</option>)}
                   </CmpSelect>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#fff', background: 'rgba(0,0,0,0.6)', padding: '6px 10px', borderRadius: 20, whiteSpace: 'nowrap' }}>{cmpPtsLabel(cmpNodeA)}</span>
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#fff', background: 'rgba(0,0,0,0.6)', padding: '6px 10px', borderRadius: 20, whiteSpace: 'nowrap', marginLeft: 32, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cmpPtsLabel(cmpNodeA)}</span>
                 </div>
-                <div style={{ position: 'absolute', top: 14, left: `calc(${s.swipeX}% + 14px)`, zIndex: 5, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ position: 'absolute', top: 14, left: `calc(${s.swipeX}% + 14px)`, zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, maxWidth: `max(120px, calc(${100 - s.swipeX}% - 14px - 126px))` }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: '#722ed1', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>B</span>
                   <CmpSelect color="#722ed1" value={cmpNodeB.id} onChange={(e) => patch({ compareB: e.target.value })}>
                     {cmpCandidatesB.map((n) => <option key={n.id} value={n.id}>{cmpNodeName(n)}</option>)}
                   </CmpSelect>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#fff', background: 'rgba(0,0,0,0.6)', padding: '6px 10px', borderRadius: 20, whiteSpace: 'nowrap' }}>{cmpPtsLabel(cmpNodeB)}</span>
+                  </div>
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#fff', background: 'rgba(0,0,0,0.6)', padding: '6px 10px', borderRadius: 20, whiteSpace: 'nowrap', marginLeft: 32, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cmpPtsLabel(cmpNodeB)}</span>
                 </div>
               </div>
             </div>
