@@ -2184,9 +2184,9 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                 </div>
                 <div style={{ position: 'absolute', top: 14, left: `calc(${s.swipeX}% + 14px)`, zIndex: 5, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: '#722ed1', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>B</span>
-                  <select value={cmpNodeB.id} onChange={(e) => patch({ compareB: e.target.value })} style={{ height: 32, maxWidth: 320, border: 'none', borderRadius: 8, padding: '0 10px', fontSize: 12, fontFamily: 'inherit', color: 'var(--ant-text)', background: 'rgba(255,255,255,0.96)', cursor: 'pointer', boxShadow: '0 2px 10px rgba(0,0,0,0.3)' }}>
+                  <CmpSelect color="#722ed1" value={cmpNodeB.id} onChange={(e) => patch({ compareB: e.target.value })}>
                     {cmpCandidatesB.map((n) => <option key={n.id} value={n.id}>{cmpNodeName(n)}</option>)}
-                  </select>
+                  </CmpSelect>
                   <span style={{ fontSize: 11, fontWeight: 600, color: '#fff', background: 'rgba(0,0,0,0.6)', padding: '6px 10px', borderRadius: 20, whiteSpace: 'nowrap' }}>{cmpPtsLabel(cmpNodeB)}</span>
                 </div>
               </div>
