@@ -280,6 +280,22 @@ function cmpNodeLngLat(node) {
   return node.item ? [node.item.lng, node.item.lat] : structLngLat(node.struct);
 }
 
+// 선택한 자료에 맞는 비교 A·B 를 정한다. 못 정하면 null(기존 기본 비교로 연다).
+//  · 이벤트(전후 비교가 연결된 것): 그 전·후 자료
+//  · 3D 자료(비교 가능): 그 자료를 A 로, B 는 같은 공간의 다른 자료(resolveCompare 가 고른다)
+//  · 그 밖의 자료(사진·문서 등): 같은 공간의 3D 자료 중 날짜가 가장 가까운 것을 A 로
+function comparePickFor(it) {
+  if (!it) return null;
+  if (it.cat === 'event') return it.compare ? { compareA: it.compare.beforeId, compareB: it.compare.afterId } : null;
+  const nodes = comparableNodes();
+  if (nodes.some((n) => n.id === it.id)) return { compareA: it.id, compareB: null };
+  const same = nodes.filter((n) => n.item.space && n.item.space === it.space);
+  if (same.length < 2) return null;
+  const t = (d) => new Date(String(d).replace(/\./g, '-')).getTime() || 0;
+  const near = same.slice().sort((x, y) => Math.abs(t(x.date) - t(it.date)) - Math.abs(t(y.date) - t(it.date)))[0];
+  return { compareA: near.id, compareB: null };
+}
+
 function cmpPtsLabel(node) {
   return node.pc ? node.pc.pts : node.item.extra;
 }
