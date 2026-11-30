@@ -296,6 +296,16 @@ function comparePickFor(it) {
   return { compareA: near.id, compareB: null };
 }
 
+// 가운데 선이 갈 수 있는 범위(%). A 박스·B 박스·'비교 닫기' 버튼이 들어갈 만큼 좌우 여백(px)을 남긴다. 화면이 좁으면 여백도 비율로 줄인다.
+const CMP_MARGIN_L = 200;
+const CMP_MARGIN_R = 320;
+function clampSwipe(pct, width) {
+  if (!width) return Math.max(4, Math.min(96, pct));
+  const lo = (Math.min(CMP_MARGIN_L, width * 0.3) / width) * 100;
+  const hi = 100 - (Math.min(CMP_MARGIN_R, width * 0.45) / width) * 100;
+  return Math.max(lo, Math.min(hi, pct));
+}
+
 function cmpPtsLabel(node) {
   return node.pc ? node.pc.pts : node.item.extra;
 }
@@ -394,6 +404,19 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const hoverPopupRef = useRef(null);
   // 시점 비교가 열리면 가운데 선을 좌우로 한 번 움직여 보여 주고, '좌우로 비교' 말풍선을 몇 초 띄운다. 직접 끌기 시작하면 바로 멈춘다.
   const [cmpHint, setCmpHint] = useState(false);
+  const [cmpW, setCmpW] = useState(0);
+  const cmpWRef = useRef(0); cmpWRef.current = cmpW; // 비교 화면 폭(px) — 선의 범위를 화면 폭에 맞춰 제한하는 데 쓴다
+  useEffect(() => {
+    if (!state.compareOpen) return undefined;
+    const el = document.getElementById('cmp-swipe');
+    if (!el) return undefined;
+    const upd = () => setCmpW(el.getBoundingClientRect().width);
+    upd();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(upd) : null;
+    if (ro) ro.observe(el);
+    window.addEventListener('resize', upd);
+    return () => { window.removeEventListener('resize', upd); if (ro) ro.disconnect(); };
+  }, [state.compareOpen, state.compareA, state.compareB]);
   const cmpHintStopRef = useRef(null);
   useEffect(() => {
     if (!state.compareOpen) { setCmpHint(false); return undefined; }
@@ -418,7 +441,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       const tick = (now) => {
         if (stopped) return;
         const t = Math.min(1, (now - t0) / DUR);
-        patch({ swipeX: Math.max(4, Math.min(96, base + AMP * Math.sin(2 * Math.PI * t))) });
+        patch({ swipeX: clampSwipe(base + AMP * Math.sin(2 * Math.PI * t), cmpWRef.current) });
         if (t < 1) raf = requestAnimationFrame(tick); else patch({ swipeX: base });
       };
       raf = requestAnimationFrame(tick);
@@ -1098,7 +1121,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       const r = el.getBoundingClientRect();
       const cx = ev.clientX != null ? ev.clientX : ev.touches && ev.touches[0] ? ev.touches[0].clientX : 0;
       let pct = ((cx - r.left) / r.width) * 100;
-      pct = Math.max(4, Math.min(96, pct));
+      pct = clampSwipe(pct, r.width);
       patch({ swipeX: pct });
     };
     const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
@@ -1625,6 +1648,8 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
   // ── Derived render data ────────────────────────────────────────
   const s = state;
+  const swipe = clampSwipe(s.swipeX, cmpW);
+  const cmpCompact = cmpW > 0 && cmpW < 560; // 아주 좁으면 '비교 닫기' 는 X 아이콘만 둔다
   const filtered = computeFiltered(s);
   // Group results either by acquisition month (newest first) — so simultaneous
   // multi-space campaigns read as one block — or by target space, so repeated
@@ -2227,10 +2252,10 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
             <div style={{ position: 'absolute', inset: 0, zIndex: 6, background: '#0b0f16' }}>
               <div id="cmp-swipe" style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
                 <div id="cmp-map-a" style={{ position: 'absolute', inset: 0 }} />
-                <div style={{ position: 'absolute', inset: 0, clipPath: `inset(0 0 0 ${s.swipeX}%)` }}>
+                <div style={{ position: 'absolute', inset: 0, clipPath: `inset(0 0 0 ${swipe}%)` }}>
                   <div id="cmp-map-b" style={{ position: 'absolute', inset: 0 }} />
                 </div>
-                <div onPointerDown={beginSwipe} style={{ position: 'absolute', top: 0, bottom: 0, left: `${s.swipeX}%`, width: 0, zIndex: 4, cursor: 'ew-resize', touchAction: 'none' }}>
+                <div onPointerDown={beginSwipe} style={{ position: 'absolute', top: 0, bottom: 0, left: `${swipe}%`, width: 0, zIndex: 4, cursor: 'ew-resize', touchAction: 'none' }}>
                   <div style={{ position: 'absolute', top: 0, bottom: 0, left: -1.5, width: 3, background: 'rgba(255,255,255,0.92)', boxShadow: '0 0 8px rgba(0,0,0,0.45)' }} />
                   <div style={{ position: 'absolute', top: '50%', left: -19, width: 38, height: 38, transform: 'translateY(-50%)', borderRadius: '50%', background: '#fff', boxShadow: '0 2px 12px rgba(0,0,0,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ant-primary)' }}>
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'block' }}><path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4" /></svg>
@@ -2242,10 +2267,10 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                     </div>
                   )}
                 </div>
-                <button onClick={closeCompare} style={{ position: 'absolute', top: 14, right: 14, zIndex: 5, display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 16px', border: 'none', borderRadius: 8, background: '#fff', color: 'var(--ant-text)', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 2px 12px rgba(0,0,0,0.45)', transition: 'background .15s, color .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--ant-primary)'; e.currentTarget.style.color = '#fff'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--ant-text)'; }}>
-                  <Icon name="IconCloseOutlined" size={14} />비교 닫기
+                <button onClick={closeCompare} title="비교 닫기" aria-label="비교 닫기" style={{ position: 'absolute', top: 14, right: 14, zIndex: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 36, padding: cmpCompact ? '0 11px' : '0 16px', border: 'none', borderRadius: 8, background: '#fff', color: 'var(--ant-text)', fontSize: 13, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer', boxShadow: '0 2px 12px rgba(0,0,0,0.45)', transition: 'background .15s, color .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--ant-primary)'; e.currentTarget.style.color = '#fff'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#fff'; e.currentTarget.style.color = 'var(--ant-text)'; }}>
+                  <Icon name="IconCloseOutlined" size={14} />{!cmpCompact && '비교 닫기'}
                 </button>
-                <div style={{ position: 'absolute', top: 14, left: 14, zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, maxWidth: `calc(${s.swipeX}% - 28px)` }}>
+                <div style={{ position: 'absolute', top: 14, left: 14, zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, maxWidth: `calc(${swipe}% - 28px)` }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: 'var(--ant-primary)', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>A</span>
                   <CmpSelect color="var(--ant-primary)" value={cmpNodeA.id} onChange={(e) => patch({ compareA: e.target.value })}>
@@ -2254,7 +2279,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                   </div>
                   <span style={{ fontSize: 11, fontWeight: 600, color: '#fff', background: 'rgba(0,0,0,0.6)', padding: '6px 10px', borderRadius: 20, whiteSpace: 'nowrap', marginLeft: 32, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{cmpPtsLabel(cmpNodeA)}</span>
                 </div>
-                <div style={{ position: 'absolute', top: 14, left: `calc(${s.swipeX}% + 14px)`, zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, maxWidth: `max(120px, calc(${100 - s.swipeX}% - 14px - 126px))` }}>
+                <div style={{ position: 'absolute', top: 14, left: `calc(${swipe}% + 14px)`, zIndex: 5, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6, maxWidth: `max(120px, calc(${100 - swipe}% - 14px - ${cmpCompact ? 60 : 126}px))` }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
                   <span style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: '#722ed1', width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>B</span>
                   <CmpSelect color="#722ed1" value={cmpNodeB.id} onChange={(e) => patch({ compareB: e.target.value })}>
