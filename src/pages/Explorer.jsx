@@ -1960,6 +1960,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
             // Same per-type naming/icon as the map preview popup buttons.
             const viewMeta = !dit ? null
               : dit.cat === 'event' && dit.compare ? { label: '전후 비교', svg: EXPAND_SVG }
+              : dit.space === DRONE_SPACE && dit.cat === 'model3d' && dit.tilesetUrl ? null // 성수 클러스터 드론은 선택하면 그 시기의 3D 가 이미 지도 배경에 떠 있어 '3D 렌더링' 버튼이 필요 없다
               : dit.meshUrl || dit.pointCloudUrl || dit.tilesetUrl ? { label: '3D 렌더링', svg: CUBE_SVG }
               : dit.videoUrl ? { label: '영상재생하기', svg: PLAY_SVG }
               : (dit.panoImages && dit.panoImages.length) || (dit.images && dit.images.length) ? { label: '크게 보기', svg: EXPAND_SVG }
