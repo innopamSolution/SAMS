@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EXPAND_SVG } from '../lib/popupHelpers';
 
 const circle = { position: 'absolute', top: '50%', transform: 'translateY(-50%)', width: 28, height: 28, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.45)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, lineHeight: 1, padding: 0 };
@@ -10,21 +10,20 @@ export default function PanoPreview({ images, thumbs, onOpen, height = 180 }) {
   const n = images.length;
   const shown = thumbs && thumbs.length === n ? thumbs : images; // 미리보기는 작은 사본, 전체 화면만 큰 사진
   const [i, setI] = useState(0);
-  const [ready, setReady] = useState(false);
-  const step = (d) => { setReady(false); setI((v) => (v + d + n) % n); };
+  const step = (d) => setI((v) => (v + d + n) % n);
 
-  // 큰 사진이라 다음 장을 미리 받아 둔다(넘길 때 기다리지 않도록).
+  // 작은 사본이라 처음에 전부 받아 둔다 — 넘길 때 기다리지 않고, 빠르게 연달아 넘겨도 비지 않는다.
+  const keep = useRef([]);
   useEffect(() => {
-    if (n < 2) return;
-    const im = new Image();
-    im.src = shown[(i + 1) % n];
-  }, [i, shown, n]);
+    keep.current = shown.map((u) => { const im = new Image(); im.src = u; return im; });
+    return () => { keep.current = []; };
+  }, [shown]);
 
   return (
     <div style={{ position: 'relative', height, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }}>
-      <img key={shown[i]} src={shown[i]} alt={`파노라마 ${i + 1}`} draggable={false} onLoad={() => setReady(true)}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: ready ? 1 : 0, transition: 'opacity .2s' }} />
-      {!ready && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: 'rgba(255,255,255,0.7)' }}>사진을 불러오는 중…</div>}
+      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: 'rgba(255,255,255,0.7)' }}>사진을 불러오는 중…</div>
+      <img src={shown[i]} alt={`파노라마 ${i + 1}`} draggable={false}
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
       {n > 1 && (
         <>
           <button onClick={() => step(-1)} aria-label="이전 사진" title="이전 사진" style={{ ...circle, left: 8 }}>‹</button>
