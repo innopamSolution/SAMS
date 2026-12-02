@@ -1024,16 +1024,18 @@
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
      "format": "메시",
-     "fileType": "zip",
+     "fileType": "3tz",
      "path": "01_Seongsu/2026_Seongsu_Drone/03_Tiled3DMesh",
      "kind": "파일",
-     "name": "",
-     "gb": null,
+     "name": "2026_Seongsu",
+     "gb": 7.08,
      "count": null,
      "note": "",
      "extra": "",
-     "available": false,
-     "sourceExists": false
+     "available": true,
+     "sourceExists": true,
+     "tileset": "spatiallog/2026_Seongsu/tileset.json",
+     "groundH": null
     }
    ],
    "delivery": "이노팸"
@@ -1080,16 +1082,18 @@
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
      "format": "메시",
-     "fileType": "zip",
+     "fileType": "3tz",
      "path": "01_Seongsu/2025_Seongsu_Drone/03_Tiled3DMesh",
-     "kind": "폴더",
-     "name": "",
-     "gb": null,
+     "kind": "파일",
+     "name": "2025_Seongsu",
+     "gb": 5.77,
      "count": null,
      "note": "",
      "extra": "",
-     "available": false,
-     "sourceExists": false
+     "available": true,
+     "sourceExists": true,
+     "tileset": "spatiallog/2025_Seongsu/tileset.json",
+     "groundH": null
     }
    ],
    "delivery": "이노팸"
