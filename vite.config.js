@@ -15,7 +15,18 @@ function spatialLogTiles() {
         const m = (req.url || '').split('?')[0].match(/^\/SAMS\/spatiallog\/(.+)$/)
         if (!m) return next()
         const file = path.join(root, decodeURIComponent(m[1]))
-        if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.statusCode = 404; return res.end('not found') }
+        if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
+          // 로컬에 없는 타일은 SAMS_TILES_REMOTE(예: https://spatiallog.innopam.kr)에서 받아 온다 — 서버에만 있는 타일을 개발 서버에서 볼 때 쓴다.
+          const remote = (process.env.SAMS_TILES_REMOTE || '').replace(/\/$/, '')
+          if (!remote) { res.statusCode = 404; return res.end('not found') }
+          fetch(`${remote}/spatiallog/${m[1]}`).then(async (r) => {
+            res.statusCode = r.status
+            res.setHeader('Content-Type', r.headers.get('content-type') || 'application/octet-stream')
+            res.setHeader('Cache-Control', 'public, max-age=3600')
+            res.end(Buffer.from(await r.arrayBuffer()))
+          }).catch(() => { res.statusCode = 502; res.end('remote error') })
+          return
+        }
         res.setHeader('Content-Type', types[path.extname(file)] || 'application/octet-stream')
         res.setHeader('Cache-Control', 'public, max-age=3600')
         fs.createReadStream(file).pipe(res)
