@@ -49,7 +49,7 @@ function makePreviewMap(container, it, { zoom = 15.9, pitch = 45 } = {}) { // �
   let tiles = null;
   map.on('load', () => {
     try { map.setTerrain({ source: 'terrain', exaggeration: 1.15 }); } catch { /* noop */ }
-    tiles = addTilesLayer(maplibregl, map, { url: it.tilesetUrl, lngLat: [it.lng, it.lat], cacheMB: 160 }).tiles;
+    tiles = addTilesLayer(maplibregl, map, { url: it.tilesetUrl, lngLat: [it.lng, it.lat], cacheMB: 64, errorTarget: 32, fade: false }).tiles; // 작은 정지 이미지용이라 거친 단계면 충분하다(메인 지도와 동시에 받아도 부담이 작게)
   });
   return { map, progress: () => (tiles ? tiles.loadProgress : 0), hasTiles: () => !!tiles };
 }
