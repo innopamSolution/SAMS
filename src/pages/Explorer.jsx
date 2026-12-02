@@ -2359,32 +2359,33 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       </div>
 
       {panoViewer && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(6,10,16,0.94)', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', flex: 'none' }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: '#060a10' }}>
+          {/* 사진이 화면 높이를 꽉 채우도록 위·아래 막대는 사진 위에 얹는다 */}
+          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', background: 'linear-gradient(to bottom, rgba(6,10,16,0.65), rgba(6,10,16,0))', pointerEvents: 'none' }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{panoViewer.label} {panoViewer.index + 1} / {panoViewer.images.length}</span>
-            <button onClick={closePanoViewer} style={{ display: 'flex', alignItems: 'center', gap: 8, height: 32, padding: '0 13px', border: 'none', borderRadius: 8, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 12, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
+            <button onClick={closePanoViewer} style={{ pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 8, height: 32, padding: '0 13px', border: 'none', borderRadius: 8, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 12, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
               <Icon name="IconCloseOutlined" size={13} />닫기
             </button>
           </div>
           <div
             ref={panoScrollRef}
             onPointerDown={beginPanoDrag}
-            style={{ flex: 1, minHeight: 0, overflowX: 'auto', overflowY: 'hidden', display: 'flex', alignItems: 'center', cursor: 'grab', touchAction: 'pan-x' }}
+            style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', display: 'flex', alignItems: 'center', cursor: 'grab', touchAction: 'pan-x', scrollbarWidth: 'none' }}
           >
             <img
               src={panoViewer.images[panoViewer.index]}
               draggable={false}
               alt=""
               onLoad={startPanoHint}
-              style={{ height: '86vh', width: 'auto', maxWidth: 'none', userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block' }}
+              style={{ height: '100%', width: 'auto', maxWidth: 'none', userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block' }}
             />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, padding: '12px 0 6px', flex: 'none' }}>
-            <button onClick={() => panoViewerStep(-1)} title="이전 사진" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
-            <span style={{ color: '#fff', fontSize: 12, fontWeight: 600, minWidth: 56, textAlign: 'center' }}>{panoViewer.index + 1} / {panoViewer.images.length}</span>
-            <button onClick={() => panoViewerStep(1)} title="다음 사진" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>›</button>
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 28, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, pointerEvents: 'none' }}>
+            <button onClick={() => panoViewerStep(-1)} title="이전 사진" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.5)', color: '#fff', fontSize: 20, pointerEvents: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
+            <span style={{ color: '#fff', fontSize: 12, fontWeight: 600, minWidth: 56, textAlign: 'center', background: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: 20 }}>{panoViewer.index + 1} / {panoViewer.images.length}</span>
+            <button onClick={() => panoViewerStep(1)} title="다음 사진" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.5)', color: '#fff', fontSize: 20, pointerEvents: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>›</button>
           </div>
-          <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.55)', fontSize: 11, padding: '0 0 14px', flex: 'none' }}>드래그해서 좌우로 이동 · ← → 키로 다음 사진</div>
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 8, zIndex: 2, textAlign: 'center', color: 'rgba(255,255,255,0.75)', fontSize: 11, textShadow: '0 1px 3px rgba(0,0,0,0.8)', pointerEvents: 'none' }}>드래그해서 좌우로 이동 · ← → 키로 다음 사진</div>
         </div>
       )}
 
