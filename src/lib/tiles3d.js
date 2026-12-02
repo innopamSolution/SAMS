@@ -213,6 +213,6 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
     },
   };
   map.addLayer(layer, beforeId && map.getLayer(beforeId) ? beforeId : undefined);
-  if (import.meta.env.DEV) (window.__samsTiles = window.__samsTiles || []).push({ id: layerId, url, t0: performance.now(), tiles }); // 개발 중 성능 측정용
+  if (import.meta.env.DEV) { (window.__samsTiles = window.__samsTiles || []).push({ id: layerId, url, t0: performance.now(), tiles }); window.__samsMap = map; } // 개발 중 성능 측정용
   return { tiles };
 }
