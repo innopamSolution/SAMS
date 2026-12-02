@@ -7,12 +7,12 @@ import * as THREE from 'three';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { TilesRenderer } from '3d-tiles-renderer/three';
 import { LRUCache } from '3d-tiles-renderer/core';
-import { GLTFExtensionsPlugin } from '3d-tiles-renderer/plugins';
+import { GLTFExtensionsPlugin, TilesFadePlugin } from '3d-tiles-renderer/plugins';
 
-// 원본 타일은 Draco 로 압축돼 있다(디코더는 공식 CDN 에서 받는다).
+// 원본 타일은 Draco 로 압축돼 있다. 디코더는 외부 CDN 이 아니라 우리 서버(public/draco)에서 받는다 — 첫 화면에서 외부 주소를 기다리지 않고, 외부 접속이 막힌 곳에서도 동작한다.
 let draco = null;
 const dracoLoader = () => {
-  if (!draco) { draco = new DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/'); }
+  if (!draco) { draco = new DRACOLoader(); draco.setDecoderPath(import.meta.env.BASE_URL + 'draco/'); }
   return draco;
 };
 
@@ -76,7 +76,7 @@ function flatten(scene) {
  *   groundH: 타일셋 좌표계(타원체 높이)에서 지면(길)의 높이(m). 이 높이가 로컬 y=0 — 곧 지형 위 지면이 된다.
  *   probe:   [lng, lat] 목록(보통 사이트 폴리곤). 타일이 다 들어오면 이 둘레의 표면 높이(하위 25%)를 지면으로 삼아 groundH 를 맞춘다.
  */
-export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, probe = null, cacheMB = 384, onError, onReady, layerId = 'sams-3d', beforeId }) {
+export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, probe = null, cacheMB = 384, errorTarget = 12, fade = true, onError, onReady, layerId = 'sams-3d', beforeId }) {
   // layerId 가 기본값(sams-3d)이면 "3D 렌더링" 본 화면용이다(map.__sams3d 를 잡고 피킹·메모가 이것을 쓴다).
   // 다른 id(예: 배경 드론 레이어)는 지도에 얹기만 하고 map.__sams3d 는 건드리지 않는다.
   const primary = layerId === 'sams-3d';
@@ -85,13 +85,17 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
   const merc = maplibregl.MercatorCoordinate.fromLngLat(lngLat, 0);
   const transform = { x: merc.x, y: merc.y, z: 0, scale: merc.meterInMercatorCoordinateUnits() };
   const tiles = new TilesRenderer(url);
+  // 재질 단순화(flatten)는 페이드 플러그인이 재질을 감싸기 '전에' 해야 해서, 플러그인을 등록하기 전에 이벤트를 먼저 건다.
+  tiles.addEventListener('load-model', ({ scene }) => { flatten(scene); map.triggerRepaint(); });
   tiles.registerPlugin(new GLTFExtensionsPlugin({ dracoLoader: dracoLoader() }));
+  // 타일이 더 세밀한 단계로 바뀔 때 갑자기 바뀌지 않고 서서히 겹쳐 바뀌게 한다(화면을 움직일 때의 깜빡임 완화).
+  if (fade) tiles.registerPlugin(new TilesFadePlugin({ fadeDuration: 250, maximumFadeOutTiles: 50 }));
   const group = tiles.group;
   group.matrixAutoUpdate = false;
   group.matrix.copy(ecefToLocalMatrix(lngLat[0], lngLat[1], groundH));
   group.matrixWorldNeedsUpdate = true;
 
-  tiles.errorTarget = 8;
+  tiles.errorTarget = errorTarget; // 작을수록 세밀하지만 받을 타일이 제곱으로 늘어난다(8 → 12 로 올려 로딩·메모리를 줄임)
   // 타일 캐시는 렌더러마다 따로 둔다. 기본 캐시는 모든 렌더러가 공유해서, 앞서 열었던 타일셋(미리보기·비교·다른 항목)이
   // 한도를 채워 두면 새 타일셋의 타일이 전부 거절돼 아무것도 그려지지 않는다.
   const shared = tiles.lruCache;
@@ -99,8 +103,8 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
   tiles.lruCache.unloadPriorityCallback = shared.unloadPriorityCallback; // 기본 캐시의 우선순위 함수(없으면 update 가 매 프레임 실패한다)
   tiles.lruCache.minBytesSize = Math.round(cacheMB * 0.75) * 1024 * 1024;
   tiles.lruCache.maxBytesSize = cacheMB * 1024 * 1024;
-  tiles.addEventListener('load-model', ({ scene }) => { flatten(scene); map.triggerRepaint(); });
   tiles.addEventListener('needs-update', () => map.triggerRepaint());
+  tiles.addEventListener('needs-render', () => map.triggerRepaint()); // 페이드 중에는 계속 다시 그린다
   tiles.addEventListener('load-error', (ev) => { if (!ev.tile && onError) onError(ev.error); else console.warn('[tiles3d]', ev.error); });
   // 타일셋이 실제로 놓인 곳(경계 구의 중심)과 크기. 항목 좌표는 카메라 시점에서 뽑은 값이라 건물에서 어긋날 수 있어
   // 호출하는 쪽이 작은 타일셋이면 이 중심으로 시점을 맞춘다.
