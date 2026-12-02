@@ -352,6 +352,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
   const [panoViewer, setPanoViewer] = useState(null);
   const panoScrollRef = useRef(null);
+  const [panoLoadedSrc, setPanoLoadedSrc] = useState(null); // 큰 사진은 받는 데 시간이 걸려, 다 받기 전까지 '불러오는 중' 표시
   const openPanoViewer = (images, index, label) => setPanoViewer({ images, index, label: label || '파노라마' });
   // 전체 화면을 열면 사진이 한 번 좌우로 천천히 움직여 '끌어서 이동할 수 있음'을 보여 준다(열 때마다 한 번, 사용자가 만지면 바로 멈춘다).
   const panoHintRef = useRef({ done: false, stop: null });
@@ -2376,10 +2377,17 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
               src={panoViewer.images[panoViewer.index]}
               draggable={false}
               alt=""
-              onLoad={startPanoHint}
-              style={{ height: '100%', width: 'auto', maxWidth: 'none', userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block' }}
+              onLoad={() => { setPanoLoadedSrc(panoViewer.images[panoViewer.index]); startPanoHint(); }}
+              style={{ height: '100%', width: 'auto', maxWidth: 'none', userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block', opacity: panoLoadedSrc === panoViewer.images[panoViewer.index] ? 1 : 0.25, transition: 'opacity 250ms ease' }}
             />
           </div>
+          {panoLoadedSrc !== panoViewer.images[panoViewer.index] && (
+            <div style={{ position: 'absolute', inset: 0, zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, pointerEvents: 'none', color: 'rgba(255,255,255,0.85)', fontSize: 12 }}>
+              <style>{'@keyframes samsPanoSpin{to{transform:rotate(360deg)}}'}</style>
+              <div style={{ width: 36, height: 36, borderRadius: '50%', border: '3px solid rgba(255,255,255,0.2)', borderTopColor: '#fff', animation: 'samsPanoSpin 0.9s linear infinite' }} />
+              사진을 불러오는 중…
+            </div>
+          )}
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 28, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, pointerEvents: 'none' }}>
             <button onClick={() => panoViewerStep(-1)} title="이전 사진" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.5)', color: '#fff', fontSize: 20, pointerEvents: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
             <span style={{ color: '#fff', fontSize: 12, fontWeight: 600, minWidth: 56, textAlign: 'center', background: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: 20 }}>{panoViewer.index + 1} / {panoViewer.images.length}</span>
