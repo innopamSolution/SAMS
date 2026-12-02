@@ -209,12 +209,17 @@ for g in groups.values():
     for a in g['assets']:
         if '타일드' in a['detail'] and a['path']:
             folder = os.path.join(ROOT, a['path'].replace('/', os.sep))
-            zips = sorted(f for f in os.listdir(folder) if f.lower().endswith('.zip')) if os.path.isdir(folder) else []
-            # 폴더 안의 zip 중 이름의 연도가 아이템 연도와 같은 것만 인정한다(복사된 자리표시 경로 방지).
+            zips = sorted(f for f in os.listdir(folder) if f.lower().endswith(('.zip', '.3tz'))) if os.path.isdir(folder) else []
+            # 폴더 안의 zip·3tz 중 이름의 연도가 아이템 연도와 같은 것만 인정한다(복사된 자리표시 경로 방지).
             zips = [z for z in zips if (g['date'] or '')[:4] == z[:4]]
             a['sourceExists'] = bool(zips)
             if zips:
                 base = zips[0][:-4]
+                if zips[0].lower().endswith('.3tz'):
+                    # .3tz 는 한글·공백이 든 파일명이 많아, 풀어 둔 폴더 이름을 '연도_현장'(예: 2025_Seongsu)으로 정한다. 현장은 경로 첫 폴더(01_Seongsu)에서 따온다.
+                    site_dir = a['path'].split('/')[0].split('_', 1)[-1]
+                    base = '%s_%s' % (zips[0][:4], site_dir)
+                    a['fileType'] = '3tz'
                 a['name'] = base
                 try:
                     a['gb'] = round(os.path.getsize(os.path.join(folder, zips[0])) / 2**30, 2)
