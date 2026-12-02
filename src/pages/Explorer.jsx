@@ -13,6 +13,7 @@ import {
 import { buildMainStyle, buildCompareStyle, addAssetLayers } from '../lib/mapStyles';
 import { add3DLayer, addRealPointCloudLayer, addRealMeshLayer } from '../lib/three3d';
 import { addTilesLayer } from '../lib/tiles3d';
+import PanoPreview from '../components/PanoPreview';
 import PlaceSearch from '../components/PlaceSearch';
 import AdminButton from '../components/AdminButton';
 import { AUTH_REQUIRED } from '../lib/auth';
@@ -352,7 +353,27 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const [panoViewer, setPanoViewer] = useState(null);
   const panoScrollRef = useRef(null);
   const openPanoViewer = (images, index, label) => setPanoViewer({ images, index, label: label || '파노라마' });
-  const closePanoViewer = () => setPanoViewer(null);
+  // 전체 화면을 열면 사진이 한 번 좌우로 천천히 움직여 '끌어서 이동할 수 있음'을 보여 준다(열 때마다 한 번, 사용자가 만지면 바로 멈춘다).
+  const panoHintRef = useRef({ done: false, stop: null });
+  const stopPanoHint = () => { const h = panoHintRef.current; if (h.stop) h.stop(); };
+  const closePanoViewer = () => { stopPanoHint(); panoHintRef.current.done = false; setPanoViewer(null); };
+  const startPanoHint = () => {
+    const el = panoScrollRef.current; const h = panoHintRef.current;
+    if (!el || h.done || !panoViewer || panoViewer.label !== '파노라마') return;
+    const max = el.scrollWidth - el.clientWidth;
+    if (max < 40) return; // 화면에 다 들어오는 사진은 움직일 게 없다
+    h.done = true;
+    const t0 = performance.now(); const DUR = 4200; let raf = 0;
+    const stop = () => { cancelAnimationFrame(raf); el.removeEventListener('pointerdown', stop); el.removeEventListener('wheel', stop); window.removeEventListener('keydown', stop); h.stop = null; };
+    h.stop = stop;
+    el.addEventListener('pointerdown', stop); el.addEventListener('wheel', stop); window.addEventListener('keydown', stop);
+    const tick = (now) => {
+      const t = Math.min(1, (now - t0) / DUR);
+      el.scrollLeft = max * (0.5 - 0.5 * Math.cos(2 * Math.PI * t)); // 처음 → 끝 → 처음으로 부드럽게 한 번
+      if (t < 1) raf = requestAnimationFrame(tick); else stop();
+    };
+    raf = requestAnimationFrame(tick);
+  };
   const panoViewerStep = (delta) => setPanoViewer((v) => (v ? { ...v, index: (v.index + delta + v.images.length) % v.images.length } : v));
   const beginPanoDrag = (e) => {
     const el = panoScrollRef.current;
@@ -2003,7 +2024,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                         {dc.label} · {dit.date}
                       </div>
                       {isTileItem(dit) && <div className="sams-drawer-pv" key={'pv-' + dit.id} style={{ height: 180, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }} />}
-                      {dit.cat === 'pano' && dit.panoImages && dit.panoImages.length > 0 && <PanoPreview key={'pano-' + dit.id} images={dit.panoImages} onOpen={(idx) => openPanoViewer(dit.panoImages, idx)} />}
+                      {dit.cat === 'pano' && dit.panoImages && dit.panoImages.length > 0 && <PanoPreview key={'pano-' + dit.id} images={dit.panoImages} thumbs={dit.panoThumbs} onOpen={(idx) => openPanoViewer(dit.panoImages, idx)} />}
                       <div style={{ display: 'flex', gap: 8, marginTop: 16, marginBottom: 4 }}>
                         {viewMeta && (
                           <button onClick={() => viewRealData(dit)} style={{ flex: 'none', width: 74, display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, padding: '0 8px', borderRadius: 12, border: 'none', background: '#F3F4FD', color: 'var(--ant-primary)', fontSize: 11.5, fontWeight: 400, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = '#E2E6FA'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#F3F4FD'; }}>
@@ -2354,6 +2375,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
               src={panoViewer.images[panoViewer.index]}
               draggable={false}
               alt=""
+              onLoad={startPanoHint}
               style={{ height: '86vh', width: 'auto', maxWidth: 'none', userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block' }}
             />
           </div>

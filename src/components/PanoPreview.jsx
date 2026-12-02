@@ -6,8 +6,9 @@ const pill = { position: 'absolute', bottom: 9, fontSize: 10, color: '#fff', bac
 
 // 오른쪽 패널의 파노라마(사진 그룹) 미리보기. 좌우 화살표로 사진을 돌려 보고,
 // 오른쪽 아래 아이콘을 누르면 전체 화면 뷰어(좌우로 끌어서 이동)를 연다.
-export default function PanoPreview({ images, onOpen, height = 180 }) {
+export default function PanoPreview({ images, thumbs, onOpen, height = 180 }) {
   const n = images.length;
+  const shown = thumbs && thumbs.length === n ? thumbs : images; // 미리보기는 작은 사본, 전체 화면만 큰 사진
   const [i, setI] = useState(0);
   const [ready, setReady] = useState(false);
   const step = (d) => { setReady(false); setI((v) => (v + d + n) % n); };
@@ -16,12 +17,12 @@ export default function PanoPreview({ images, onOpen, height = 180 }) {
   useEffect(() => {
     if (n < 2) return;
     const im = new Image();
-    im.src = images[(i + 1) % n];
-  }, [i, images, n]);
+    im.src = shown[(i + 1) % n];
+  }, [i, shown, n]);
 
   return (
     <div style={{ position: 'relative', height, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }}>
-      <img key={images[i]} src={images[i]} alt={`파노라마 ${i + 1}`} draggable={false} onLoad={() => setReady(true)}
+      <img key={shown[i]} src={shown[i]} alt={`파노라마 ${i + 1}`} draggable={false} onLoad={() => setReady(true)}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: ready ? 1 : 0, transition: 'opacity .2s' }} />
       {!ready && <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: 'rgba(255,255,255,0.7)' }}>사진을 불러오는 중…</div>}
       {n > 1 && (

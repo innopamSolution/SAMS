@@ -69,6 +69,10 @@ export async function loadSpatialLogData() {
       tilesetUrl: tileAsset ? new URL(asset(tileAsset.tileset), window.location.href).href : null, // 타일 렌더러는 절대 주소가 필요하다
       groundH: tileAsset && tileAsset.groundH != null ? tileAsset.groundH : null,
       probe: site && site.polygon ? site.polygon : null,
+      // 파노라마·사진 그룹: 서버의 media/ 에 올린 웹용 사본(상대 경로). 오른쪽 패널 미리보기와 전체 화면 보기가 이것을 쓴다.
+      // 미리보기(오른쪽 패널·지도 팝업)용 작은 사본. 전체 화면 보기만 큰 사진(panoImages)을 받는다.
+      panoThumbs: Array.isArray(x.panoThumbs) && x.panoThumbs.length ? x.panoThumbs.map((u) => new URL(asset(u), window.location.href).href) : undefined,
+      panoImages: Array.isArray(x.panoImages) && x.panoImages.length ? x.panoImages.map((u) => new URL(asset(u), window.location.href).href) : undefined,
       assets: x.assets,
       detail: [
         ['공간', x.siteName],

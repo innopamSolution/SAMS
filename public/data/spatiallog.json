@@ -703,14 +703,34 @@
      "path": "02_Photo/250115_HQ 옥상뷰 파노라마 사진",
      "kind": "폴더",
      "name": "",
-     "gb": null,
-     "count": null,
+     "gb": 0.51,
+     "count": 8,
      "note": "",
      "extra": "",
-     "available": false
+     "available": true
     }
    ],
-   "delivery": "확인필요"
+   "delivery": "확인필요",
+   "panoImages": [
+    "media/pano/250115_HQ_rooftop/web/hq-rooftop-01.jpg",
+    "media/pano/250115_HQ_rooftop/web/hq-rooftop-07.jpg",
+    "media/pano/250115_HQ_rooftop/web/hq-rooftop-08.jpg",
+    "media/pano/250115_HQ_rooftop/web/hq-rooftop-09.jpg",
+    "media/pano/250115_HQ_rooftop/web/hq-rooftop-12.jpg",
+    "media/pano/250115_HQ_rooftop/web/hq-rooftop-13.jpg",
+    "media/pano/250115_HQ_rooftop/web/hq-rooftop-14.jpg",
+    "media/pano/250115_HQ_rooftop/web/hq-rooftop-15.jpg"
+   ],
+   "panoThumbs": [
+    "media/pano/250115_HQ_rooftop/thumb/hq-rooftop-01.jpg",
+    "media/pano/250115_HQ_rooftop/thumb/hq-rooftop-07.jpg",
+    "media/pano/250115_HQ_rooftop/thumb/hq-rooftop-08.jpg",
+    "media/pano/250115_HQ_rooftop/thumb/hq-rooftop-09.jpg",
+    "media/pano/250115_HQ_rooftop/thumb/hq-rooftop-12.jpg",
+    "media/pano/250115_HQ_rooftop/thumb/hq-rooftop-13.jpg",
+    "media/pano/250115_HQ_rooftop/thumb/hq-rooftop-14.jpg",
+    "media/pano/250115_HQ_rooftop/thumb/hq-rooftop-15.jpg"
+   ]
   },
   {
    "id": "sl-3",

@@ -11,6 +11,18 @@ function spatialLogTiles() {
   return {
     name: 'spatiallog-tiles',
     configureServer(server) {
+      // 서버의 media/(파노라마 등 큰 사진)도 SAMS_TILES_REMOTE 가 있으면 개발 서버에서 받아 온다.
+      server.middlewares.use((req, res, next) => {
+        const remote = (process.env.SAMS_TILES_REMOTE || '').replace(/\/$/, '')
+        const m = (req.url || '').split('?')[0].match(/^\/SAMS\/(media\/.+)$/)
+        if (!m || !remote) return next()
+        fetch(`${remote}/${m[1]}`).then(async (r) => {
+          res.statusCode = r.status
+          res.setHeader('Content-Type', r.headers.get('content-type') || 'application/octet-stream')
+          res.setHeader('Cache-Control', 'public, max-age=3600')
+          res.end(Buffer.from(await r.arrayBuffer()))
+        }).catch(() => { res.statusCode = 502; res.end('remote error') })
+      })
       server.middlewares.use((req, res, next) => {
         const m = (req.url || '').split('?')[0].match(/^\/SAMS\/spatiallog\/(.+)$/)
         if (!m) return next()
