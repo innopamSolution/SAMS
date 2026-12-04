@@ -8,7 +8,7 @@ import { onStoreError } from '../lib/serverStore';
 import { saveItemStatus } from '../lib/itemStatus';
 import { saveItemEdits } from '../lib/itemEdits';
 import { MemoThumb } from '../components/AnnotationPanel';
-import { useAnnotations, saveAnnotation, setAnnotationVisibility, deleteAnnotation, annotationType, ANNO_TYPES, useAdmin, DESC_MAX } from '../lib/annotations';
+import { useAnnotations, saveAnnotation, setAnnotationVisibility, deleteAnnotation, annotationType, ANNO_TYPES, useAdmin, DESC_MAX, annoDate } from '../lib/annotations';
 import { CATS, CAT_MAP, ITEMS, PERIODS, PROJECTS, COLLECTIONS, MEMBERSHIP, PROJECT_LOC, itemCollections, DERIVATIONS, originIdsOf, derivedIdsOf, footprintRing } from '../data/explorerData';
 import { buildMiniStyle } from '../lib/mapStyles';
 import { thumbHtml, startTurntablesIn, wireGallery } from '../lib/popupHelpers';
@@ -520,6 +520,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                           <div key={a.id} onClick={() => { setAnnoSel(a.id); setAnnoEdit(null); }} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 12px 0 48px', padding: '6px 8px', borderRadius: 8, cursor: 'pointer', background: annoSel === a.id ? '#ECEEFC' : 'var(--ant-fill-quaternary)', marginBottom: 4 }}>
                             <span style={{ flex: 'none', width: 8, height: 8, borderRadius: '50%', background: t.color }} />
                             <span style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.title}</span><MemoThumb a={a} />
+                            <span style={{ flex: 'none', fontSize: 11, color: 'var(--ant-text-tertiary)' }}>{annoDate(a)}</span>
                             <span style={{ flex: 'none', fontSize: 11, color: 'var(--ant-text-tertiary)' }}>{a.visibility === 'public' ? '공개' : '비공개'}</span>
                           </div>
                         );
@@ -620,7 +621,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
             const setE = (patchObj) => setAnnoEdit((d) => ({ ...d, ...patchObj }));
             const saveEdit = () => {
               if (!ed.title.trim()) { showToast('제목을 입력하세요'); return; }
-              const rec = { ...a, title: ed.title.trim(), desc: ed.desc, tags: ed.tagText.split(/\s+/).filter(Boolean).map((x) => (x.startsWith('#') ? x : '#' + x)).slice(0, 5), urls: ed.urls.map((u) => u.trim()).filter(Boolean), photos: ed.photos, panos: ed.panos };
+              const rec = { ...a, title: ed.title.trim(), date: /^\d{4}-\d{2}-\d{2}$/.test(ed.date || '') ? ed.date : annoDate(a), desc: ed.desc, tags: ed.tagText.split(/\s+/).filter(Boolean).map((x) => (x.startsWith('#') ? x : '#' + x)).slice(0, 5), urls: ed.urls.map((u) => u.trim()).filter(Boolean), photos: ed.photos, panos: ed.panos };
               if (!saveAnnotation(rec)) { showToast('저장 공간이 부족합니다'); return; }
               setAnnoEdit(null); showToast('메모를 수정했습니다');
             };
@@ -631,7 +632,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                   <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.title}</span><MemoThumb a={a} size={28} />
                   {ANNOTATION_ADMIN && !ed && (
                     <>
-                      <button onClick={() => setAnnoEdit({ id: a.id, title: a.title, desc: a.desc || '', tagText: (a.tags || []).join(' '), urls: a.urls && a.urls.length ? [...a.urls] : [''], photos: [...(a.photos || [])], panos: [...(a.panos || [])] })}
+                      <button onClick={() => setAnnoEdit({ id: a.id, title: a.title, date: annoDate(a), desc: a.desc || '', tagText: (a.tags || []).join(' '), urls: a.urls && a.urls.length ? [...a.urls] : [''], photos: [...(a.photos || [])], panos: [...(a.panos || [])] })}
                         style={{ ...act, border: '1px solid var(--ant-border)', background: 'var(--ant-bg)', color: 'var(--ant-text)' }}>수정</button>
                       <button onClick={() => ask(`"${a.title}" 메모를 삭제할까요?`, () => { deleteAnnotation(a.id); setAnnoSel(null); showToast('메모를 삭제했습니다'); })}
                         style={{ ...act, border: '1px solid var(--ant-border)', background: 'var(--ant-bg)', color: 'var(--ant-error)' }}>삭제</button>
@@ -670,6 +671,10 @@ export default function DataManagement({ onNavigate, focus = null }) {
 
                 <div style={{ ...label, marginTop: 20 }}>제목</div>
                 {ed ? <input value={ed.title} maxLength={40} onChange={(e) => setE({ title: e.target.value })} style={{ ...field, height: 36, padding: '0 12px' }} /> : <div style={{ fontSize: 13 }}>{a.title}</div>}
+
+                <div style={{ ...label, marginTop: 20 }}>날짜</div>
+                {ed ? <input type="date" value={ed.date || ''} max="9999-12-31" onChange={(e) => setE({ date: e.target.value })} aria-label="메모 날짜" style={{ ...field, height: 36, padding: '0 12px', width: 200 }} />
+                  : <div style={{ fontSize: 13 }}>{annoDate(a) || <span style={{ color: 'var(--ant-text-quaternary)' }}>날짜 없음</span>}</div>}
 
                 <div style={{ ...label, marginTop: 20 }}>설명</div>
                 {ed ? <textarea value={ed.desc} onChange={(e) => setE({ desc: e.target.value.slice(0, DESC_MAX) })} style={{ ...field, height: 96, padding: 12, resize: 'none', lineHeight: 1.5 }} />
@@ -732,7 +737,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}><span style={{ minWidth: 0, fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.title}</span><MemoThumb a={a} size={24} /></div>
                           <div style={{ marginTop: 2, fontSize: 11.5, color: 'var(--ant-text-tertiary)' }}>
-                            {a.space ? `${a.space} · ` : ''}{a.scope === 'site' ? '사이트 메모 · ' : a.scope === 'period' ? '시기 메모 · ' : ''}{(() => { const it = ITEMS.find((x) => x.id === a.itemId); return it ? `${it.title} · ` : ''; })()}{a.lat != null ? `고도 ${a.alt} m · ${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}` : '위치 없음'}{a.photos.length ? ` · 사진 ${a.photos.length}` : ''}{a.panos.length ? ` · 파노라마 ${a.panos.length}` : ''}
+                            {annoDate(a) ? `${annoDate(a)} · ` : ''}{a.space ? `${a.space} · ` : ''}{a.scope === 'site' ? '사이트 메모 · ' : a.scope === 'period' ? '시기 메모 · ' : ''}{(() => { const it = ITEMS.find((x) => x.id === a.itemId); return it ? `${it.title} · ` : ''; })()}{a.lat != null ? `고도 ${a.alt} m · ${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}` : '위치 없음'}{a.photos.length ? ` · 사진 ${a.photos.length}` : ''}{a.panos.length ? ` · 파노라마 ${a.panos.length}` : ''}
                           </div>
                         </div>
                         {ANNOTATION_ADMIN && (

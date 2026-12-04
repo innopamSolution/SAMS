@@ -134,9 +134,15 @@ export function setAnnotationVisibility(id, visibility) {
   if (a) saveAnnotation({ ...a, visibility });
 }
 
+// 메모 날짜: 등록일(createdAt, 자동 기록·수정 불가)과 따로, 사용자가 정하는 날짜(date, YYYY-MM-DD)를 둔다.
+// 화면에는 사용자가 정한 날짜를 보여 주고, 아직 없으면(예전 메모) 등록일로 대신한다.
+const ymd = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const todayYmd = () => ymd(Date.now());
+export const annoDate = (a) => (a && /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : a && a.createdAt ? ymd(a.createdAt) : '');
+
 export const newAnnotationId = () => 'an' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 export const blankAnnotation = (lng, lat, alt = 30, space, itemId) => ({
-  id: newAnnotationId(), lng, lat, alt, space: space || undefined, itemId: itemId || undefined, title: '', desc: '', tags: [], urls: [], photos: [], panos: [], visibility: 'public', createdAt: Date.now(), isNew: true,
+  id: newAnnotationId(), lng, lat, alt, space: space || undefined, itemId: itemId || undefined, title: '', desc: '', tags: [], urls: [], photos: [], panos: [], visibility: 'public', date: todayYmd(), createdAt: Date.now(), isNew: true,
 });
 
 // Downscale an image file to a JPEG data URL so a few attachments fit in localStorage.

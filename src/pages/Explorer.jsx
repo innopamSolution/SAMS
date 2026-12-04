@@ -6,7 +6,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import { AnnotationEditor, AnnotationView, AnnotationLayerPanel, MemoThumb } from '../components/AnnotationPanel';
 import { createAnnotationOverlay } from '../lib/annotationOverlay';
 import { pickSurface, pickGround } from '../lib/pick3d';
-import { useAnnotations, saveAnnotation, deleteAnnotation, blankAnnotation, annotationType, useAdmin, ALT_MAX, ANNO_TYPES, ANNO_TYPE_KEYS } from '../lib/annotations';
+import { useAnnotations, saveAnnotation, deleteAnnotation, blankAnnotation, annotationType, useAdmin, ALT_MAX, ANNO_TYPES, ANNO_TYPE_KEYS, annoDate } from '../lib/annotations';
 import {
   CATS, CAT_MAP, ITEMS, PERIODS, SITES, PROJECTS, EPSGS, PROJECT_LOC, structLngLat, footprintRing, COLLECTIONS, SEED_COMMENTS, itemCollections, originIdsOf, derivedIdsOf,
 } from '../data/explorerData';
@@ -2219,7 +2219,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                                     <img src={t.poi} alt={t.label} width={24} height={24} draggable={false} style={{ flex: 'none', display: 'block' }} />
                                     <div style={{ flex: 1, minWidth: 0 }}>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}><span style={{ minWidth: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--ant-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.title}</span><MemoThumb a={x} /></div>
-                                      <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{[x.alt != null ? `고도 ${x.alt}m` : '', x.tags.join(' ')].filter(Boolean).join(' · ')}</div>
+                                      <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{[annoDate(x), x.alt != null ? `고도 ${x.alt}m` : '', x.tags.join(' ')].filter(Boolean).join(' · ')}</div>
                                     </div>
                                   </div>
                                 );
@@ -2329,7 +2329,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                               <img src={t.poi} alt={t.label} width={24} height={24} draggable={false} style={{ flex: 'none', display: 'block' }} />
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}><span style={{ minWidth: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--ant-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.title}</span><MemoThumb a={x} /></div>
-                                {(x.tags || []).length > 0 && <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.tags.join(' ')}</div>}
+                                <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{[annoDate(x), (x.tags || []).join(' ')].filter(Boolean).join(' · ')}</div>
                               </div>
                             </div>
                           ))}

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ALT_MAX, DESC_MAX, ANNO_TYPES, annotationType, readImageFile } from '../lib/annotations';
+import { ALT_MAX, DESC_MAX, ANNO_TYPES, annotationType, readImageFile, annoDate } from '../lib/annotations';
 
 // Figma "메모 입력" (2.2.2.1.1) popup + a read-only card for the POI detail.
 const ACCENT = '#1677ff'; // app primary (--ant-primary)
@@ -61,7 +61,7 @@ export function AnnotationEditor({ draft, onChange, onSave, onCancel, picking, o
   const save = () => {
     if (!draft.title.trim()) { setError('제목을 입력하세요'); return; }
     setError('');
-    onSave({ ...draft, title: draft.title.trim(), tags: parseTags(tagText), urls: draft.urls.map((u) => u.trim()).filter(Boolean) });
+    onSave({ ...draft, title: draft.title.trim(), date: annoDate(draft), tags: parseTags(tagText), urls: draft.urls.map((u) => u.trim()).filter(Boolean) });
   };
   const setAlt = (v) => onChange({ alt: Math.max(0, Math.min(ALT_MAX, Number.isFinite(+v) ? +v : 0)) });
 
@@ -101,6 +101,11 @@ export function AnnotationEditor({ draft, onChange, onSave, onCancel, picking, o
         <span style={label}>제목</span>
         <input value={draft.title} onChange={(e) => onChange({ title: e.target.value })} maxLength={40} style={{ ...input, borderColor: error && !draft.title.trim() ? '#ff4d4f' : '#f0f0f0' }} />
         {error && <span style={{ fontSize: 12, color: '#ff4d4f' }}>{error}</span>}
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <span style={label}>날짜</span>
+        <input type="date" value={annoDate(draft)} max="9999-12-31" onChange={(e) => onChange({ date: e.target.value })} aria-label="메모 날짜" style={input} />
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -243,7 +248,7 @@ export function AnnotationView({ a, admin, onClose, onEdit, onDelete, onOpenImag
         ))}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <span style={{ fontSize: 11, color: '#8c8c8c' }}>{[a.alt != null ? `고도 ${a.alt} m` : '', a.visibility === 'public' ? '' : '비공개'].filter(Boolean).join(' · ')}</span>
+        <span style={{ fontSize: 11, color: '#8c8c8c' }}>{[annoDate(a), a.alt != null ? `고도 ${a.alt} m` : '', a.visibility === 'public' ? '' : '비공개'].filter(Boolean).join(' · ')}</span>
         {admin && (
           <div style={{ display: 'flex', gap: 4 }}>
             <button onClick={onDelete} style={outlineBtn}>
