@@ -2367,7 +2367,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                 <path d="M8 14.5s4.5-4.2 4.5-7.8A4.5 4.5 0 0 0 3.5 6.7c0 3.6 4.5 7.8 4.5 7.8z" /><circle cx="8" cy="6.6" r="1.6" />
                 {!markersOn && <path d="M2 2l12 12" />}
               </svg>
-              마커
+              마커 표시
               <span aria-hidden="true" style={{ position: 'relative', width: 28, height: 16, borderRadius: 8, background: markersOn ? 'var(--ant-primary)' : 'var(--ant-fill-secondary, #d9d9d9)', transition: 'background .15s', flex: 'none' }}>
                 <span style={{ position: 'absolute', top: 2, left: markersOn ? 14 : 2, width: 12, height: 12, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,0.3)', transition: 'left .15s' }} />
               </span>
