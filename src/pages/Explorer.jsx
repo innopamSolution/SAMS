@@ -1405,7 +1405,14 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     showToast('3D 모델 표면을 눌러 메모 위치를 정하세요 · 높이는 자동으로 입력됩니다');
   }, [state.three3DActive, annoItemId]);
   // 위치 없는 메모를 입력·열람하던 중이면 닫을 때 그 자료의 상세 패널로 돌아간다.
-  const backToDrawer = (a) => { if (!a || a.lng != null) return; if (a.scope === 'site') { openSitePanel(a.space); return; } if (a.scope === 'period') { openPeriodPanel(a.period); return; } const o = annoItemOf(a); if (o) openDrawer(o); };
+  // 그 패널이 이미 열려 있으면(목록에서 펼친 메모를 수정·삭제한 경우) 다시 열지 않는다 — 지도가 다시 움직이지 않게.
+  const backToDrawer = (a) => {
+    if (!a || a.lng != null) return;
+    const st = stateRef.current;
+    if (a.scope === 'site') { if (st.siteDrawer !== a.space || st.drawerId) openSitePanel(a.space); return; }
+    if (a.scope === 'period') { if (st.periodDrawer !== a.period || st.drawerId) openPeriodPanel(a.period); return; }
+    const o = annoItemOf(a); if (o && st.drawerId !== o.id) openDrawer(o);
+  };
   // ── 사이트 패널(사이트에 붙는 메모) ──
   const siteMemos = (name) => annotations.filter((a) => a.scope === 'site' && a.space === name && (ANNOTATION_ADMIN || a.visibility === 'public'));
   const periodMemos = (name) => annotations.filter((a) => a.scope === 'period' && a.period === name && (ANNOTATION_ADMIN || a.visibility === 'public'));
