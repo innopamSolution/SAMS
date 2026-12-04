@@ -1693,6 +1693,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       el.addEventListener('click', (e) => { e.stopPropagation(); setPanoIdx(k); });
       const line = document.createElementNS(NS, 'line');
       line.setAttribute('stroke', color); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-opacity', '0.75');
+      line.setAttribute('stroke-dasharray', '4 4'); line.setAttribute('stroke-linecap', 'round'); // 공중 위치와 지면을 잇는 선은 점선
       const dot = document.createElementNS(NS, 'circle');
       dot.setAttribute('r', '4'); dot.setAttribute('fill', color); dot.setAttribute('stroke', '#fff'); dot.setAttribute('stroke-width', '2');
       svg.append(line, dot);

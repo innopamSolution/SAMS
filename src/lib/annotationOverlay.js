@@ -37,6 +37,7 @@ export function createAnnotationOverlay(map, { onPick, onDraftDrag }) {
     }
     const line = document.createElementNS(NS, 'line');
     line.setAttribute('stroke', color); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-opacity', '0.75');
+    line.setAttribute('stroke-dasharray', '4 4'); line.setAttribute('stroke-linecap', 'round'); // 높이를 잇는 선은 점선(파노라마 핀과 같게)
     const dot = document.createElementNS(NS, 'circle');
     dot.setAttribute('r', '4'); dot.setAttribute('fill', color); dot.setAttribute('stroke', '#fff'); dot.setAttribute('stroke-width', '2');
     svg.append(line, dot);
