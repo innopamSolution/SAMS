@@ -729,7 +729,8 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const viewRealData = (it) => {
     if (it.cat === 'event') { openEventCompare(it, { returnToDrawer: true }); return; }
     if (it.meshUrl || it.pointCloudUrl || it.tilesetUrl) { closeDrawer(); drawerReturnRef.current = it.id; show3DOnMap(it); return; }
-    if (it.cat === 'pano' && it.panoImages && it.panoImages.length) { openPanoViewer(it.panoImages, 0); return; }
+    // 상세 패널에서 연 파노라마는 미리보기(지도 핀)에서 보고 있던 사진부터 크게 보여준다.
+    if (it.cat === 'pano' && it.panoImages && it.panoImages.length) { openPanoViewer(it.panoImages, it.id === stateRef.current.drawerId ? Math.min(panoIdx, it.panoImages.length - 1) : 0); return; }
     if (it.images && it.images.length) { openPanoViewer(it.images, 0, '이미지'); return; }
     if (it.videoUrl) { openVideoViewer(it); return; }
     showToast('표시할 실데이터가 없습니다');
