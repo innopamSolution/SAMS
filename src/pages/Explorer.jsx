@@ -141,6 +141,10 @@ const initialState = {
 const FILTER_CHIPS = CATS;
 // '성수클러스터 4차'처럼 회차 이름만 있으면 어느 공간인지 알 수 없어, 공간 이름을 앞에 붙여 보여준다.
 const itemName = (it) => (it.space && !it.title.includes(it.space) ? `${it.space} · ${it.title}` : it.title);
+// Matterport 임베드 주소: 패널 미리보기는 표지(재생 버튼)만, 전체 화면은 바로 재생(play=1)·빠른 시작(qs=1).
+const embedSrc = (url, autoplay) => {
+  try { const u = new URL(url); if (autoplay) { u.searchParams.set('play', '1'); u.searchParams.set('qs', '1'); } return u.href; } catch { return url; }
+};
 
 // 메모는 3D 데이터가 취득된 시기(회차)마다 따로 붙는다: 붙은 3D 자료(itemId)가 그 메모의 시기·공간이다.
 // 예전 기록(itemId 없음)은 그 공간에서 열 수 있는 대표 3D 자료에 붙은 것으로 본다.
@@ -425,6 +429,15 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const [videoViewer, setVideoViewer] = useState(null);
   const openVideoViewer = (it) => setVideoViewer({ url: it.videoUrl, title: it.title });
   const closeVideoViewer = () => setVideoViewer(null);
+  // 웹 VR(Matterport 3D 투어) 전체 화면 보기. 페이지를 iframe 으로 그대로 띄운다.
+  const [embedViewer, setEmbedViewer] = useState(null);
+  const openEmbedViewer = (it) => setEmbedViewer({ url: embedSrc(it.embedUrl, true), title: itemName(it) });
+  useEffect(() => {
+    if (!embedViewer) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setEmbedViewer(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [embedViewer]);
 
   useEffect(() => {
     if (!videoViewer) return;
@@ -733,6 +746,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     if (it.cat === 'pano' && it.panoImages && it.panoImages.length) { openPanoViewer(it.panoImages, it.id === stateRef.current.drawerId ? Math.min(panoIdx, it.panoImages.length - 1) : 0); return; }
     if (it.images && it.images.length) { openPanoViewer(it.images, 0, '이미지'); return; }
     if (it.videoUrl) { openVideoViewer(it); return; }
+    if (it.embedUrl) { openEmbedViewer(it); return; }
     showToast('표시할 실데이터가 없습니다');
   };
 
@@ -2138,6 +2152,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
               : dit.space === DRONE_SPACE && dit.cat === 'model3d' && dit.tilesetUrl ? null // 성수 클러스터 드론은 선택하면 그 시기의 3D 가 이미 지도 배경에 떠 있어 '3D 렌더링' 버튼이 필요 없다
               : dit.meshUrl || dit.pointCloudUrl || dit.tilesetUrl ? { label: '3D 렌더링', svg: CUBE_SVG }
               : dit.videoUrl ? { label: '영상재생하기', svg: PLAY_SVG }
+              : dit.embedUrl ? { label: '크게 보기', svg: EXPAND_SVG }
               : (dit.panoImages && dit.panoImages.length) || (dit.images && dit.images.length) ? { label: '크게 보기', svg: EXPAND_SVG }
               : null;
             // 연관된 데이터 = 같은 공간의 아이템 + 파생 관계(원본/파생)로 연결된
@@ -2179,6 +2194,16 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                       </div>
                       {isTileItem(dit) && <div className="sams-drawer-pv" key={'pv-' + dit.id} style={{ height: 180, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }} />}
                       {dit.cat === 'pano' && dit.panoImages && dit.panoImages.length > 0 && <PanoPreview key={'pano-' + dit.id} images={dit.panoImages} thumbs={dit.panoThumbs} index={panoIdx} onIndexChange={setPanoIdx} onOpen={(idx) => openPanoViewer(dit.panoImages, idx)} />}
+                      {dit.embedUrl && (
+                        <div key={'embed-' + dit.id} style={{ position: 'relative', height: 200, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }}>
+                          <iframe src={embedSrc(dit.embedUrl, false)} title={`${itemName(dit)} 3D 투어`} allow="fullscreen; xr-spatial-tracking" allowFullScreen loading="lazy"
+                            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, display: 'block' }} />
+                          <button onClick={() => openEmbedViewer(dit)} aria-label="전체 화면으로 보기" title="전체 화면으로 보기"
+                            style={{ position: 'absolute', right: 8, top: 8, width: 28, height: 28, borderRadius: 8, border: 'none', background: 'rgba(0,0,0,0.5)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                            <span style={{ display: 'flex' }} dangerouslySetInnerHTML={{ __html: EXPAND_SVG }} />
+                          </button>
+                        </div>
+                      )}
                       <div style={{ display: 'flex', gap: 8, marginTop: 16, marginBottom: 4 }}>
                         {viewMeta && (
                           <button onClick={() => viewRealData(dit)} style={{ flex: 'none', width: 74, display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, padding: '0 8px', borderRadius: 12, border: 'none', background: '#F3F4FD', color: 'var(--ant-primary)', fontSize: 11.5, fontWeight: 400, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = '#E2E6FA'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#F3F4FD'; }}>
@@ -2557,6 +2582,21 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
         </div>
       )}
     
+      {embedViewer && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(6,10,16,0.94)', display: 'flex', flexDirection: 'column' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', flex: 'none' }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{embedViewer.title}</span>
+            <button onClick={() => setEmbedViewer(null)} style={{ display: 'flex', alignItems: 'center', gap: 8, height: 32, padding: '0 12px', border: 'none', borderRadius: 8, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 12, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
+              <Icon name="IconCloseOutlined" size={13} />닫기
+            </button>
+          </div>
+          <div style={{ flex: 1, minHeight: 0, padding: '0 16px 16px' }}>
+            <iframe src={embedViewer.url} title={`${embedViewer.title} 3D 투어`} allow="fullscreen; xr-spatial-tracking" allowFullScreen
+              style={{ width: '100%', height: '100%', border: 0, borderRadius: 8, display: 'block', background: '#000' }} />
+          </div>
+        </div>
+      )}
+
       <ConfirmDialog state={confirmState} onClose={() => setConfirmState(null)} />
     </div>
   );
