@@ -2276,7 +2276,6 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
             const isPer = !!pn;
             const per = isPer ? PERIODS.find((x) => x.name === pn) : null;
             const list = tn ? (isPer ? periodMemos(tn) : siteMemos(tn)) : [];
-            const t = ANNO_TYPES.memo;
             return (
               <div style={{ position: 'absolute', top: 12, right: 12, width: 360, maxHeight: 'calc(100% - 24px)', zIndex: 30, background: 'rgba(255,255,255,0.90)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', borderRadius: 16, border: '1px solid var(--ant-border-secondary)', boxShadow: '0 8px 28px rgba(0,0,0,0.16)', overflow: 'hidden', transform: tn ? 'translateX(0)' : 'translateX(calc(100% + 24px))', transition: 'transform .28s cubic-bezier(.4,0,.2,1)', display: 'flex', flexDirection: 'column', pointerEvents: tn ? 'auto' : 'none' }}>
                 {tn && (
