@@ -1747,7 +1747,6 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       el.style.zIndex = on ? '3' : '2';
       el.setAttribute('aria-pressed', on ? 'true' : 'false');
       el.innerHTML = pin + label;
-      line.setAttribute('stroke-width', on ? '3' : '2'); line.setAttribute('stroke-opacity', on ? '0.95' : '0.6');
     });
     if (place) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
