@@ -1737,7 +1737,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const color = CAT_MAP.pano.color;
     const n = pins.length;
     pins.forEach((r, k) => {
-      const { el, line } = r;
+      const { el } = r; // 세로 점선은 활성 여부와 상관없이 같은 굵기로 둔다
       const on = k === panoIdx;
       const w = on ? 34 : 24; const h = on ? 44 : 31;
       r.w = w; r.h = h;
