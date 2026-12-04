@@ -877,7 +877,8 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     if (it.id === stateRef.current.activeId) { patch(p); return; }
     // 목록에서 오버한 항목이 지도 화면 밖(또는 미리보기 카드가 잘릴 가장자리·오른쪽 패널 뒤)에 있으면 지도를 움직여 보이게 한다.
     // 카드는 마커 위에 뜨므로 마커를 화면 중앙보다 조금 아래에 두고, 이미 충분히 안쪽에 있으면 움직이지 않는다.
-    const map0 = mapRef.current;
+    // 목록에서 항목을 선택해(상세 패널이 열려) 보고 있는 동안에는 다른 항목에 올려도 지도를 움직이지 않는다.
+    const map0 = stateRef.current.drawerId ? null : mapRef.current;
     if (it.lat != null) {
       const ll = markerLngLat(it);
       if (map0) {
@@ -921,7 +922,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   };
 
   const onItemClick = (it) => {
-    const map = mapRef.current;
+    if (stateRef.current.drawerId === it.id) { closeDrawer(); return; } // 선택된 항목을 한 번 더 누르면 선택을 끈다
     if (it.lat != null || it.projectLat != null) {
       openDrawer(it);
     } else {
