@@ -6,11 +6,13 @@ const pill = { position: 'absolute', bottom: 9, fontSize: 10, color: '#fff', bac
 
 // 오른쪽 패널의 파노라마(사진 그룹) 미리보기. 좌우 화살표로 사진을 돌려 보고,
 // 오른쪽 아래 아이콘을 누르면 전체 화면 뷰어(좌우로 끌어서 이동)를 연다.
-export default function PanoPreview({ images, thumbs, onOpen, height = 180 }) {
+// index·onIndexChange 를 주면 바깥(지도 핀)과 보고 있는 사진을 함께 쓴다.
+export default function PanoPreview({ images, thumbs, onOpen, height = 180, index, onIndexChange }) {
   const n = images.length;
   const shown = thumbs && thumbs.length === n ? thumbs : images; // 미리보기는 작은 사본, 전체 화면만 큰 사진
-  const [i, setI] = useState(0);
-  const step = (d) => setI((v) => (v + d + n) % n);
+  const [own, setOwn] = useState(0);
+  const i = index != null ? Math.min(Math.max(index, 0), n - 1) : own;
+  const step = (d) => { const next = (i + d + n) % n; if (onIndexChange) onIndexChange(next); else setOwn(next); };
 
   return (
     <div style={{ position: 'relative', height, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }}>
