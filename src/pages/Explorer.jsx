@@ -2234,10 +2234,17 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                         {dit.detail && dit.detail.length ? (
                           <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
                             <tbody>
-                              {dit.detail.map(([k, v]) => (
+                              {dit.detail.map(([k, v, link]) => (
                                 <tr key={k}>
                                   <td style={{ padding: '4px 0', color: 'var(--ant-text-tertiary)', width: 88, verticalAlign: 'top' }}>{k}</td>
-                                  <td style={{ padding: '4px 0', color: 'var(--ant-text)', wordBreak: 'break-all', lineHeight: 1.5 }}>{v}</td>
+                                  <td style={{ padding: '4px 0', color: 'var(--ant-text)', wordBreak: 'break-all', lineHeight: 1.5 }}>
+                                    {v}
+                                    {link && link.url && (
+                                      <div style={{ marginTop: 4 }}>
+                                        <a href={link.url} target="_blank" rel="noopener noreferrer" title="새 탭에서 열기" style={{ fontSize: 11.5, color: 'var(--ant-primary)', wordBreak: 'break-all' }}>{link.url}</a>
+                                      </div>
+                                    )}
+                                  </td>
                                 </tr>
                               ))}
                             </tbody>

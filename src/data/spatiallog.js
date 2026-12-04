@@ -28,10 +28,15 @@ const dateRange = (it) => {
   return e && e !== s ? `${s} ~ ${e}` : s || '';
 };
 
+// 페이지 안에 그대로 띄울 수 있는 웹 보기 링크(현재는 Matterport 3D 투어). 있으면 상세 패널에 임베드로 보여 준다.
+const isEmbeddable = (u) => /^https:\/\/my\.matterport\.com\/show\/?\?/.test(u || '');
+
 function assetRow(a) {
-  const meta = [a.format, a.fileType, fmtGB(a.gb), a.count != null ? `${a.count}개` : ''].filter(Boolean).join(' · ');
-  const state = a.tileset ? ' · 3D 보기 가능' : a.available ? ' · 파일 있음' : a.path || a.name ? ' · 파일 추후 전달' : '';
-  return [a.detail || a.format, (meta || '—') + state];
+  const embed = isEmbeddable(a.path);
+  const meta = [a.format, embed ? '' : a.fileType, fmtGB(a.gb), a.count != null ? `${a.count}개` : ''].filter(Boolean).join(' · '); // 웹 링크는 '<link>' 대신 주소를 따로 보여 준다
+  const state = a.tileset ? ' · 3D 보기 가능' : embed ? ' · 바로 보기 가능' : a.available ? ' · 파일 있음' : a.path || a.name ? ' · 파일 추후 전달' : '';
+  // 세 번째 값이 있으면 상세 패널이 그 행 아래에 원본 링크를 단다.
+  return embed ? [a.detail || a.format, (meta || '—') + state, { url: a.path }] : [a.detail || a.format, (meta || '—') + state];
 }
 
 export async function loadSpatialLogData() {
@@ -48,6 +53,7 @@ export async function loadSpatialLogData() {
     const site = siteByKey[x.site];
     const [lng, lat] = (site && site.center) || [null, null];
     const tileAsset = x.assets.find((a) => a.tileset);
+    const embedAsset = x.assets.find((a) => isEmbeddable(a.path));
     const per = periodOf(x.date);
     const totalGB = x.assets.reduce((t, a) => t + (a.gb || 0), 0);
     const methods = [...new Set(x.assets.map((a) => a.method).filter(Boolean))].join(', ');
@@ -75,6 +81,7 @@ export async function loadSpatialLogData() {
       panoImages: Array.isArray(x.panoImages) && x.panoImages.length ? x.panoImages.map((u) => new URL(asset(u), window.location.href).href) : undefined,
       // 사진별 촬영 위치({lng, lat, yaw}, panoImages 와 같은 순서). 있으면 지도에 사진마다 핀을 꽂고 미리보기와 연동한다.
       panoPoints: Array.isArray(x.panoPoints) && x.panoPoints.length ? x.panoPoints : undefined,
+      embedUrl: embedAsset ? embedAsset.path : undefined, // Matterport 등 웹 VR: 상세 패널 미리보기 + 전체 화면 보기
       assets: x.assets,
       detail: [
         ['공간', x.siteName],
