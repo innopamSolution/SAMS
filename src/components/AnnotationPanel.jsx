@@ -120,9 +120,7 @@ export function AnnotationEditor({ draft, onChange, onSave, onCancel, picking, o
         <button onClick={() => { if (tagRef.current) tagRef.current.focus(); setTagText((t) => (t.trim() ? t : '#')); }} style={pillBtn}><Plus />태그</button>
         <button onClick={() => urls.length < 5 && onChange({ urls: [...urls, ''] })} style={pillBtn}><Plus />URL</button>
         <button onClick={() => photoRef.current && photoRef.current.click()} style={pillBtn}><Plus />사진</button>
-        <button onClick={() => panoRef.current && panoRef.current.click()} style={pillBtn}><Plus />파노라마</button>
         <input ref={photoRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles('photos', e.target.files); e.target.value = ''; }} />
-        <input ref={panoRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles('panos', e.target.files); e.target.value = ''; }} />
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
