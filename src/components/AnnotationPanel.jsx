@@ -284,9 +284,9 @@ export function AnnotationLayerPanel({ counts, visible, onToggle }) {
 }
 
 // 패널 목록에서 메모 행을 누르면 그 행 아래로 펼쳐지는 내용. 패널·선택·배경 모델은 그대로 둔다.
-// 이미지는 작은 썸네일 한 줄(누르면 크게 보기), 위치가 있는 메모만 [3D에서 위치 보기]를 단다.
+// 이미지는 작은 썸네일 한 줄(누르면 크게 보기).
 const smallBtn = { display: 'inline-flex', alignItems: 'center', gap: 4, height: 28, padding: '0 8px', borderRadius: 6, border: '1px solid var(--ant-border, #d9d9d9)', background: '#fff', color: 'var(--ant-text, #262626)', fontSize: 11.5, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' };
-export function MemoInline({ a, admin, onEdit, onDelete, onLocate, onOpenImages }) {
+export function MemoInline({ a, admin, onEdit, onDelete, onOpenImages }) {
   const groups = [['사진', a.photos || []], ['파노라마', a.panos || []]].filter(([, l]) => l.length);
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
   return (
@@ -309,23 +309,14 @@ export function MemoInline({ a, admin, onEdit, onDelete, onLocate, onOpenImages 
         </div>
       ))}
       <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary, #8c8c8c)' }}>{[annoDate(a), a.alt != null ? `고도 ${a.alt} m` : '', a.visibility === 'public' ? '' : '비공개'].filter(Boolean).join(' · ')}</div>
-      {(onLocate || admin) && (
+      {admin && (
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-          {onLocate && (
-            <button onClick={stop(onLocate)} style={{ ...smallBtn, borderColor: ACCENT, color: ACCENT }}>
-              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M8 14.5s4.5-4.2 4.5-7.8A4.5 4.5 0 0 0 3.5 6.7c0 3.6 4.5 7.8 4.5 7.8z" /><circle cx="8" cy="6.6" r="1.6" /></svg>3D에서 위치 보기
-            </button>
-          )}
-          {admin && (
-            <>
-              <button onClick={stop(onEdit)} style={smallBtn}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" /></svg>수정
-              </button>
-              <button onClick={stop(onDelete)} style={smallBtn}>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>삭제
-              </button>
-            </>
-          )}
+          <button onClick={stop(onEdit)} style={smallBtn}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" /></svg>수정
+          </button>
+          <button onClick={stop(onDelete)} style={smallBtn}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>삭제
+          </button>
         </div>
       )}
     </div>
