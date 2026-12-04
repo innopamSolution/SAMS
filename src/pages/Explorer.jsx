@@ -1653,47 +1653,90 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.drawerId, state.compareOpen]);
 
-  // 파노라마 사진별 핀: 상세 패널이 열려 있는 동안 사진마다 촬영 위치에 번호 핀을 꽂는다.
+  // 파노라마 사진별 핀: 상세 패널이 열려 있는 동안 사진마다 촬영 위치에 번호 핀을 띄운다.
+  // 메모 앵커처럼 핀 머리는 촬영 높이(alt, 이륙 지점 기준 m)에 떠 있고, 세로선이 지면의 촬영 위치(점)까지 내려온다.
   // 핀을 누르면 미리보기가 그 사진으로 바뀌고, 미리보기를 넘기면 해당 핀이 활성(크게·색·이름표)으로 바뀐다.
-  const panoPinsRef = useRef([]);
+  const panoPinsRef = useRef({ pins: [], place: null });
   useEffect(() => { setPanoIdx(0); }, [state.drawerId]);
   useEffect(() => {
     const map = mapRef.current;
     const it = state.drawerId && !state.compareOpen ? itemById(state.drawerId) : null;
     if (!map || !it || !it.panoPoints || !it.panoPoints.length) return undefined;
+    const NS = 'http://www.w3.org/2000/svg';
+    const color = CAT_MAP.pano.color;
+    const root = document.createElement('div');
+    root.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
+    svg.style.cssText = 'position:absolute;inset:0;overflow:visible;';
+    root.appendChild(svg);
+    map.getContainer().appendChild(root);
     const pins = it.panoPoints.map((p, k) => {
       const el = document.createElement('div');
       el.className = 'sams-pano-pin';
-      el.title = `${itemName(it)} · 사진 ${k + 1}`;
+      el.title = `${itemName(it)} · 사진 ${k + 1}${p.alt != null ? ` · 촬영 높이 ${Math.round(p.alt)}m` : ''}`;
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', `파노라마 사진 ${k + 1} 보기`);
-      el.style.cssText = 'cursor:pointer;';
-      const stop = (e) => e.stopPropagation(); // 지도 클릭(패널 닫기 등)으로 번지지 않게
-      el.addEventListener('mousedown', stop);
+      el.style.cssText = 'position:absolute;left:0;top:0;cursor:pointer;pointer-events:auto;will-change:transform;';
       el.addEventListener('click', (e) => { e.stopPropagation(); setPanoIdx(k); });
-      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lng, p.lat]).addTo(map);
-      return { el, marker };
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('stroke', color); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-opacity', '0.75');
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('r', '4'); dot.setAttribute('fill', color); dot.setAttribute('stroke', '#fff'); dot.setAttribute('stroke-width', '2');
+      svg.append(line, dot);
+      root.appendChild(el);
+      return { p, el, line, dot, w: 24, h: 31 };
     });
-    panoPinsRef.current = pins;
-    return () => { pins.forEach((p) => p.marker.remove()); panoPinsRef.current = []; };
+    // lng/lat + 지면 위 높이(m) → 지도 화면 px. 지형(terrain)이 켜져 있으면 그 지면 높이 위로 잰다.
+    const toScreen = (lng, lat, up) => {
+      const ground = map.getTerrain() ? (map.queryTerrainElevation([lng, lat]) || 0) : 0;
+      const mc = maplibregl.MercatorCoordinate.fromLngLat([lng, lat], ground + up);
+      const m = map.transform.customLayerMatrix();
+      const x = m[0] * mc.x + m[4] * mc.y + m[8] * mc.z + m[12];
+      const y = m[1] * mc.x + m[5] * mc.y + m[9] * mc.z + m[13];
+      const w = m[3] * mc.x + m[7] * mc.y + m[11] * mc.z + m[15];
+      if (w <= 1e-6) return null;
+      const cv = map.getCanvas();
+      return { x: ((x / w + 1) / 2) * cv.clientWidth, y: ((1 - y / w) / 2) * cv.clientHeight };
+    };
+    const place = () => {
+      pins.forEach((r) => {
+        const g = toScreen(r.p.lng, r.p.lat, 0);
+        const hd = toScreen(r.p.lng, r.p.lat, r.p.alt || 0);
+        const show = !!g && !!hd;
+        r.el.style.display = show ? '' : 'none'; r.line.style.display = show ? '' : 'none'; r.dot.style.display = show ? '' : 'none';
+        if (!show) return;
+        r.el.style.transform = `translate(${hd.x - r.w / 2}px,${hd.y - r.h}px)`; // 핀 끝이 촬영 높이 지점에 닿게
+        r.line.setAttribute('x1', hd.x); r.line.setAttribute('y1', hd.y); r.line.setAttribute('x2', g.x); r.line.setAttribute('y2', g.y);
+        r.dot.setAttribute('cx', g.x); r.dot.setAttribute('cy', g.y);
+      });
+    };
+    panoPinsRef.current = { pins, place };
+    map.on('render', place);
+    place();
+    return () => { map.off('render', place); root.remove(); panoPinsRef.current = { pins: [], place: null }; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.drawerId, state.compareOpen]);
   useEffect(() => {
-    const pins = panoPinsRef.current;
+    const { pins, place } = panoPinsRef.current;
     if (!pins.length) return;
     const it = itemById(state.drawerId);
     const color = CAT_MAP.pano.color;
     const n = pins.length;
-    pins.forEach(({ el }, k) => {
+    pins.forEach((r, k) => {
+      const { el, line } = r;
       const on = k === panoIdx;
       const w = on ? 34 : 24; const h = on ? 44 : 31;
+      r.w = w; r.h = h;
       const pin = `<svg width="${w}" height="${h}" viewBox="-2 -2 32 40" style="display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));"><path d="M14 0C6.3 0 0 6.1 0 13.6 0 23.8 14 36 14 36s14-12.2 14-22.4C28 6.1 21.7 0 14 0z" fill="${on ? color : '#ffffff'}" stroke="${on ? '#ffffff' : color}" stroke-width="2.5"/><text x="14" y="18.5" text-anchor="middle" font-family="var(--ant-font-sans, sans-serif)" font-size="13" font-weight="700" fill="${on ? '#ffffff' : color}">${k + 1}</text></svg>`;
       const label = on ? `<div style="position:absolute;left:50%;bottom:${h + 4}px;transform:translateX(-50%);padding:4px 10px;border-radius:4px;background:rgba(0,0,0,0.88);color:#fff;font:700 12px/16px var(--ant-font-sans, sans-serif);white-space:nowrap;pointer-events:none;">${itemName(it)} · ${k + 1} / ${n}</div>` : '';
-      el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.position = 'relative';
+      el.style.width = `${w}px`; el.style.height = `${h}px`;
       el.style.zIndex = on ? '3' : '2';
       el.setAttribute('aria-pressed', on ? 'true' : 'false');
       el.innerHTML = pin + label;
+      line.setAttribute('stroke-width', on ? '3' : '2'); line.setAttribute('stroke-opacity', on ? '0.95' : '0.6');
     });
+    if (place) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panoIdx, state.drawerId, state.compareOpen]);
   // 전체 화면 뷰어에서 사진을 넘겨도 패널·핀이 같은 사진을 가리키게 한다.
