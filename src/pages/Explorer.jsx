@@ -3,7 +3,7 @@ import maplibregl from 'maplibre-gl';
 import Icon from '../components/Icon';
 import Logo from '../components/Logo';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { AnnotationEditor, AnnotationView, AnnotationLayerPanel, MemoThumb } from '../components/AnnotationPanel';
+import { AnnotationEditor, AnnotationView, AnnotationLayerPanel, MemoThumb, MemoInline } from '../components/AnnotationPanel';
 import { createAnnotationOverlay } from '../lib/annotationOverlay';
 import { pickSurface, pickGround } from '../lib/pick3d';
 import { useAnnotations, saveAnnotation, deleteAnnotation, blankAnnotation, annotationType, useAdmin, ALT_MAX, ANNO_TYPES, ANNO_TYPE_KEYS, annoDate } from '../lib/annotations';
@@ -1500,7 +1500,6 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
         </div>
         {open && (
           <MemoInline a={x} admin={ANNOTATION_ADMIN} onOpenImages={openPanoViewer}
-            onLocate={x.lng != null && annoItemOf(x) ? () => openAnnotationIn3D(x) : null}
             onEdit={() => editMemoInline(x)} onDelete={() => removeAnno(x)} />
         )}
       </div>
