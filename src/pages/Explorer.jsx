@@ -1476,6 +1476,37 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const annoCounts = annoUserList.reduce((m, a) => { const t = annotationType(a); m[t] = (m[t] || 0) + 1; return m; }, {});
   const annoViewing = annoViewId ? annotations.find((a) => a.id === annoViewId) : null;
 
+  // 패널 목록의 메모는 새 카드로 띄우지 않고 그 행 아래로 펼친다(한 번에 하나). 다시 누르면 접힌다.
+  const [memoOpenId, setMemoOpenId] = useState(null);
+  const editMemoInline = async (x) => {
+    if (x.lng != null) await openAnnotationIn3D(x); // 위치가 있는 메모는 3D 화면에서만 고칠 수 있다
+    editAnno(x);
+  };
+  const memoRow = (x, subParts) => {
+    const t = ANNO_TYPES[annotationType(x)];
+    const open = memoOpenId === x.id;
+    return (
+      <div key={x.id} style={{ borderRadius: 8, background: open ? 'var(--ant-fill-quaternary)' : 'transparent' }}>
+        <div onClick={() => setMemoOpenId(open ? null : x.id)} role="button" aria-expanded={open} title={open ? '접기' : '메모 펼치기'}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 8, borderRadius: 8, cursor: 'pointer' }}
+          onMouseEnter={(ev) => { if (!open) ev.currentTarget.style.background = 'var(--ant-fill-quaternary)'; }}
+          onMouseLeave={(ev) => { ev.currentTarget.style.background = 'transparent'; }}>
+          <img src={t.poi} alt={t.label} width={24} height={24} draggable={false} style={{ flex: 'none', display: 'block' }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}><span style={{ minWidth: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--ant-text)', whiteSpace: open ? 'normal' : 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.title}</span>{!open && <MemoThumb a={x} />}</div>
+            {!open && <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subParts.filter(Boolean).join(' · ')}</div>}
+          </div>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', color: 'var(--ant-text-tertiary)', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><path d="M3 4.5l3 3 3-3" /></svg>
+        </div>
+        {open && (
+          <MemoInline a={x} admin={ANNOTATION_ADMIN} onOpenImages={openPanoViewer}
+            onLocate={x.lng != null && annoItemOf(x) ? () => openAnnotationIn3D(x) : null}
+            onEdit={() => editMemoInline(x)} onDelete={() => removeAnno(x)} />
+        )}
+      </div>
+    );
+  };
+
   // ── 2D 지도·목록·검색에서 메모으로 들어가는 길 ───────────────────
   // 메모는 3D에서만 그린다. 2D에서는 "있다"는 신호(배지·칩·검색 결과)만 보여 주고, 누르면 그 공간의 3D로 연다.
   const openSpace3D = async (space) => {
@@ -2100,7 +2131,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
           {/* Item detail drawer */}
           {(() => {
-            const dit = s.drawerId && !s.compareOpen ? itemById(s.drawerId) : null; // 비교 모드에서는 오른쪽 패널을 숨긴다
+            const dit = s.drawerId && !s.compareOpen && !annoDraft ? itemById(s.drawerId) : null; // 비교 모드, 목록에서 연 메모를 수정하는 동안에는 오른쪽 패널을 숨긴다
             const dc = dit ? CAT_MAP[dit.cat] : null;
             // Same per-type naming/icon as the map preview popup buttons.
             const viewMeta = !dit ? null
@@ -2277,8 +2308,8 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
           {(() => {
             // 사이트 패널: 사이트(성수 클러스터, HQ …)에 붙는 메모를 쓰고 본다. 좌표는 따로 지정하지 않고 사이트 중심에 붙는 것으로 본다.
-            const sn = s.siteDrawer && !s.drawerId && !s.compareOpen && !s.three3DActive ? s.siteDrawer : null;
-            const pn = !sn && s.periodDrawer && !s.drawerId && !s.compareOpen && !s.three3DActive ? s.periodDrawer : null; // 시기 패널
+            const sn = s.siteDrawer && !s.drawerId && !s.compareOpen && !s.three3DActive && !annoDraft ? s.siteDrawer : null;
+            const pn = !sn && s.periodDrawer && !s.drawerId && !s.compareOpen && !s.three3DActive && !annoDraft ? s.periodDrawer : null; // 시기 패널
             const tn = sn || pn;
             const isPer = !!pn;
             const per = isPer ? PERIODS.find((x) => x.name === pn) : null;
