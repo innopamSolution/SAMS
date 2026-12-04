@@ -15,6 +15,7 @@ import { add3DLayer, addRealPointCloudLayer, addRealMeshLayer } from '../lib/thr
 import { addTilesLayer } from '../lib/tiles3d';
 import PanoPreview from '../components/PanoPreview';
 import PlaceSearch from '../components/PlaceSearch';
+import { hasVWorld } from '../lib/vworld';
 import AdminButton from '../components/AdminButton';
 import { AUTH_REQUIRED } from '../lib/auth';
 import { onStoreError } from '../lib/serverStore';
@@ -357,6 +358,10 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
   const [panoViewer, setPanoViewer] = useState(null);
   const panoScrollRef = useRef(null);
+  // 지도 위 마커(자료 점·클러스터·이벤트 깃발·사이트 이름·선택 표시·파노라마 핀·장소찾기 표시)를 한 번에 끄고 켠다. 브라우저에 기억한다.
+  const [markersOn, setMarkersOn] = useState(() => { try { return localStorage.getItem('sams.markersOn') !== '0'; } catch { return true; } });
+  useEffect(() => { try { localStorage.setItem('sams.markersOn', markersOn ? '1' : '0'); } catch { /* noop */ } }, [markersOn]);
+  const markersOnRef = useRef(markersOn); markersOnRef.current = markersOn;
   // 오른쪽 패널 파노라마 미리보기에서 보고 있는 사진 번호 — 지도의 사진 핀과 함께 쓴다(활성 핀 표시).
   const [panoIdx, setPanoIdx] = useState(0);
   const [panoLoadedSrc, setPanoLoadedSrc] = useState(null); // 큰 사진은 받는 데 시간이 걸려, 다 받기 전까지 '불러오는 중' 표시
@@ -1201,6 +1206,10 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     map.on('load', () => {
       addAssetLayers(map);
       layersReadyRef.current = true;
+      if (!markersOnRef.current) { // 마커를 꺼 둔 채로 다시 열었으면 처음부터 숨긴다
+        ['clusters', 'cluster-count', 'pt-halo', 'unclustered', 'event-flags'].forEach((id) => { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); });
+        map.getContainer().classList.add('sams-markers-off');
+      }
       const geo = computeFiltered(stateRef.current).filter((i) => i.lat != null);
       lastSigRef.current = geo.map((i) => i.id).join(',');
       pushMapData(geo);
@@ -1255,12 +1264,14 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !layersReadyRef.current) return;
-    const v = state.three3DActive ? 'none' : 'visible';
+    const hide = state.three3DActive || !markersOn;
     ['clusters', 'cluster-count', 'pt-halo', 'unclustered', 'event-flags'].forEach((id) => {
-      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v);
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', hide ? 'none' : 'visible');
     });
-    if (state.three3DActive && hoverPopupRef.current) { hoverPopupRef.current.remove(); hoverPopupRef.current = null; }
-  }, [state.three3DActive]);
+    // DOM 마커(사이트 이름·선택 표시·장소찾기 표시·파노라마 핀)는 지도 컨테이너의 클래스로 함께 숨긴다(index.css).
+    map.getContainer().classList.toggle('sams-markers-off', !markersOn);
+    if (hide && hoverPopupRef.current) { hoverPopupRef.current.remove(); hoverPopupRef.current = null; }
+  }, [state.three3DActive, markersOn]);
 
   // 메모 오버레이 + 3D 모델 표면 피킹.
   // 클릭 한 번으로 모델 표면의 위치·고도를 함께 잡는다(lib/pick3d). 모델을 못 맞히면 지면(고도 0)으로 대체.
@@ -1665,6 +1676,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const NS = 'http://www.w3.org/2000/svg';
     const color = CAT_MAP.pano.color;
     const root = document.createElement('div');
+    root.className = 'sams-pano-overlay';
     root.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;';
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%');
@@ -2345,6 +2357,20 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
           </div>
 
           {!s.three3DActive && <PlaceSearch key={searchKey} onPick={pickPlace} onClear={clearPlace} picked={placedTitle} />}
+          {!s.three3DActive && (
+            <button onClick={() => setMarkersOn((v) => !v)} role="switch" aria-checked={markersOn} aria-label="지도 마커 표시"
+              title={markersOn ? '지도 위 마커를 모두 숨깁니다' : '지도 위 마커를 다시 보여줍니다'}
+              style={{ position: 'absolute', top: 12, left: hasVWorld ? 300 : 12, zIndex: 5, display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 12px', borderRadius: 9, background: 'var(--ant-bg)', border: '1px solid var(--ant-border-secondary)', boxShadow: '0 2px 10px rgba(0,0,0,0.14)', boxSizing: 'border-box', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600, color: markersOn ? 'var(--ant-text)' : 'var(--ant-text-tertiary)' }}>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={markersOn ? 'var(--ant-primary)' : 'currentColor'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'block', flex: 'none' }}>
+                <path d="M8 14.5s4.5-4.2 4.5-7.8A4.5 4.5 0 0 0 3.5 6.7c0 3.6 4.5 7.8 4.5 7.8z" /><circle cx="8" cy="6.6" r="1.6" />
+                {!markersOn && <path d="M2 2l12 12" />}
+              </svg>
+              마커
+              <span aria-hidden="true" style={{ position: 'relative', width: 28, height: 16, borderRadius: 8, background: markersOn ? 'var(--ant-primary)' : 'var(--ant-fill-secondary, #d9d9d9)', transition: 'background .15s', flex: 'none' }}>
+                <span style={{ position: 'absolute', top: 2, left: markersOn ? 14 : 2, width: 12, height: 12, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 2px rgba(0,0,0,0.3)', transition: 'left .15s' }} />
+              </span>
+            </button>
+          )}
 
           {s.three3DActive && (
             <div style={{ position: 'absolute', top: 12, left: '50%', transform: 'translateX(-50%)', zIndex: 6, display: 'flex', alignItems: 'center', gap: 12, background: 'rgba(15,20,28,0.82)', backdropFilter: 'blur(6px)', color: '#fff', padding: '7px 8px 7px 14px', borderRadius: 10, boxShadow: '0 6px 22px rgba(0,0,0,0.35)' }}>

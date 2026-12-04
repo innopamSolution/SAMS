@@ -257,3 +257,9 @@ body {
 
 /* 지도 호버 툴팁(미리보기 화면이 없는 자료): 글자 크기에 맞추고 팝업 기본 안쪽 여백을 없앤다. */
 .sams-tip .maplibregl-popup-content { padding: 0; width: max-content; }
+
+/* 지도 '마커' 토글을 끄면 DOM 마커(사이트 이름·선택 표시·장소찾기 표시)와 파노라마 핀을 숨긴다. */
+.sams-markers-off .maplibregl-marker,
+.sams-markers-off .sams-pano-overlay {
+  display: none !important;
+}
