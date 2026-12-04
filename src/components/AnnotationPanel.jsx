@@ -283,6 +283,55 @@ export function AnnotationLayerPanel({ counts, visible, onToggle }) {
   );
 }
 
+// 패널 목록에서 메모 행을 누르면 그 행 아래로 펼쳐지는 내용. 패널·선택·배경 모델은 그대로 둔다.
+// 이미지는 작은 썸네일 한 줄(누르면 크게 보기), 위치가 있는 메모만 [3D에서 위치 보기]를 단다.
+const smallBtn = { display: 'inline-flex', alignItems: 'center', gap: 4, height: 28, padding: '0 8px', borderRadius: 6, border: '1px solid var(--ant-border, #d9d9d9)', background: '#fff', color: 'var(--ant-text, #262626)', fontSize: 11.5, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap' };
+export function MemoInline({ a, admin, onEdit, onDelete, onLocate, onOpenImages }) {
+  const groups = [['사진', a.photos || []], ['파노라마', a.panos || []]].filter(([, l]) => l.length);
+  const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+  return (
+    <div onClick={(e) => e.stopPropagation()} style={{ margin: '0 8px 8px 40px', display: 'flex', flexDirection: 'column', gap: 8, cursor: 'default' }}>
+      {a.desc && <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--ant-text-secondary, #454545)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{a.desc}</div>}
+      {a.tags.length > 0 && <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ant-text-secondary, #454545)' }}>{a.tags.join(' ')}</div>}
+      {a.urls.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {a.urls.map((u) => <a key={u} href={u} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: ACCENT, wordBreak: 'break-all' }}>{u}</a>)}
+        </div>
+      )}
+      {groups.map(([lbl, list]) => (
+        <div key={lbl} style={{ display: 'flex', gap: 4, overflowX: 'auto', scrollbarWidth: 'thin' }}>
+          {list.map((src, k) => (
+            <button key={k} onClick={stop(() => onOpenImages(list, k, lbl))} aria-label={`${lbl} ${k + 1} 크게 보기`} title="크게 보기"
+              style={{ flex: 'none', width: 56, height: 56, padding: 0, border: '1px solid rgba(0,0,0,0.12)', borderRadius: 6, overflow: 'hidden', background: '#f5f5f5', cursor: 'zoom-in' }}>
+              <img src={src} alt="" draggable={false} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }} />
+            </button>
+          ))}
+        </div>
+      ))}
+      <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary, #8c8c8c)' }}>{[annoDate(a), a.alt != null ? `고도 ${a.alt} m` : '', a.visibility === 'public' ? '' : '비공개'].filter(Boolean).join(' · ')}</div>
+      {(onLocate || admin) && (
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+          {onLocate && (
+            <button onClick={stop(onLocate)} style={{ ...smallBtn, borderColor: ACCENT, color: ACCENT }}>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M8 14.5s4.5-4.2 4.5-7.8A4.5 4.5 0 0 0 3.5 6.7c0 3.6 4.5 7.8 4.5 7.8z" /><circle cx="8" cy="6.6" r="1.6" /></svg>3D에서 위치 보기
+            </button>
+          )}
+          {admin && (
+            <>
+              <button onClick={stop(onEdit)} style={smallBtn}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" /></svg>수정
+              </button>
+              <button onClick={stop(onDelete)} style={smallBtn}>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>삭제
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // 메모에 이미지가 들어 있으면 제목 옆에 첫 이미지를 작게 보여 준다(여러 장이면 장수 표시).
 export function MemoThumb({ a, size = 20 }) {
   const imgs = [...(a.photos || []), ...(a.panos || [])];
