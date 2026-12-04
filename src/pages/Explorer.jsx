@@ -176,6 +176,11 @@ const FlagGlyph = ({ color, size = 28 }) => (
 
 // 아이템이 속한 사이트의 폴리곤 경계(없으면 null). 선택하면 이 영역이 화면에 잡히도록 맞춘다.
 function siteBoundsOf(it) {
+  if (it.panoPoints && it.panoPoints.length) { // 사진마다 촬영 위치가 있으면 핀들이 모두 보이게
+    const b = it.panoPoints.reduce((bb, q) => bb.extend([q.lng, q.lat]), new maplibregl.LngLatBounds([it.panoPoints[0].lng, it.panoPoints[0].lat], [it.panoPoints[0].lng, it.panoPoints[0].lat]));
+    const pad = 0.0004; // 핀이 화면 가장자리에 붙지 않게 조금 넓힌다
+    return new maplibregl.LngLatBounds([b.getWest() - pad, b.getSouth() - pad], [b.getEast() + pad, b.getNorth() + pad]);
+  }
   const site = SITES.find((x) => x.name === it.space);
   if (!site || !site.polygon) return null;
   return site.polygon.reduce((bb, q) => bb.extend(q), new maplibregl.LngLatBounds(site.polygon[0], site.polygon[0]));
@@ -352,6 +357,8 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
   const [panoViewer, setPanoViewer] = useState(null);
   const panoScrollRef = useRef(null);
+  // 오른쪽 패널 파노라마 미리보기에서 보고 있는 사진 번호 — 지도의 사진 핀과 함께 쓴다(활성 핀 표시).
+  const [panoIdx, setPanoIdx] = useState(0);
   const [panoLoadedSrc, setPanoLoadedSrc] = useState(null); // 큰 사진은 받는 데 시간이 걸려, 다 받기 전까지 '불러오는 중' 표시
   const openPanoViewer = (images, index, label) => setPanoViewer({ images, index, label: label || '파노라마' });
   // 전체 화면을 열면 사진이 한 번 좌우로 천천히 움직여 '끌어서 이동할 수 있음'을 보여 준다(열 때마다 한 번, 사용자가 만지면 바로 멈춘다).
@@ -1635,6 +1642,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     if (selMarkerRef.current) { selMarkerRef.current.remove(); selMarkerRef.current = null; }
     const it = state.drawerId && !state.compareOpen ? itemById(state.drawerId) : null;
     if (!map || !it || it.lat == null) return undefined;
+    if (it.panoPoints && it.panoPoints.length) return undefined; // 사진별 핀으로 대신 표시한다(아래)
     const color = CAT_MAP[it.cat].color;
     const el = document.createElement('div');
     el.style.cssText = 'position:relative;width:0;height:0;pointer-events:none;';
@@ -1644,6 +1652,57 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     return () => { if (selMarkerRef.current) { selMarkerRef.current.remove(); selMarkerRef.current = null; } };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.drawerId, state.compareOpen]);
+
+  // 파노라마 사진별 핀: 상세 패널이 열려 있는 동안 사진마다 촬영 위치에 번호 핀을 꽂는다.
+  // 핀을 누르면 미리보기가 그 사진으로 바뀌고, 미리보기를 넘기면 해당 핀이 활성(크게·색·이름표)으로 바뀐다.
+  const panoPinsRef = useRef([]);
+  useEffect(() => { setPanoIdx(0); }, [state.drawerId]);
+  useEffect(() => {
+    const map = mapRef.current;
+    const it = state.drawerId && !state.compareOpen ? itemById(state.drawerId) : null;
+    if (!map || !it || !it.panoPoints || !it.panoPoints.length) return undefined;
+    const pins = it.panoPoints.map((p, k) => {
+      const el = document.createElement('div');
+      el.className = 'sams-pano-pin';
+      el.title = `${itemName(it)} · 사진 ${k + 1}`;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', `파노라마 사진 ${k + 1} 보기`);
+      el.style.cssText = 'cursor:pointer;';
+      const stop = (e) => e.stopPropagation(); // 지도 클릭(패널 닫기 등)으로 번지지 않게
+      el.addEventListener('mousedown', stop);
+      el.addEventListener('click', (e) => { e.stopPropagation(); setPanoIdx(k); });
+      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.lng, p.lat]).addTo(map);
+      return { el, marker };
+    });
+    panoPinsRef.current = pins;
+    return () => { pins.forEach((p) => p.marker.remove()); panoPinsRef.current = []; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.drawerId, state.compareOpen]);
+  useEffect(() => {
+    const pins = panoPinsRef.current;
+    if (!pins.length) return;
+    const it = itemById(state.drawerId);
+    const color = CAT_MAP.pano.color;
+    const n = pins.length;
+    pins.forEach(({ el }, k) => {
+      const on = k === panoIdx;
+      const w = on ? 34 : 24; const h = on ? 44 : 31;
+      const pin = `<svg width="${w}" height="${h}" viewBox="-2 -2 32 40" style="display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45));"><path d="M14 0C6.3 0 0 6.1 0 13.6 0 23.8 14 36 14 36s14-12.2 14-22.4C28 6.1 21.7 0 14 0z" fill="${on ? color : '#ffffff'}" stroke="${on ? '#ffffff' : color}" stroke-width="2.5"/><text x="14" y="18.5" text-anchor="middle" font-family="var(--ant-font-sans, sans-serif)" font-size="13" font-weight="700" fill="${on ? '#ffffff' : color}">${k + 1}</text></svg>`;
+      const label = on ? `<div style="position:absolute;left:50%;bottom:${h + 4}px;transform:translateX(-50%);padding:4px 10px;border-radius:4px;background:rgba(0,0,0,0.88);color:#fff;font:700 12px/16px var(--ant-font-sans, sans-serif);white-space:nowrap;pointer-events:none;">${itemName(it)} · ${k + 1} / ${n}</div>` : '';
+      el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.position = 'relative';
+      el.style.zIndex = on ? '3' : '2';
+      el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      el.innerHTML = pin + label;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panoIdx, state.drawerId, state.compareOpen]);
+  // 전체 화면 뷰어에서 사진을 넘겨도 패널·핀이 같은 사진을 가리키게 한다.
+  useEffect(() => {
+    if (!panoViewer) return;
+    const it = state.drawerId ? itemById(state.drawerId) : null;
+    if (it && it.panoImages === panoViewer.images) setPanoIdx(panoViewer.index);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panoViewer]);
 
   const focusAtRef = useRef(0);
   useEffect(() => {
@@ -2025,7 +2084,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                         {dc.label} · {dit.date}
                       </div>
                       {isTileItem(dit) && <div className="sams-drawer-pv" key={'pv-' + dit.id} style={{ height: 180, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }} />}
-                      {dit.cat === 'pano' && dit.panoImages && dit.panoImages.length > 0 && <PanoPreview key={'pano-' + dit.id} images={dit.panoImages} thumbs={dit.panoThumbs} onOpen={(idx) => openPanoViewer(dit.panoImages, idx)} />}
+                      {dit.cat === 'pano' && dit.panoImages && dit.panoImages.length > 0 && <PanoPreview key={'pano-' + dit.id} images={dit.panoImages} thumbs={dit.panoThumbs} index={panoIdx} onIndexChange={setPanoIdx} onOpen={(idx) => openPanoViewer(dit.panoImages, idx)} />}
                       <div style={{ display: 'flex', gap: 8, marginTop: 16, marginBottom: 4 }}>
                         {viewMeta && (
                           <button onClick={() => viewRealData(dit)} style={{ flex: 'none', width: 74, display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, padding: '0 8px', borderRadius: 12, border: 'none', background: '#F3F4FD', color: 'var(--ant-primary)', fontSize: 11.5, fontWeight: 400, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = '#E2E6FA'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#F3F4FD'; }}>
