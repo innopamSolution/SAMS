@@ -2198,10 +2198,6 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                         <div key={'embed-' + dit.id} style={{ position: 'relative', height: 200, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }}>
                           <iframe src={embedSrc(dit.embedUrl, false)} title={`${itemName(dit)} 3D 투어`} allow="fullscreen; xr-spatial-tracking" allowFullScreen loading="lazy"
                             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0, display: 'block' }} />
-                          <button onClick={() => openEmbedViewer(dit)} aria-label="전체 화면으로 보기" title="전체 화면으로 보기"
-                            style={{ position: 'absolute', right: 8, top: 8, width: 28, height: 28, borderRadius: 8, border: 'none', background: 'rgba(0,0,0,0.5)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
-                            <span style={{ display: 'flex' }} dangerouslySetInnerHTML={{ __html: EXPAND_SVG }} />
-                          </button>
                         </div>
                       )}
                       <div style={{ display: 'flex', gap: 8, marginTop: 16, marginBottom: 4 }}>
