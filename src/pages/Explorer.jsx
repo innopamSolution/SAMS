@@ -2307,18 +2307,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid var(--ant-border-secondary)', padding: 16, fontSize: 12.5, color: 'var(--ant-text-tertiary)' }}>{isPer ? '이 시기에 붙은 메모가 없습니다.' : '이 사이트에 붙은 메모가 없습니다.'}</div>
                       ) : (
                         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid var(--ant-border-secondary)', padding: 4 }}>
-                          {list.map((x) => (
-                            <div key={x.id} onClick={() => openAnnotationIn3D(x)} title="메모 보기"
-                              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px', borderRadius: 8, cursor: 'pointer' }}
-                              onMouseEnter={(ev) => { ev.currentTarget.style.background = 'var(--ant-fill-quaternary)'; }}
-                              onMouseLeave={(ev) => { ev.currentTarget.style.background = 'transparent'; }}>
-                              <img src={t.poi} alt={t.label} width={24} height={24} draggable={false} style={{ flex: 'none', display: 'block' }} />
-                              <div style={{ flex: 1, minWidth: 0 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}><span style={{ minWidth: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--ant-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.title}</span><MemoThumb a={x} /></div>
-                                <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{[annoDate(x), (x.tags || []).join(' ')].filter(Boolean).join(' · ')}</div>
-                              </div>
-                            </div>
-                          ))}
+                          {list.map((x) => memoRow(x, [annoDate(x), (x.tags || []).join(' ')]))}
                         </div>
                       )}
                     </div>
