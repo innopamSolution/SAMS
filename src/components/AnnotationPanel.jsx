@@ -41,7 +41,6 @@ export const parseTags = (text) => (text || '').split(/\s+/).map((t) => t.trim()
 
 export function AnnotationEditor({ draft, onChange, onSave, onCancel, picking, onPickCoord, onPreview }) {
   const photoRef = useRef(null);
-  const panoRef = useRef(null);
   const tagRef = useRef(null);
   const [tagText, setTagText] = useState(draft.tags.join(' '));
   const urls = draft.urls.length ? draft.urls : [''];
