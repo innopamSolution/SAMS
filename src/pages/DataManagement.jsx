@@ -170,6 +170,10 @@ export default function DataManagement({ onNavigate, focus = null }) {
   const ANNOTATION_ADMIN = useAdmin();
   const [annoSel, setAnnoSel] = useState(null); // 메모 탭에서 오른쪽에 상세를 보이는 메모
   const [annoEdit, setAnnoEdit] = useState(null); // 수정 중인 메모 초안
+  const ANNO_PAGE_SIZE = 15; // 메모 관리 목록은 한 쪽에 15건씩
+  const [annoPage, setAnnoPage] = useState(1);
+  const annoPages = Math.max(1, Math.ceil(annotations.length / ANNO_PAGE_SIZE));
+  const annoPageNow = Math.min(annoPage, annoPages); // 메모를 지워 쪽 수가 줄어도 마지막 쪽으로 맞춘다
   const pickItem = (id) => {
     if (itemDraft.orig == null && upFiles.length > 0) {
       ask('업로드를 취소하시겠습니까?', () => { clearInterval(window.__samsUpTimer); doPickItem(id); }, { confirmLabel: '업로드 취소' });
@@ -485,7 +489,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
             {[['collections', `프로젝트 ${collNames().length}`], ['items', `아이템 ${ITEMS.length}`], ['annotations', `메모 ${annotations.length}`]].map(([key, lbl]) => {
               const on = tab === key;
               return (
-                <button key={key} onClick={() => setTab(key)} style={{ flex: 1, height: 32, borderRadius: 8, border: 'none', background: on ? '#ECEEFC' : 'transparent', color: on ? 'var(--ant-text-heading)' : 'var(--ant-text-secondary)', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
+                <button key={key} onClick={() => { setTab(key); if (key === 'annotations') { setAnnoSel(null); setAnnoEdit(null); } }} style={{ flex: 1, height: 32, borderRadius: 8, border: 'none', background: on ? '#ECEEFC' : 'transparent', color: on ? 'var(--ant-text-heading)' : 'var(--ant-text-secondary)', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
                   {lbl}
                 </button>
               );
@@ -517,7 +521,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                       {list.map((a) => {
                         const t = ANNO_TYPES[annotationType(a)];
                         return (
-                          <div key={a.id} onClick={() => { setAnnoSel(a.id); setAnnoEdit(null); }} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 12px 0 48px', padding: '6px 8px', borderRadius: 8, cursor: 'pointer', background: annoSel === a.id ? '#ECEEFC' : 'var(--ant-fill-quaternary)', marginBottom: 4 }}>
+                          <div key={a.id} onClick={() => { setAnnoSel(annoSel === a.id ? null : a.id); setAnnoEdit(null); }} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 12px 0 48px', padding: '6px 8px', borderRadius: 8, cursor: 'pointer', background: annoSel === a.id ? '#ECEEFC' : 'var(--ant-fill-quaternary)', marginBottom: 4 }}>
                             <span style={{ flex: 'none', width: 8, height: 8, borderRadius: '50%', background: t.color }} />
                             <span style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.title}</span><MemoThumb a={a} />
                             <span style={{ flex: 'none', fontSize: 11, color: 'var(--ant-text-tertiary)' }}>{annoDate(a)}</span>
@@ -724,12 +728,12 @@ export default function DataManagement({ onNavigate, focus = null }) {
           {tab === 'annotations' && !annotations.some((x) => x.id === annoSel) && (
             <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 24px 40px' }}>
               <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>메모 관리</div>
-              <div style={{ fontSize: 12.5, color: 'var(--ant-text-tertiary)', marginBottom: 16 }}>비공개 메모는 관리자에게만 보입니다.</div>
+              <div style={{ fontSize: 12.5, color: 'var(--ant-text-tertiary)', marginBottom: 16 }}>비공개 메모는 관리자에게만 보입니다. · 전체 {annotations.length}건{annotations.length > ANNO_PAGE_SIZE ? ` · ${annoPageNow} / ${annoPages}쪽` : ''}</div>
               {annotations.length === 0 ? (
                 <div style={{ padding: '48px 0', textAlign: 'center', fontSize: 13, color: 'var(--ant-text-tertiary)' }}>등록된 메모가 없습니다.</div>
               ) : (
                 <div style={{ border: '1px solid var(--ant-border-secondary)', borderRadius: 12, overflow: 'hidden' }}>
-                  {annotations.map((a, i) => {
+                  {annotations.slice((annoPageNow - 1) * ANNO_PAGE_SIZE, annoPageNow * ANNO_PAGE_SIZE).map((a, i) => {
                     const t = ANNO_TYPES[annotationType(a)];
                     return (
                       <div key={a.id} onClick={() => { setAnnoSel(a.id); setAnnoEdit(null); }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', cursor: 'pointer', borderTop: i ? '1px solid var(--ant-border-secondary)' : 'none' }}>
@@ -762,6 +766,23 @@ export default function DataManagement({ onNavigate, focus = null }) {
                   })}
                 </div>
               )}
+              {annotations.length > ANNO_PAGE_SIZE && (() => {
+                const nums = [];
+                for (let n = 1; n <= annoPages; n += 1) if (n === 1 || n === annoPages || Math.abs(n - annoPageNow) <= 2) nums.push(n);
+                const btn = (on, dis) => ({ minWidth: 32, height: 32, padding: '0 8px', borderRadius: 8, border: `1px solid ${on ? 'var(--ant-primary)' : 'var(--ant-border)'}`, background: on ? 'var(--ant-primary-bg)' : 'var(--ant-bg)', color: on ? 'var(--ant-primary)' : 'var(--ant-text)', fontSize: 12, fontWeight: on ? 700 : 500, fontFamily: 'inherit', cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.4 : 1 });
+                return (
+                  <nav aria-label="메모 쪽 이동" style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                    <button onClick={() => setAnnoPage(annoPageNow - 1)} disabled={annoPageNow === 1} aria-label="이전 쪽" style={btn(false, annoPageNow === 1)}>‹</button>
+                    {nums.map((n, k) => (
+                      <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        {k > 0 && n - nums[k - 1] > 1 && <span style={{ color: 'var(--ant-text-tertiary)', fontSize: 12 }}>…</span>}
+                        <button onClick={() => setAnnoPage(n)} aria-current={n === annoPageNow ? 'page' : undefined} style={btn(n === annoPageNow, false)}>{n}</button>
+                      </span>
+                    ))}
+                    <button onClick={() => setAnnoPage(annoPageNow + 1)} disabled={annoPageNow === annoPages} aria-label="다음 쪽" style={btn(false, annoPageNow === annoPages)}>›</button>
+                  </nav>
+                );
+              })()}
             </div>
           )}
 
