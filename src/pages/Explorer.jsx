@@ -1503,15 +1503,18 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     return (
       <div key={x.id} style={{ borderRadius: 8, background: open ? 'var(--ant-fill-quaternary)' : 'transparent' }}>
         <div onClick={() => setMemoOpenId(open ? null : x.id)} role="button" aria-expanded={open} title={open ? '접기' : '메모 펼치기'}
-          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 8, borderRadius: 8, cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: 8, borderRadius: 8, cursor: 'pointer' }}
           onMouseEnter={(ev) => { if (!open) ev.currentTarget.style.background = 'var(--ant-fill-quaternary)'; }}
           onMouseLeave={(ev) => { ev.currentTarget.style.background = 'transparent'; }}>
+          {/* 펼쳐도 아이콘·제목·화살표 자리가 그대로이도록 위쪽에 맞춰 고정한다(제목이 길어 줄이 바뀌어도 첫 줄 위치는 같다) */}
           <img src={t.poi} alt={t.label} width={24} height={24} draggable={false} style={{ flex: 'none', display: 'block' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}><span style={{ minWidth: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--ant-text)', whiteSpace: open ? 'normal' : 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{x.title}</span>{!open && <MemoThumb a={x} />}</div>
-            {!open && <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subParts.filter(Boolean).join(' · ')}</div>}
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, minWidth: 0, minHeight: 24 }}><span style={{ minWidth: 0, fontSize: 12.5, lineHeight: '20px', padding: '2px 0', fontWeight: 600, color: 'var(--ant-text)', whiteSpace: open ? 'normal' : 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', wordBreak: 'break-word' }}>{x.title}</span>{!open && <MemoThumb a={x} />}</div>
+            {!open && <div style={{ fontSize: 11, color: 'var(--ant-text-tertiary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subParts.filter(Boolean).join(' · ')}</div>}
           </div>
-          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', color: 'var(--ant-text-tertiary)', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><path d="M3 4.5l3 3 3-3" /></svg>
+          <span style={{ flex: 'none', height: 24, display: 'flex', alignItems: 'center' }}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'block', color: 'var(--ant-text-tertiary)', transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}><path d="M3 4.5l3 3 3-3" /></svg>
+          </span>
         </div>
         {open && (
           <MemoInline a={x} admin={ANNOTATION_ADMIN} onOpenImages={openPanoViewer}
