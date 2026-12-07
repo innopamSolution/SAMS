@@ -289,8 +289,9 @@ const smallBtn = { display: 'inline-flex', alignItems: 'center', gap: 4, height:
 export function MemoInline({ a, admin, onEdit, onDelete, onOpenImages }) {
   const groups = [['사진', a.photos || []], ['파노라마', a.panos || []]].filter(([, l]) => l.length);
   const stop = (fn) => (e) => { e.stopPropagation(); fn(); };
+  // 아래 여백은 margin 이면 부모 밖으로 새서 사라지므로 padding 으로 둔다(카드 위 여백 8px 과 같게).
   return (
-    <div onClick={(e) => e.stopPropagation()} style={{ margin: '0 8px 8px 40px', display: 'flex', flexDirection: 'column', gap: 8, cursor: 'default' }}>
+    <div onClick={(e) => e.stopPropagation()} style={{ padding: '0 8px 8px 40px', display: 'flex', flexDirection: 'column', gap: 8, cursor: 'default' }}>
       {a.desc && <div style={{ fontSize: 12, lineHeight: 1.5, color: 'var(--ant-text-secondary, #454545)', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{a.desc}</div>}
       {a.tags.length > 0 && <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ant-text-secondary, #454545)' }}>{a.tags.join(' ')}</div>}
       {a.urls.length > 0 && (
