@@ -631,6 +631,11 @@ export default function DataManagement({ onNavigate, focus = null }) {
             };
             return (
               <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 24px 40px' }}>
+                {/* 목록으로: 보던 메모가 있는 쪽의 전체 목록으로 돌아간다 */}
+                <button onClick={() => { setAnnoPage(Math.floor(Math.max(0, annotations.findIndex((x) => x.id === a.id)) / ANNO_PAGE_SIZE) + 1); setAnnoSel(null); setAnnoEdit(null); }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 12px 0 8px', marginBottom: 16, borderRadius: 8, border: '1px solid var(--ant-border)', background: 'var(--ant-bg)', color: 'var(--ant-text)', fontSize: 12.5, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
+                  <span aria-hidden="true" style={{ fontSize: 16, lineHeight: 1 }}>‹</span>목록
+                </button>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingBottom: 16, borderBottom: '1px solid var(--ant-border-secondary)' }}>
                   <span style={{ flex: 'none', fontSize: 12, fontWeight: 700, color: '#fff', background: t.color, borderRadius: 999, padding: '3px 12px' }}>{t.label}</span>
                   <span style={{ flex: 1, minWidth: 0, fontSize: 16, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.title}</span><MemoThumb a={a} size={28} />
