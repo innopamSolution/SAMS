@@ -34,9 +34,9 @@ const isEmbeddable = (u) => /^https:\/\/my\.matterport\.com\/show\/?\?/.test(u |
 function assetRow(a) {
   const embed = isEmbeddable(a.path);
   const meta = [a.format, embed ? '' : a.fileType, fmtGB(a.gb), a.count != null ? `${a.count}개` : ''].filter(Boolean).join(' · '); // 웹 링크는 '<link>' 대신 주소를 따로 보여 준다
-  const state = a.tileset ? ' · 3D 보기 가능' : embed ? ' · 바로 보기 가능' : a.available ? ' · 파일 있음' : a.path || a.name ? ' · 파일 추후 전달' : '';
   // 세 번째 값이 있으면 상세 패널이 그 행 아래에 원본 링크를 단다.
-  return embed ? [a.detail || a.format, (meta || '—') + state, { url: a.path }] : [a.detail || a.format, (meta || '—') + state];
+  // 상태 문구('파일 있음', '3D 보기 가능' …)는 붙이지 않는다. 웹 링크(Matterport)는 주소만 보여 준다.
+  return embed ? [a.detail || a.format, '', { url: a.path }] : [a.detail || a.format, (meta || '—')];
 }
 
 export async function loadSpatialLogData() {
@@ -88,7 +88,7 @@ export async function loadSpatialLogData() {
         ['취득 시기', dateRange(x)],
         methods ? ['취득 방식', methods] : null,
         ...x.assets.map(assetRow),
-      ].filter((r) => r && r[1]),
+      ].filter((r) => r && (r[1] || (r[2] && r[2].url))),
     };
   });
 

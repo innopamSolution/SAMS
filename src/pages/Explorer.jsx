@@ -2241,7 +2241,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                                   <td style={{ padding: '4px 0', color: 'var(--ant-text)', wordBreak: 'break-all', lineHeight: 1.5 }}>
                                     {v}
                                     {link && link.url && (
-                                      <div style={{ marginTop: 4 }}>
+                                      <div style={{ marginTop: v ? 4 : 0 }}>
                                         <a href={link.url} target="_blank" rel="noopener noreferrer" title="새 탭에서 열기" style={{ fontSize: 11.5, color: 'var(--ant-primary)', wordBreak: 'break-all' }}>{link.url}</a>
                                       </div>
                                     )}

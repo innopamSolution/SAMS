@@ -170,7 +170,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
   const ANNOTATION_ADMIN = useAdmin();
   const [annoSel, setAnnoSel] = useState(null); // 메모 탭에서 오른쪽에 상세를 보이는 메모
   const [annoEdit, setAnnoEdit] = useState(null); // 수정 중인 메모 초안
-  const ANNO_PAGE_SIZE = 15; // 메모 관리 목록은 한 쪽에 15건씩
+  const ANNO_PAGE_SIZE = 10; // 메모 관리 목록은 한 쪽에 10건씩(작은 화면에서도 쪽 이동 버튼이 보이게)
   const [annoPage, setAnnoPage] = useState(1);
   const annoPages = Math.max(1, Math.ceil(annotations.length / ANNO_PAGE_SIZE));
   const annoPageNow = Math.min(annoPage, annoPages); // 메모를 지워 쪽 수가 줄어도 마지막 쪽으로 맞춘다
@@ -771,7 +771,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
                 for (let n = 1; n <= annoPages; n += 1) if (n === 1 || n === annoPages || Math.abs(n - annoPageNow) <= 2) nums.push(n);
                 const btn = (on, dis) => ({ minWidth: 32, height: 32, padding: '0 8px', borderRadius: 8, border: `1px solid ${on ? 'var(--ant-primary)' : 'var(--ant-border)'}`, background: on ? 'var(--ant-primary-bg)' : 'var(--ant-bg)', color: on ? 'var(--ant-primary)' : 'var(--ant-text)', fontSize: 12, fontWeight: on ? 700 : 500, fontFamily: 'inherit', cursor: dis ? 'default' : 'pointer', opacity: dis ? 0.4 : 1 });
                 return (
-                  <nav aria-label="메모 쪽 이동" style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                  <nav aria-label="메모 쪽 이동" style={{ marginTop: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 4 }}>
                     <button onClick={() => setAnnoPage(annoPageNow - 1)} disabled={annoPageNow === 1} aria-label="이전 쪽" style={btn(false, annoPageNow === 1)}>‹</button>
                     {nums.map((n, k) => (
                       <span key={n} style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
