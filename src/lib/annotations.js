@@ -109,8 +109,17 @@ if (typeof document !== 'undefined') {
 }
 
 export const getAnnotations = () => list;
+// 화면에 보여 주는 메모는 최근 것이 위로 온다(메모 날짜 → 같으면 등록 시각 순). 저장 순서는 그대로 두고 보여 줄 때만 정렬한다.
+let sortedFor = null; let sortedList = [];
+const recentFirst = () => {
+  if (sortedFor !== list) {
+    sortedFor = list;
+    sortedList = list.map((a, i) => [a, i]).sort(([x, i], [y, j]) => annoDate(y).localeCompare(annoDate(x)) || (y.createdAt || 0) - (x.createdAt || 0) || j - i).map(([a]) => a);
+  }
+  return sortedList;
+};
 export function useAnnotations() {
-  return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, getAnnotations);
+  return useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, recentFirst);
 }
 
 // Returns false when the browser storage quota rejects the write (big photos).
