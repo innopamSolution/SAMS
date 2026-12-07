@@ -368,8 +368,9 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const markersOnRef = useRef(markersOn); markersOnRef.current = markersOn;
   // 오른쪽 패널 파노라마 미리보기에서 보고 있는 사진 번호 — 지도의 사진 핀과 함께 쓴다(활성 핀 표시).
   const [panoIdx, setPanoIdx] = useState(0);
+  const [panoFlat, setPanoFlat] = useState(false); // 2:1 전방위가 아닌 사진은 360° 대신 평면(좌우 이동)으로 본다
   const [panoLoadedSrc, setPanoLoadedSrc] = useState(null); // 큰 사진은 받는 데 시간이 걸려, 다 받기 전까지 '불러오는 중' 표시
-  const openPanoViewer = (images, index, label) => setPanoViewer({ images, index, label: label || '파노라마' });
+  const openPanoViewer = (images, index, label) => { setPanoFlat(false); setPanoViewer({ images, index, label: label || '파노라마' }); };
   // 전체 화면을 열면 사진이 한 번 좌우로 천천히 움직여 '끌어서 이동할 수 있음'을 보여 준다(열 때마다 한 번, 사용자가 만지면 바로 멈춘다).
   const panoHintRef = useRef({ done: false, stop: null });
   const stopPanoHint = () => { const h = panoHintRef.current; if (h.stop) h.stop(); };
@@ -2528,7 +2529,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
         <span style={{ display: 'flex', color: 'var(--ant-primary)' }}><Icon name="IconRightCircleOutlined" size={15} /></span>{s.toast || ''}
       </div>
 
-      {panoViewer && (
+      {panoViewer && (() => { const sphere = panoViewer.label === '파노라마' && !panoFlat; return (
         <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: '#060a10' }}>
           {/* 사진이 화면 높이를 꽉 채우도록 위·아래 막대는 사진 위에 얹는다 */}
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', background: 'linear-gradient(to bottom, rgba(6,10,16,0.65), rgba(6,10,16,0))', pointerEvents: 'none' }}>
@@ -2537,34 +2538,40 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
               <Icon name="IconCloseOutlined" size={13} />닫기
             </button>
           </div>
-          <div
-            ref={panoScrollRef}
-            onPointerDown={beginPanoDrag}
-            style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', display: 'flex', alignItems: 'center', cursor: 'grab', touchAction: 'pan-x', scrollbarWidth: 'none' }}
-          >
-            <img
-              src={panoViewer.images[panoViewer.index]}
-              draggable={false}
-              alt=""
-              onLoad={() => { setPanoLoadedSrc(panoViewer.images[panoViewer.index]); startPanoHint(); }}
-              style={{ height: '100%', width: 'auto', maxWidth: 'none', userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block', opacity: panoLoadedSrc === panoViewer.images[panoViewer.index] ? 1 : 0.25, transition: 'opacity 250ms ease' }}
-            />
-          </div>
-          {panoLoadedSrc !== panoViewer.images[panoViewer.index] && (
-            <div style={{ position: 'absolute', inset: 0, zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, pointerEvents: 'none', color: 'rgba(255,255,255,0.85)', fontSize: 12 }}>
-              <style>{'@keyframes samsPanoSpin{to{transform:rotate(360deg)}}'}</style>
-              <div style={{ width: 36, height: 36, borderRadius: '50%', border: '3px solid rgba(255,255,255,0.2)', borderTopColor: '#fff', animation: 'samsPanoSpin 0.9s linear infinite' }} />
-              사진을 불러오는 중…
+          {sphere ? (
+            <PanoPreview key={'full-' + panoViewer.images.join('|')} fill images={panoViewer.images} index={panoViewer.index} onNotEquirect={() => setPanoFlat(true)} />
+          ) : (
+            <>
+            <div
+              ref={panoScrollRef}
+              onPointerDown={beginPanoDrag}
+              style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', display: 'flex', alignItems: 'center', cursor: 'grab', touchAction: 'pan-x', scrollbarWidth: 'none' }}
+            >
+              <img
+                src={panoViewer.images[panoViewer.index]}
+                draggable={false}
+                alt=""
+                onLoad={() => { setPanoLoadedSrc(panoViewer.images[panoViewer.index]); startPanoHint(); }}
+                style={{ height: '100%', width: 'auto', maxWidth: 'none', userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block', opacity: panoLoadedSrc === panoViewer.images[panoViewer.index] ? 1 : 0.25, transition: 'opacity 250ms ease' }}
+              />
             </div>
+            {panoLoadedSrc !== panoViewer.images[panoViewer.index] && (
+              <div style={{ position: 'absolute', inset: 0, zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14, pointerEvents: 'none', color: 'rgba(255,255,255,0.85)', fontSize: 12 }}>
+                <style>{'@keyframes samsPanoSpin{to{transform:rotate(360deg)}}'}</style>
+                <div style={{ width: 36, height: 36, borderRadius: '50%', border: '3px solid rgba(255,255,255,0.2)', borderTopColor: '#fff', animation: 'samsPanoSpin 0.9s linear infinite' }} />
+                사진을 불러오는 중…
+              </div>
+            )}
+            </>
           )}
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 28, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, pointerEvents: 'none' }}>
             <button onClick={() => panoViewerStep(-1)} title="이전 사진" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.5)', color: '#fff', fontSize: 20, pointerEvents: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>‹</button>
             <span style={{ color: '#fff', fontSize: 12, fontWeight: 600, minWidth: 56, textAlign: 'center', background: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: 20 }}>{panoViewer.index + 1} / {panoViewer.images.length}</span>
             <button onClick={() => panoViewerStep(1)} title="다음 사진" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.5)', color: '#fff', fontSize: 20, pointerEvents: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>›</button>
           </div>
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 8, zIndex: 2, textAlign: 'center', color: 'rgba(255,255,255,0.75)', fontSize: 11, textShadow: '0 1px 3px rgba(0,0,0,0.8)', pointerEvents: 'none' }}>드래그해서 좌우로 이동 · ← → 키로 다음 사진</div>
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 8, zIndex: 2, textAlign: 'center', color: 'rgba(255,255,255,0.75)', fontSize: 11, textShadow: '0 1px 3px rgba(0,0,0,0.8)', pointerEvents: 'none' }}>{sphere ? '드래그해서 360°로 둘러보기 · 휠·더블클릭으로 확대/되돌리기 · ← → 키로 다음 사진' : '드래그해서 좌우로 이동 · ← → 키로 다음 사진'}</div>
         </div>
-      )}
+      ); })()}
 
       {videoViewer && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(6,10,16,0.94)', display: 'flex', flexDirection: 'column' }}>
