@@ -453,19 +453,27 @@
  "events": [
   {
    "site": "HQ",
-   "title": "이마트 퇴거",
-   "date": "2023-03-01",
+   "title": "Amenity DD50",
+   "date": "2026-05-15",
    "end": null,
    "desc": "",
-   "keyword": ""
+   "keyword": "인테리어"
   },
   {
    "site": "HQ",
-   "title": "이마트 철거",
-   "date": "2023-08-01",
+   "title": "KRAFTON DD50",
+   "date": "2026-04-13",
    "end": null,
    "desc": "",
-   "keyword": "시공"
+   "keyword": "인테리어"
+  },
+  {
+   "site": "HQ",
+   "title": "SD 100% Amenity",
+   "date": "2025-10-28",
+   "end": null,
+   "desc": "",
+   "keyword": "인테리어"
   },
   {
    "site": "HQ",
@@ -477,49 +485,113 @@
   },
   {
    "site": "HQ",
-   "title": "건축 설계 DCA 당선",
-   "date": "2022-07-01",
+   "title": "이마트 철거",
+   "date": "2023-08-01",
+   "end": null,
+   "desc": "",
+   "keyword": "시공"
+  },
+  {
+   "site": "HQ",
+   "title": "이마트 퇴거",
+   "date": "2023-03-01",
+   "end": null,
+   "desc": "",
+   "keyword": ""
+  },
+  {
+   "site": "HQ",
+   "title": "용적률 상향",
+   "date": "2023-09-01",
    "end": null,
    "desc": "",
    "keyword": "설계"
   },
   {
    "site": "HQ",
-   "title": "인테리어 KINZO 선정",
-   "date": "2025-03-01",
-   "end": null,
-   "desc": "",
-   "keyword": "인테리어"
-  },
-  {
-   "site": "C1",
-   "title": "리모델링 착공",
-   "date": "2026-03-05",
-   "end": null,
-   "desc": "",
-   "keyword": "시공"
-  },
-  {
-   "site": "C3",
-   "title": "착공",
-   "date": "2026-07-01",
-   "end": null,
-   "desc": "",
-   "keyword": "시공"
-  },
-  {
-   "site": "C4",
-   "title": "건축 설계 F+P 선정",
-   "date": "2025-06-30",
-   "end": null,
+   "title": "건축 설계 기획",
+   "date": "2021-09-01",
+   "end": "2022-03-01",
    "desc": "",
    "keyword": "설계"
   },
   {
-   "site": "C4",
-   "title": "인테리어 F+P 워크플레이스",
-   "date": "2026-05-01",
-   "end": null,
+   "site": "HQ",
+   "title": "현상설계",
+   "date": "2022-04-01",
+   "end": "2022-06-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "HQ",
+   "title": "계획설계",
+   "date": "2022-07-01",
+   "end": "2022-12-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "HQ",
+   "title": "기본설계 1",
+   "date": "2023-01-01",
+   "end": "2023-06-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "HQ",
+   "title": "기본설계 2",
+   "date": "2023-07-01",
+   "end": "2024-09-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "HQ",
+   "title": "시공",
+   "date": "2024-05-01",
+   "end": "2025-12-01",
+   "desc": "",
+   "keyword": "시공"
+  },
+  {
+   "site": "HQ",
+   "title": "인테리어 기획",
+   "date": "2024-09-01",
+   "end": "2024-10-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "HQ",
+   "title": "인테리어 현상설계",
+   "date": "2024-11-01",
+   "end": "2025-03-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "HQ",
+   "title": "인테리어 계획설계",
+   "date": "2025-04-01",
+   "end": "2025-11-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "HQ",
+   "title": "인테리어 기본설계(50%)",
+   "date": "2025-12-01",
+   "end": "2026-05-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "HQ",
+   "title": "저층부 인테리어",
+   "date": "2026-07-01",
+   "end": "2026-08-01",
    "desc": "",
    "keyword": "인테리어"
   },
@@ -532,81 +604,241 @@
    "keyword": ""
   },
   {
-   "site": "C6",
-   "title": "기숙사 파일럿 시공",
-   "date": "2025-01-01",
-   "end": "2025-06-01",
-   "desc": "",
-   "keyword": "시공"
-  },
-  {
-   "site": "C6",
-   "title": "기숙사 파일럿 입주",
-   "date": "2025-06-01",
-   "end": null,
-   "desc": "",
-   "keyword": ""
-  },
-  {
-   "site": "C6",
-   "title": "기숙사 파일럿 성과 보고",
-   "date": "2025-07-01",
-   "end": "2026-07-01",
-   "desc": "",
-   "keyword": ""
-  },
-  {
-   "site": "펍지성수",
-   "title": "펍지 성수 팝업",
-   "date": "2024-08-01",
-   "end": null,
-   "desc": "",
-   "keyword": ""
-  },
-  {
-   "site": "본기숙사",
-   "title": "건축 설계 정림 & EMA 선정",
-   "date": "2025-07-01",
+   "site": "C4",
+   "title": "DD 40%",
+   "date": "2026-08-24",
    "end": null,
    "desc": "",
    "keyword": "설계"
   },
   {
-   "site": "역삼오피스",
+   "site": "C4",
+   "title": "SD 80%",
+   "date": "2026-05-27",
+   "end": null,
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "SD 40%",
+   "date": "2026-03-24",
+   "end": null,
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "Pre SD KOM",
+   "date": "2026-01-08",
+   "end": null,
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "한양전자 부지 매입",
+   "date": "2024-12-12",
+   "end": null,
+   "desc": "",
+   "keyword": ""
+  },
+  {
+   "site": "C4",
    "title": "입주",
-   "date": "2021-06-01",
+   "date": "2022-06-01",
    "end": null,
    "desc": "",
    "keyword": ""
   },
   {
-   "site": "역삼오피스",
-   "title": "리뉴얼 인테리어 엔알디자인 선정",
-   "date": "2022-11-09",
+   "site": "C4",
+   "title": "띵스플로우 기획",
+   "date": "2021-09-01",
+   "end": "2022-01-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "대륭덕성 기획 1",
+   "date": "2023-12-01",
+   "end": "2024-04-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "기획 2",
+   "date": "2025-01-01",
+   "end": "2025-03-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "현상설계",
+   "date": "2025-04-01",
+   "end": "2025-06-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "Pre-SD단계",
+   "date": "2025-08-01",
+   "end": "2026-01-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "계획설계",
+   "date": "2026-02-01",
+   "end": "2026-06-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "기본설계",
+   "date": "2026-07-01",
+   "end": "2026-11-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C4",
+   "title": "인테리어",
+   "date": "2026-04-01",
+   "end": "2026-12-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "C3",
+   "title": "SD 50%",
+   "date": "2025-09-30",
    "end": null,
    "desc": "",
-   "keyword": ""
+   "keyword": "설계"
   },
   {
-   "site": "역삼오피스",
-   "title": "리뉴얼 시공",
-   "date": "2023-09-01",
-   "end": "2023-12-01",
-   "desc": "",
-   "keyword": ""
-  },
-  {
-   "site": "역삼오피스",
-   "title": "WEST동 추가 임차",
-   "date": "2024-11-01",
+   "site": "C3",
+   "title": "SD 100%",
+   "date": "2025-10-30",
    "end": null,
    "desc": "",
-   "keyword": ""
+   "keyword": "설계"
   },
   {
-   "site": "역삼오피스",
-   "title": "WEST동 인테리어 다인에스앤디 선정",
-   "date": "2025-01-24",
+   "site": "C3",
+   "title": "SD 100%",
+   "date": "2024-02-06",
+   "end": null,
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C3",
+   "title": "착공",
+   "date": "2026-07-01",
+   "end": null,
+   "desc": "",
+   "keyword": "시공"
+  },
+  {
+   "site": "C3",
+   "title": "계획설계",
+   "date": "2023-11-01",
+   "end": "2024-02-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C3",
+   "title": "계획설계 2",
+   "date": "2025-08-01",
+   "end": "2025-11-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C3",
+   "title": "기본설계 및 인허가",
+   "date": "2025-11-01",
+   "end": "2026-07-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C3",
+   "title": "시공",
+   "date": "2026-08-01",
+   "end": "2026-12-01",
+   "desc": "",
+   "keyword": "시공"
+  },
+  {
+   "site": "C1",
+   "title": "리모델링 착공",
+   "date": "2026-03-05",
+   "end": null,
+   "desc": "",
+   "keyword": "시공"
+  },
+  {
+   "site": "C1",
+   "title": "단계별 공간 계획",
+   "date": "2025-06-25",
+   "end": null,
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C1",
+   "title": "리모델링 계획설계",
+   "date": "2024-09-01",
+   "end": "2025-06-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C1",
+   "title": "기본설계 인허가",
+   "date": "2025-07-01",
+   "end": "2025-10-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C1",
+   "title": "실시설계",
+   "date": "2025-11-01",
+   "end": "2026-06-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "C1",
+   "title": "인테리어",
+   "date": "2025-03-01",
+   "end": "2026-06-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "C1",
+   "title": "시공",
+   "date": "2026-03-01",
+   "end": "2027-02-01",
+   "desc": "",
+   "keyword": "시공"
+  },
+  {
+   "site": "펍지성수",
+   "title": "펍지 성수 팝업",
+   "date": "2024-08-01",
    "end": null,
    "desc": "",
    "keyword": ""
@@ -620,9 +852,41 @@
    "keyword": ""
   },
   {
+   "site": "역삼오피스",
+   "title": "WEST동 추가 임차",
+   "date": "2024-11-01",
+   "end": null,
+   "desc": "",
+   "keyword": ""
+  },
+  {
+   "site": "역삼오피스",
+   "title": "입주",
+   "date": "2021-06-01",
+   "end": null,
+   "desc": "",
+   "keyword": ""
+  },
+  {
+   "site": "역삼오피스",
+   "title": "리뉴얼 시공",
+   "date": "2023-09-01",
+   "end": "2023-12-01",
+   "desc": "",
+   "keyword": ""
+  },
+  {
    "site": "서초PUBG",
-   "title": "리뉴얼 아이지엠 디자인 선정",
-   "date": "2025-03-01",
+   "title": "리뉴얼 후 입주",
+   "date": "2025-06-01",
+   "end": null,
+   "desc": "",
+   "keyword": ""
+  },
+  {
+   "site": "서초PUBG",
+   "title": "1층 추가 임대",
+   "date": "2024-11-01",
    "end": null,
    "desc": "",
    "keyword": ""
@@ -637,11 +901,83 @@
   },
   {
    "site": "서초PUBG",
-   "title": "리뉴얼 후 입주",
-   "date": "2025-06-01",
+   "title": "인테리어 기획",
+   "date": "2021-04-01",
+   "end": "2021-08-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "서초PUBG",
+   "title": "인테리어 계획설계",
+   "date": "2021-09-01",
+   "end": "2021-12-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "서초PUBG",
+   "title": "인테리어 기본설계",
+   "date": "2022-01-01",
+   "end": "2022-03-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "서초PUBG",
+   "title": "리뉴얼 기획",
+   "date": "2025-01-01",
+   "end": "2025-02-01",
+   "desc": "",
+   "keyword": "인테리어"
+  },
+  {
+   "site": "본기숙사",
+   "title": "청용 매입",
+   "date": "2025-02-27",
    "end": null,
    "desc": "",
    "keyword": ""
+  },
+  {
+   "site": "본기숙사",
+   "title": "기획",
+   "date": "2025-02-01",
+   "end": "2025-05-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "본기숙사",
+   "title": "현상설계",
+   "date": "2025-06-01",
+   "end": "2025-07-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "본기숙사",
+   "title": "계획설계",
+   "date": "2025-08-01",
+   "end": "2025-12-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "본기숙사",
+   "title": "기획설계",
+   "date": "2026-01-01",
+   "end": "2026-04-01",
+   "desc": "",
+   "keyword": "설계"
+  },
+  {
+   "site": "본기숙사",
+   "title": "계획설계",
+   "date": "2026-05-01",
+   "end": "2026-09-01",
+   "desc": "",
+   "keyword": "설계"
   }
  ],
  "annotations": [

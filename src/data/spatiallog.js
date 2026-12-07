@@ -116,7 +116,8 @@ export async function loadSpatialLogData() {
       period: (periodOf(e.date) || {}).name || null,
       desc: e.desc || `${site ? site.name : e.site} · ${e.title}`,
       compare: before && after ? { beforeId: before.id, afterId: after.id, beforeLabel: '이전', afterLabel: '이후' } : null,
-      detail: [['공간', site ? site.name : e.site], ['날짜', e.date]],
+      // 기간 이벤트(시작~종료)는 날짜 칸에 기간으로 보여 준다. 키워드(설계·시공·인테리어 …)가 있으면 한 줄 더.
+      detail: [['공간', site ? site.name : e.site], [e.end && e.end !== e.date ? '기간' : '날짜', e.end && e.end !== e.date ? `${e.date} ~ ${e.end}` : e.date], e.keyword ? ['키워드', e.keyword] : null].filter(Boolean),
     };
   });
 
