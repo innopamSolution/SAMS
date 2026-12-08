@@ -188,7 +188,18 @@ function siteBoundsOf(it) {
   }
   const site = SITES.find((x) => x.name === it.space);
   if (!site || !site.polygon) return null;
-  return site.polygon.reduce((bb, q) => bb.extend(q), new maplibregl.LngLatBounds(site.polygon[0], site.polygon[0]));
+  const boundsOf = (pts) => pts.reduce((bb, q) => bb.extend(q), new maplibregl.LngLatBounds(pts[0], pts[0]));
+  const whole = boundsOf(site.polygon);
+  // 성수 클러스터 드론(1~4차)은 클러스터 전체 경계(약 3.3×2km)로 맞추면 건물이 작게 보여, 그 안의 건물 사이트들이 모인 범위로 가까이 잡는다.
+  if (it.space === DRONE_SPACE && it.cat === 'model3d') {
+    const pts = SITES.filter((x) => x.name !== site.name && x.polygon && x.center && whole.contains(x.center)).flatMap((x) => x.polygon);
+    if (pts.length) {
+      // 기울여 보면 좌우에 여백이 남으므로 범위를 중심 기준 80%로 좁혀 한 단계 더 당긴다.
+      const b = boundsOf(pts); const c = b.getCenter();
+      return boundsOf([b.getSouthWest(), b.getNorthEast()].map((q) => [c.lng + (q.lng - c.lng) * 0.8, c.lat + (q.lat - c.lat) * 0.8]));
+    }
+  }
+  return whole;
 }
 
 function threeDItemForSpace(space) {

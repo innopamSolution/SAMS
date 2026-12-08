@@ -172,6 +172,8 @@ export default function DataManagement({ onNavigate, focus = null }) {
   const [annoEdit, setAnnoEdit] = useState(null); // 수정 중인 메모 초안
   const ANNO_PAGE_SIZE = 10; // 메모 관리 목록은 한 쪽에 10건씩(작은 화면에서도 쪽 이동 버튼이 보이게)
   const [annoPage, setAnnoPage] = useState(1);
+  const [annoOrder, setAnnoOrder] = useState('new'); // 'new' 최신순(기본) · 'old' 과거순
+  const annoList = annoOrder === 'old' ? [...annotations].reverse() : annotations; // useAnnotations 는 최신순으로 준다
   const annoPages = Math.max(1, Math.ceil(annotations.length / ANNO_PAGE_SIZE));
   const annoPageNow = Math.min(annoPage, annoPages); // 메모를 지워 쪽 수가 줄어도 마지막 쪽으로 맞춘다
   const pickItem = (id) => {
@@ -499,7 +501,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
           {tab === 'annotations' && (() => {
             // 메모가 어느 데이터에 들어 있는지: 데이터(아이템)별로 묶어 보여 준다.
             const byItem = new Map();
-            annotations.forEach((a) => { const k = a.scope === 'period' ? `period:${a.period}` : a.scope === 'site' ? `site:${a.space}` : ITEMS.some((x) => x.id === a.itemId) ? a.itemId : '__none'; if (!byItem.has(k)) byItem.set(k, []); byItem.get(k).push(a); });
+            annoList.forEach((a) => { const k = a.scope === 'period' ? `period:${a.period}` : a.scope === 'site' ? `site:${a.space}` : ITEMS.some((x) => x.id === a.itemId) ? a.itemId : '__none'; if (!byItem.has(k)) byItem.set(k, []); byItem.get(k).push(a); });
             const groups = [...byItem.entries()].map(([k, list]) => ({ k, it: ITEMS.find((x) => x.id === k) || null, site: k.startsWith('site:') ? k.slice(5) : null, period: k.startsWith('period:') ? k.slice(7) : null, list }));
             return (
               <div style={{ flex: 1, overflowY: 'auto', padding: '8px 8px 12px' }}>
@@ -632,7 +634,7 @@ export default function DataManagement({ onNavigate, focus = null }) {
             return (
               <div style={{ maxWidth: 720, margin: '0 auto', padding: '24px 24px 40px' }}>
                 {/* 목록으로: 보던 메모가 있는 쪽의 전체 목록으로 돌아간다 */}
-                <button onClick={() => { setAnnoPage(Math.floor(Math.max(0, annotations.findIndex((x) => x.id === a.id)) / ANNO_PAGE_SIZE) + 1); setAnnoSel(null); setAnnoEdit(null); }}
+                <button onClick={() => { setAnnoPage(Math.floor(Math.max(0, annoList.findIndex((x) => x.id === a.id)) / ANNO_PAGE_SIZE) + 1); setAnnoSel(null); setAnnoEdit(null); }}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 12px 0 8px', marginBottom: 16, borderRadius: 8, border: '1px solid var(--ant-border)', background: 'var(--ant-bg)', color: 'var(--ant-text)', fontSize: 12.5, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
                   <span aria-hidden="true" style={{ fontSize: 16, lineHeight: 1 }}>‹</span>목록
                 </button>
@@ -732,13 +734,26 @@ export default function DataManagement({ onNavigate, focus = null }) {
           })()}
           {tab === 'annotations' && !annotations.some((x) => x.id === annoSel) && (
             <div style={{ maxWidth: 960, margin: '0 auto', padding: '24px 24px 40px' }}>
-              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>메모 관리</div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4 }}>
+                <div style={{ fontSize: 16, fontWeight: 700 }}>메모 관리</div>
+                <div role="group" aria-label="정렬" style={{ display: 'inline-flex', height: 32, padding: 2, borderRadius: 16, boxSizing: 'border-box', background: 'var(--ant-fill-quaternary)', border: '1px solid var(--ant-border-secondary)' }}>
+                  {[['new', '최신순'], ['old', '과거순']].map(([val, lbl]) => {
+                    const on = annoOrder === val;
+                    return (
+                      <button key={val} onClick={() => { if (!on) { setAnnoOrder(val); setAnnoPage(1); } }} aria-pressed={on}
+                        style={{ height: 26, padding: '0 12px', borderRadius: 13, border: 'none', background: on ? 'var(--ant-bg)' : 'transparent', boxShadow: on ? '0 1px 2px rgba(0,0,0,0.12)' : 'none', color: on ? 'var(--ant-text-heading)' : 'var(--ant-text-secondary)', fontSize: 12, fontWeight: 600, fontFamily: 'inherit', cursor: on ? 'default' : 'pointer' }}>
+                        {lbl}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <div style={{ fontSize: 12.5, color: 'var(--ant-text-tertiary)', marginBottom: 16 }}>비공개 메모는 관리자에게만 보입니다. · 전체 {annotations.length}건{annotations.length > ANNO_PAGE_SIZE ? ` · ${annoPageNow} / ${annoPages}쪽` : ''}</div>
               {annotations.length === 0 ? (
                 <div style={{ padding: '48px 0', textAlign: 'center', fontSize: 13, color: 'var(--ant-text-tertiary)' }}>등록된 메모가 없습니다.</div>
               ) : (
                 <div style={{ border: '1px solid var(--ant-border-secondary)', borderRadius: 12, overflow: 'hidden' }}>
-                  {annotations.slice((annoPageNow - 1) * ANNO_PAGE_SIZE, annoPageNow * ANNO_PAGE_SIZE).map((a, i) => {
+                  {annoList.slice((annoPageNow - 1) * ANNO_PAGE_SIZE, annoPageNow * ANNO_PAGE_SIZE).map((a, i) => {
                     const t = ANNO_TYPES[annotationType(a)];
                     return (
                       <div key={a.id} onClick={() => { setAnnoSel(a.id); setAnnoEdit(null); }} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 16px', cursor: 'pointer', borderTop: i ? '1px solid var(--ant-border-secondary)' : 'none' }}>
