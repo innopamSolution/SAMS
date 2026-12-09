@@ -24,6 +24,7 @@ import { isTileItem, tilePreviewHtml, mountStillPreview } from '../lib/tilePrevi
 import { buildSpaceSites } from '../lib/spaceSites';
 import { loadPointCloud } from '../lib/pointCloudAsset';
 import { loadMeshAsset } from '../lib/meshAsset';
+import { downloadFile } from '../lib/download';
 import {
   thumbHtml, wireGallery, startTurntables, wireTooltips, ensureThree, canDownload, DL_SVG, CUBE_SVG, EXPAND_SVG, PLAY_SVG,
 } from '../lib/popupHelpers';
@@ -579,6 +580,10 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     patch({ toast: msg });
     clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => patch({ toast: null }), 2600);
+  };
+  const downloadItem = async (it) => {
+    const r = await downloadFile(it.download.file);
+    showToast(r.ok ? `다운로드 시작: ${it.title} (${it.download.size})` : r.message);
   };
   useEffect(() => onStoreError((name, reason) => showToast(reason === 413 ? '저장 용량이 너무 커서 서버에 저장하지 못했습니다 · 사진 수를 줄여 주세요' : reason === 'offline' ? '서버에 연결하지 못했습니다 · 연결되면 자동으로 다시 저장합니다' : '서버에 저장하지 못했습니다')), []); // 서버에 저장하지 못했을 때 알린다
 
@@ -1477,7 +1482,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const startMemoFor = (it) => {
     if (!ENABLE_3D_MEMO || !(it.tilesetUrl || it.meshUrl || it.pointCloudUrl)) {
       // 위치(좌표) 지정 없이 메모만 입력한다. (3D 자료도 일단 같은 방식 — 3D 위에 위치를 찍어 메모를 등록하는 것은 하지 않기로 했다.)
-      closeDrawer();
+      // 아이템 선택은 그대로 둔다(상세 패널은 입력하는 동안만 숨는다). 선택을 끄면 배경 모델과 지도 화면이 바뀐다.
       setAnnoSpace(it.space || null); setAnnoItemId(it.id);
       setAnnoViewId(null); setAnnoAdd(false);
       setAnnoDraft(blankAnnotation(null, null, null, it.space, it.id));
@@ -2301,7 +2306,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                           </button>
                         )}
                         {canDownload(dit) && (
-                        <button onClick={() => showToast(`다운로드 시작:${dit.title} (${dit.size})`)} style={{ flex: 'none', width: 74, display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, padding: '0 8px', borderRadius: 12, border: 'none', background: '#F3F4FD', color: 'var(--ant-primary)', fontSize: 11.5, fontWeight: 400, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = '#E2E6FA'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#F3F4FD'; }}>
+                        <button onClick={() => downloadItem(dit)} style={{ flex: 'none', width: 74, display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, padding: '0 8px', borderRadius: 12, border: 'none', background: '#F3F4FD', color: 'var(--ant-primary)', fontSize: 11.5, fontWeight: 400, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = '#E2E6FA'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#F3F4FD'; }}>
                           <span style={{ display: 'flex', flex: 'none' }} dangerouslySetInnerHTML={{ __html: DL_SVG }} />
                           다운로드
                         </button>
