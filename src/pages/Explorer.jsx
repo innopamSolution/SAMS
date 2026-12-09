@@ -1517,8 +1517,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const map = mapRef.current;
     if (map) map.setPadding({ top: 0, bottom: 0, left: 0, right: 384 });
   };
-  const startPeriodMemo = (name) => {
-    patch({ siteDrawer: null, periodDrawer: null });
+  const startPeriodMemo = (name) => { // 패널 상태는 그대로 둔다(입력하는 동안만 숨는다) — 배경 모델이 그 시기 그대로 남는다
     setAnnoSpace(null); setAnnoItemId(null);
     setAnnoViewId(null); setAnnoAdd(false);
     setAnnoDraft({ ...blankAnnotation(null, null, null, undefined, undefined), scope: 'period', period: name });
