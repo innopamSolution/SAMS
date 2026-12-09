@@ -96,6 +96,7 @@ export async function loadSpatialLogData() {
       imageGroups: Array.isArray(x.imageGroups) && x.imageGroups.length ? x.imageGroups : undefined,
       embedUrl: embedAsset ? embedAsset.path : undefined, // Matterport 등 웹 VR: 상세 패널 미리보기 + 전체 화면 보기
       assets: x.assets,
+      download: x.download, // 내려받기를 연결한 아이템만: { file, size }
       detail: [
         ['공간', x.siteName],
         meshAsset ? ['작성 시기', date] : ['취득 시기', dateRange(x)],

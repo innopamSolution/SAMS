@@ -1208,7 +1208,11 @@
     "그래피티",
     "그래피티",
     "그래피티"
-   ]
+   ],
+   "download": {
+    "file": "240911_PUBG_Seongsu_photos.zip",
+    "size": "1.2GB"
+   }
   },
   {
    "id": "sl-2",
@@ -1305,7 +1309,11 @@
      "yaw": 22.8,
      "alt": 97.0
     }
-   ]
+   ],
+   "download": {
+    "file": "250115_HQ_rooftop_pano.zip",
+    "size": "522MB"
+   }
   },
   {
    "id": "sl-3",
@@ -1447,7 +1455,11 @@
      "yaw": 19.9,
      "alt": 50.7
     }
-   ]
+   ],
+   "download": {
+    "file": "250321_C4_pano.zip",
+    "size": "429MB"
+   }
   },
   {
    "id": "sl-5",
@@ -2129,7 +2141,11 @@
      "preview": "previews/2023_KP_Samyang.mp4"
     }
    ],
-   "delivery": "외장하드"
+   "delivery": "외장하드",
+   "download": {
+    "file": "2023_KP_Samyang_mesh.zip",
+    "size": "96MB"
+   }
   },
   {
    "id": "sl-18-pointcloud",
@@ -2243,7 +2259,11 @@
      "preview": "previews/2023_KP_HQ.mp4"
     }
    ],
-   "delivery": "외장하드"
+   "delivery": "외장하드",
+   "download": {
+    "file": "2023_KP_HQ_mesh.zip",
+    "size": "1.4GB"
+   }
   },
   {
    "id": "sl-20-image",

@@ -284,6 +284,8 @@ if os.path.exists(OUT):
     old = {(i['site'], i['title'], i['cat']): i for i in json.load(open(OUT, encoding='utf-8'))['items']}
     for item in items:
         prev = old.get((item['site'], item['title'], item['cat']))
+        if prev and prev.get('download'):  # 내려받기 연결도 엑셀에 없다
+            item['download'] = prev['download']
         if not prev or not (prev.get('panoImages') or prev.get('images')):
             continue
         for k in ('panoImages', 'panoThumbs', 'panoPoints', 'images', 'imageThumbs', 'imageGroups'):
