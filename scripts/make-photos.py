@@ -31,6 +31,11 @@ for n, p in enumerate(files, 1):
     fname = '%s-%02d.jpg' % (prefix, n)
     for kind, size, q in (('web', 2560, '85'), ('thumb', 720, '80')):
         os.makedirs(os.path.join(out, kind), exist_ok=True)
+        if kind == 'web' and p.lower().endswith(('.jpg', '.jpeg')):
+            info = subprocess.run(['sips', '-g', 'pixelWidth', '-g', 'pixelHeight', p], check=True, capture_output=True, text=True).stdout
+            if max(map(int, re.findall(r'pixel(?:Width|Height): (\d+)', info))) <= size:  # 이미 화면 크기면 다시 압축하지 않는다(더 커지고 화질만 떨어진다)
+                shutil.copyfile(p, os.path.join(out, kind, fname))
+                continue
         subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', q, '-Z', str(size), p, '--out', os.path.join(out, kind, fname)], check=True, stdout=subprocess.DEVNULL)
     images.append('media/photo/%s/web/%s' % (name, fname))
     thumbs.append('media/photo/%s/thumb/%s' % (name, fname))
