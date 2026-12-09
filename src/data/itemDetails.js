@@ -3,6 +3,8 @@
 // 보여 줄 항목은 전달 문서 2절: 공통(취득일·형식·크기·장비·프로그램·관계) + 유형별, 나머지는 '더 보기'와 관리자 화면.
 // 자료가 더 오면 JSON 파일만 바꿔 끼우면 된다(엑셀의 사이트·아이템명·세부 내용으로 잇는다).
 
+import { legacySpace } from '../lib/siteNames';
+
 const nfc = (s) => String(s ?? '').normalize('NFC'); // 맥에서 만든 글자(자모 분리형)도 같은 이름으로 본다
 const squash = (s) => nfc(s).replace(/\s+/g, '');
 export const detailKey = (site, title, detail) => `${squash(site)}|${squash(title)}|${squash(detail)}`;
@@ -134,7 +136,7 @@ const REL_LABEL = { derived_from: '원본(제안)', 'predecessor-version': '이�
 /** 아이템 목록에 상세를 붙인다. 관계는 시스템이 낸 후보라 확정 연결(원본/파생)에는 넣지 않고 '제안'으로만 보인다. */
 export function applyItemDetails(items, records) {
   const byKey = new Map();
-  items.forEach((it) => (it.assets || []).forEach((a) => byKey.set(detailKey(it.space, it.title, a.detail), it)));
+  items.forEach((it) => (it.assets || []).forEach((a) => byKey.set(detailKey(legacySpace(it.space), it.title, a.detail), it)));
   const matched = new Map(); // 레코드 id → [아이템, 레코드]
   records.forEach((r) => {
     const it = byKey.get(detailKey(r.excel?.site, r.excel?.itemName, r.excel?.detail));

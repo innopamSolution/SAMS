@@ -9,6 +9,7 @@ import { loadMeshAsset } from '../../src/lib/meshAsset';
 import { loadPointCloud } from '../../src/lib/pointCloudAsset';
 import { addRealMeshLayer, addRealPointCloudLayer } from '../../src/lib/three3d';
 import { ensureThree } from '../../src/lib/popupHelpers';
+import { CLUSTER_NAME } from '../../src/lib/siteNames';
 
 const FRAMES = 240; // 24fps 로 10초에 한 바퀴
 const RECEIVER = 'http://127.0.0.1:5199';
@@ -42,7 +43,7 @@ window.capture = async (id) => {
   while (!sphere) await wait(200);
   // 중심과 거리: 파일에서 읽은 자료 범위를 쓴다(타일셋의 경계 구는 실제 모델보다 크고 중심이 어긋날 수 있다).
   // 성수 일대는 해마다 같은 시점으로 비교되게 2024 범위를 함께 쓴다. 범위가 없으면 경계 구를 쓴다.
-  const fp = (it.space === '성수 클러스터' ? ITEMS.find((x) => x.id === 'sl-15') : it)?.footprint;
+  const fp = (it.space === CLUSTER_NAME ? ITEMS.find((x) => x.id === 'sl-15') : it)?.footprint;
   const perDeg = 111320; const cos = Math.cos((sphere.lat * Math.PI) / 180);
   let center = [sphere.lng, sphere.lat]; let size = sphere.radius * 1.6;
   if (fp) {
@@ -50,7 +51,7 @@ window.capture = async (id) => {
     center = [(Math.min(...lng) + Math.max(...lng)) / 2, (Math.min(...lat) + Math.max(...lat)) / 2];
     size = Math.max((Math.max(...lng) - Math.min(...lng)) * perDeg * cos, (Math.max(...lat) - Math.min(...lat)) * perDeg);
   }
-  const wide = it.space === '성수 클러스터';
+  const wide = it.space === CLUSTER_NAME;
   if (wide) size *= 0.65; // 넓은 일대는 가까이 당겨야 건물이 보인다
   if (it.meshUrl) { size *= 1.3; map.setPadding({ top: 72, bottom: 0, left: 0, right: 0 }); } // 높은 건물이 위로 잘리지 않게 멀리, 아래로
   const zoom = Math.log2((78271.52 * cos) / (size / (320 * 0.7))); // 범위가 화면 폭의 70% 를 차지하게

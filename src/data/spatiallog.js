@@ -6,6 +6,7 @@
 //   공간 데이터 아이템               → 아이템(데이터) 한 건. 자산(드론 사진·포인트클라우드·타일드 메시 …)을 품는다
 //   시기 1~4차                        → 아이템 날짜가 속한 기간(없으면 가장 가까운 시기)
 //   이벤트                            → 이벤트 아이템
+import { legacySpace } from '../lib/siteNames';
 import { applyStoredStatus, loadItemStatus } from '../lib/itemStatus';
 import { applyStoredEdits, loadItemEdits } from '../lib/itemEdits';
 import { applyItemDetails } from './itemDetails';
@@ -147,7 +148,7 @@ export async function loadSpatialLogData() {
 
   const all = [...items, ...events].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   // 원래 값으로 만든 저장 키. 유형별로 나눈 아이템은 이름·날짜가 같아 유형을 덧붙인다(대표 아이템은 예전 키를 그대로 쓴다).
-  all.forEach((i) => { i._key = `${i.space}|${i.title}|${i.keyDate ?? i.date}${i.part ? `|${i.cat}` : ''}`; });
+  all.forEach((i) => { i._key = `${legacySpace(i.space)}|${i.title}|${i.keyDate ?? i.date}${i.part ? `|${i.cat}` : ''}`; });
   await Promise.all([loadItemStatus(), loadItemEdits()]);
   applyStoredStatus(all); // 관리 화면에서 바꾼 공개 여부
   applyStoredEdits(all); // 관리 화면에서 고친 제목·설명·위치

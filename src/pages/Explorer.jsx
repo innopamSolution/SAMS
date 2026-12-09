@@ -24,6 +24,7 @@ import { isTileItem, tilePreviewHtml, mountStillPreview } from '../lib/tilePrevi
 import { buildSpaceSites } from '../lib/spaceSites';
 import { loadPointCloud } from '../lib/pointCloudAsset';
 import { loadMeshAsset } from '../lib/meshAsset';
+import { CLUSTER_NAME } from '../lib/siteNames';
 import { downloadFile } from '../lib/download';
 import {
   thumbHtml, wireGallery, startTurntables, wireTooltips, ensureThree, canDownload, DL_SVG, CUBE_SVG, EXPAND_SVG, PLAY_SVG,
@@ -338,7 +339,7 @@ function itemToTimelineNode(it) {
 }
 
 // 배경 드론 레이어: 성수 클러스터의 시기(1~4차)마다 드론 3D 자료가 하나씩 있다. 선택한 아이템의 시기에 맞는 것을 지도에 얹는다.
-const DRONE_SPACE = '성수 클러스터';
+const DRONE_SPACE = CLUSTER_NAME;
 const DRONE_LAYER = 'sams-drone';
 const droneItems = () => ITEMS.filter((i) => i.space === DRONE_SPACE && i.cat === 'model3d');
 const droneForPeriod = (period) => droneItems().find((i) => i.period === period) || null;
@@ -1071,7 +1072,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const sites = buildSpaceSites();
     // 안쪽 흰 선(line-offset)이 항상 폴리곤 안쪽으로 가도록 바깥 고리를 시계 반대 방향으로 맞춘다.
     const ccw = (ring) => { let a = 0; for (let i = 0; i < ring.length - 1; i++) a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]; return a > 0 ? ring : [...ring].reverse(); };
-    const features = sites.filter((s) => s.ring).map((s) => ({ type: 'Feature', properties: { name: s.name, wide: s.name === '성수 클러스터' }, geometry: { type: 'Polygon', coordinates: [ccw(s.ring)] } }));
+    const features = sites.filter((s) => s.ring).map((s) => ({ type: 'Feature', properties: { name: s.name, wide: s.name === CLUSTER_NAME }, geometry: { type: 'Polygon', coordinates: [ccw(s.ring)] } }));
     map.addSource('space-sites', { type: 'geojson', data: { type: 'FeatureCollection', features } });
     map.addLayer({ id: 'space-sites-fill', type: 'fill', source: 'space-sites', paint: { 'fill-color': '#2f6bff', 'fill-opacity': ['case', ['get', 'wide'], 0.03, 0.1] } }, 'footprint-fill');
     map.addLayer({ id: 'space-sites-line', type: 'line', source: 'space-sites', paint: { 'line-color': '#2f6bff', 'line-opacity': 0.95, 'line-width': 3 } }, 'footprint-fill');

@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 import { ITEMS } from '../data/explorerData';
 import { readStore, writeStore } from './serverStore';
 import { AUTH_REQUIRED, isAdmin, isLoggedIn, onAdminChange } from './auth';
+import { currentSpace } from './siteNames';
 import layerMemo from '../assets/annotation/layer-memo.svg';
 import layerPhoto from '../assets/annotation/layer-photo.svg';
 import layerPano from '../assets/annotation/layer-panorama.svg';
@@ -47,11 +48,13 @@ function spaceFor(a) {
   }
   return bd < 300 ? best : undefined;
 }
+// 예전 이름('성수 클러스터')으로 저장된 메모는 새 이름('크래프톤 캠퍼스')으로 읽는다(다음에 저장할 때 새 이름으로 바뀐다).
+const renamed = (arr) => arr.map((a) => (a && a.space && currentSpace(a.space) !== a.space ? { ...a, space: currentSpace(a.space) } : a));
 function load() {
   try {
     OLD_KEYS.forEach((k) => localStorage.removeItem(k));
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw).map((a) => ('space' in a ? a : { ...a, space: spaceFor(a) }));
+    if (raw) return renamed(JSON.parse(raw).map((a) => ('space' in a ? a : { ...a, space: spaceFor(a) })));
   } catch { /* 저장소를 못 읽으면 빈 목록으로 시작 */ }
   return [];
 }
@@ -75,7 +78,7 @@ async function syncFromServer() {
     if (!snapshotMerged && Array.isArray(r.snapshot)) {
       snapshotMerged = true;
       const mine = new Set(list.map((a) => a.id));
-      const add = r.snapshot.filter((a) => !mine.has(a.id));
+      const add = renamed(r.snapshot).filter((a) => !mine.has(a.id));
       if (add.length) { list = [...list, ...add]; emit(); }
     }
     return;
@@ -83,8 +86,9 @@ async function syncFromServer() {
   serverOn = true;
   if (r.data === undefined) { if (list.length && isAdmin()) writeStore('annotations', list); return; } // 서버가 비어 있으면 이 브라우저의 메모로 채운다
   if (!Array.isArray(r.data)) return;
-  if (JSON.stringify(r.data) !== JSON.stringify(list)) {
-    list = r.data;
+  const fresh = renamed(r.data);
+  if (JSON.stringify(fresh) !== JSON.stringify(list)) {
+    list = fresh;
     try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* 캐시일 뿐 */ }
     emit();
   }

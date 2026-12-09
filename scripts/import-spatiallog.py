@@ -132,6 +132,8 @@ for f in (geo or {'features': []})['features']:
     ring = f['geometry']['coordinates'][0] if f['geometry']['type'] == 'Polygon' else f['geometry']['coordinates'][0][0]
     polys[norm(f['properties']['site_kr'])] = {'name': f['properties']['site_kr'], 'nameEn': f['properties'].get('site_en', ''), 'polygon': ring}
 
+# 화면에 보이는 사이트 이름만 바꾼다(저장된 메모·공개 여부 등의 키는 예전 이름 기준: src/lib/siteNames.js).
+SITE_RENAME = {'성수 클러스터': '크래프톤 캠퍼스'}
 sites = []
 for n, r in rows_after('사이트', STOPS):
     if 1 not in r or not re.fullmatch(r'\d+(\.\d+)?', str(r.get(0, ''))):
@@ -143,7 +145,7 @@ for n, r in rows_after('사이트', STOPS):
     if ring:
         pts = ring[:-1] if ring[0] == ring[-1] else ring
         ctr = [sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)]
-    sites.append({'key': key, 'name': p.get('name') or r[1], 'nameEn': p.get('nameEn', ''), 'polygon': ring, 'center': ctr})
+    sites.append({'key': key, 'name': SITE_RENAME.get(p.get('name') or r[1], p.get('name') or r[1]), 'nameEn': p.get('nameEn', ''), 'polygon': ring, 'center': ctr})
 site_by_key = {s['key']: s for s in sites}
 
 
