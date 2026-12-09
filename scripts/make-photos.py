@@ -9,7 +9,7 @@
 - 순서는 폴더·파일 이름 순. '0. 펍지성수_A컷' 처럼 된 폴더 이름의 마지막 부분(A컷)이 묶음 이름이다.
 - 색 프로파일(Display P3 등)이 유지되도록 macOS 의 sips 로 줄인다.
 """
-import json, os, re, subprocess, sys, unicodedata
+import json, os, re, shutil, subprocess, sys, unicodedata
 
 src, item_id, name, prefix = sys.argv[1:5]
 here = os.path.dirname(os.path.abspath(__file__))
