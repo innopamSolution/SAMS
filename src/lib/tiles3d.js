@@ -187,7 +187,7 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
       if (map.getTerrain && map.getTerrain() && map.queryTerrainElevation) {
         const el = map.queryTerrainElevation(lngLat);
         if (typeof el === 'number' && isFinite(el)) transform.z = el * transform.scale;
-      }
+      } else transform.z = 0; // 지형을 끄면(3D 렌더링) 평평한 지도 위에 놓는다
 
       // 로컬(x 동, y 위, z 남) → 클립
       const l = new THREE.Matrix4().makeTranslation(transform.x, transform.y, transform.z)

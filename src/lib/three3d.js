@@ -27,6 +27,7 @@ function makeCustomLayer(THREE, targetMap, lngLat, maplibregl, buildScene, pick)
       if (pick.followTerrain && targetMap.queryTerrainElevation) {
         const el = targetMap.queryTerrainElevation(lngLat);
         if (typeof el === 'number' && isFinite(el)) transform.z = el * transform.scale;
+        else if (!targetMap.getTerrain()) transform.z = 0; // 지형을 끄면(3D 렌더링) 평평한 지도 위에 놓는다
       }
       const matrix = (args && args.defaultProjectionData && args.defaultProjectionData.mainMatrix) || args;
       model.matrix = Array.from(matrix);

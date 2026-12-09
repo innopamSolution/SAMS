@@ -125,6 +125,7 @@ export function describeRecord(r) {
     rows: rows.filter(([, v]) => v),
     more, admin,
     footprint: r.geometry || null,
+    height: Number(list(f('sams:extent_m'))[2]) || null, // 자료의 높이(m)
   };
 }
 
@@ -153,6 +154,7 @@ export function applyItemDetails(items, records) {
     it.more = d.more;
     it.adminInfo = d.admin;
     it.footprint = d.footprint;
+    it.modelHeight = d.height;
   });
   return matched.size;
 }

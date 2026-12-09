@@ -90,6 +90,10 @@ export async function loadSpatialLogData() {
       panoImages: Array.isArray(x.panoImages) && x.panoImages.length ? x.panoImages.map((u) => new URL(asset(u), window.location.href).href) : undefined,
       // 사진별 촬영 위치({lng, lat, yaw}, panoImages 와 같은 순서). 있으면 지도에 사진마다 핀을 꽂고 미리보기와 연동한다.
       panoPoints: Array.isArray(x.panoPoints) && x.panoPoints.length ? x.panoPoints : undefined,
+      // 사진 아이템: 화면용(images)과 미리보기용 작은 사본(imageThumbs), 사진별 묶음 이름(imageGroups)
+      images: Array.isArray(x.images) && x.images.length ? x.images.map((u) => new URL(asset(u), window.location.href).href) : undefined,
+      imageThumbs: Array.isArray(x.imageThumbs) && x.imageThumbs.length ? x.imageThumbs.map((u) => new URL(asset(u), window.location.href).href) : undefined,
+      imageGroups: Array.isArray(x.imageGroups) && x.imageGroups.length ? x.imageGroups : undefined,
       embedUrl: embedAsset ? embedAsset.path : undefined, // Matterport 등 웹 VR: 상세 패널 미리보기 + 전체 화면 보기
       assets: x.assets,
       detail: [

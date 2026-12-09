@@ -279,14 +279,14 @@ for i, key in enumerate(order, 1):
             item['part'] = True
         items.append(item)
 
-# 따로 연결한 파노라마·사진(scripts/make-pano.py 등)은 엑셀에 없으므로, 지금 JSON 에 있는 값을 이어받는다.
+# 따로 연결한 파노라마·사진(scripts/make-pano.py · make-photos.py)은 엑셀에 없으므로, 지금 JSON 에 있는 값을 이어받는다.
 if os.path.exists(OUT):
     old = {(i['site'], i['title'], i['cat']): i for i in json.load(open(OUT, encoding='utf-8'))['items']}
     for item in items:
         prev = old.get((item['site'], item['title'], item['cat']))
-        if not prev or not prev.get('panoImages'):
+        if not prev or not (prev.get('panoImages') or prev.get('images')):
             continue
-        for k in ('panoImages', 'panoThumbs', 'panoPoints'):
+        for k in ('panoImages', 'panoThumbs', 'panoPoints', 'images', 'imageThumbs', 'imageGroups'):
             if k in prev:
                 item[k] = prev[k]
         for a, b in zip(item['assets'], prev['assets']):

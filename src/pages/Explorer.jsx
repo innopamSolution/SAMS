@@ -14,6 +14,7 @@ import { buildMainStyle, buildCompareStyle, addAssetLayers } from '../lib/mapSty
 import { add3DLayer, addRealPointCloudLayer, addRealMeshLayer } from '../lib/three3d';
 import { addTilesLayer } from '../lib/tiles3d';
 import PanoPreview from '../components/PanoPreview';
+import PhotoPreview from '../components/PhotoPreview';
 import PlaceSearch from '../components/PlaceSearch';
 import { hasVWorld } from '../lib/vworld';
 import AdminButton from '../components/AdminButton';
@@ -204,6 +205,51 @@ function siteBoundsOf(it) {
   return whole;
 }
 
+// '3D 렌더링' 시점: 모델이 화면에 꽉 차게 맞춘다. points 는 모델을 감싸는 점 [lng, lat, 지면 위 높이 m].
+// 지도 방향은 그대로 두고 55° 로 기울인다.
+function fitModel(map, points) {
+  const mid = (v) => (Math.min(...v) + Math.max(...v)) / 2;
+  const span = (v) => Math.max(...v) - Math.min(...v);
+  const center = [mid(points.map((q) => q[0])), mid(points.map((q) => q[1]))];
+  const cos = Math.cos((center[1] * Math.PI) / 180);
+  const turn = (map.getBearing() * Math.PI) / 180;
+  const tilt = (55 * Math.PI) / 180;
+  const box = map.getContainer();
+  const mpp = Math.max(...[
+    span(points.map((q) => (q[0] - center[0]) * 111320 * cos * Math.cos(turn) - (q[1] - center[1]) * 111320 * Math.sin(turn))) / (box.clientWidth * 0.8),
+    span(points.map((q) => ((q[0] - center[0]) * 111320 * cos * Math.sin(turn) + (q[1] - center[1]) * 111320 * Math.cos(turn)) * Math.cos(tilt) + q[2] * Math.sin(tilt))) / (box.clientHeight * 0.8),
+  ]); // 화면 1px 당 m (대략값)
+  // 점들이 지금 시점에서 화면 어디에 찍히는지.
+  const onScreen = () => {
+    const m = map.transform.customLayerMatrix();
+    const xs = []; const ys = [];
+    points.forEach(([lng, lat, h]) => {
+      const mc = maplibregl.MercatorCoordinate.fromLngLat([lng, lat], h);
+      const w = m[3] * mc.x + m[7] * mc.y + m[11] * mc.z + m[15];
+      if (w <= 1e-6) return;
+      xs.push((((m[0] * mc.x + m[4] * mc.y + m[8] * mc.z + m[12]) / w + 1) / 2) * box.clientWidth);
+      ys.push(((1 - (m[1] * mc.x + m[5] * mc.y + m[9] * mc.z + m[13]) / w) / 2) * box.clientHeight);
+    });
+    return { xs, ys };
+  };
+  // 지형은 이동 전에 끈다(이동 중에 끄면 이동이 중간에 멈춘다).
+  map.stop();
+  map.setTerrain(null);
+  // 원근 때문에 높은 건물은 대략값이 어긋난다. 화면에 그리기 전에 목표 시점을 반복해서 맞춘 다음, 원래 자리에서 한 번에 이동한다.
+  const from = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch() };
+  map.jumpTo({ center, zoom: Math.min(map.getMaxZoom(), Math.log2((78271.52 * cos) / mpp)) - 1, pitch: 55 });
+  for (let i = 0; i < 8; i += 1) {
+    const r = onScreen();
+    const fit = Math.min((box.clientWidth * 0.92) / span(r.xs), (box.clientHeight * 0.88) / span(r.ys));
+    map.jumpTo({ zoom: Math.min(map.getMaxZoom(), map.getZoom() + Math.log2(fit)) });
+    const v = onScreen();
+    map.jumpTo({ center: map.unproject([mid(v.xs), mid(v.ys)]) });
+  }
+  const to = { center: map.getCenter(), zoom: map.getZoom(), pitch: 55 };
+  map.jumpTo(from);
+  map.flyTo({ ...to, duration: 900 });
+}
+
 function threeDItemForSpace(space) {
   const list = ITEMS.filter((i) => i.space === space && i.lat != null);
   const d3 = list.filter((i) => i.cat === 'pointcloud' || i.cat === 'model3d');
@@ -383,7 +429,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const [panoIdx, setPanoIdx] = useState(0);
   const [panoFlat, setPanoFlat] = useState(false); // 2:1 전방위가 아닌 사진은 360° 대신 평면(좌우 이동)으로 본다
   const [panoLoadedSrc, setPanoLoadedSrc] = useState(null); // 큰 사진은 받는 데 시간이 걸려, 다 받기 전까지 '불러오는 중' 표시
-  const openPanoViewer = (images, index, label) => { setPanoFlat(false); setPanoViewer({ images, index, label: label || '파노라마' }); };
+  const openPanoViewer = (images, index, label, groups) => { setPanoFlat(false); setPanoViewer({ images, index, label: label || '파노라마', groups }); };
   // 전체 화면을 열면 사진이 한 번 좌우로 천천히 움직여 '끌어서 이동할 수 있음'을 보여 준다(열 때마다 한 번, 사용자가 만지면 바로 멈춘다).
   const panoHintRef = useRef({ done: false, stop: null });
   const stopPanoHint = () => { const h = panoHintRef.current; if (h.stop) h.stop(); };
@@ -688,7 +734,15 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       },
     });
     const sb3 = siteBoundsOf(it);
-    if (sb3) map.fitBounds(sb3, { padding: 48, maxZoom: 17.5, pitch: 55, duration: 900 });
+    if (it.footprint) {
+      // 자료 범위는 사각형이라 실제 모델보다 넓다. 둘레를 10% 안으로 당기고, 높은 건물은 가운데에 모이므로 높이는 60% 만 본다.
+      const ring = it.footprint.coordinates[0];
+      const mid = [0, 1].map((k) => (Math.min(...ring.map((q) => q[k])) + Math.max(...ring.map((q) => q[k]))) / 2);
+      fitModel(map, ring.flatMap((q) => {
+        const lng = mid[0] + (q[0] - mid[0]) * 0.9; const lat = mid[1] + (q[1] - mid[1]) * 0.9;
+        return [[lng, lat, 0], [lng, lat, (it.modelHeight || 20) * 0.6]];
+      }));
+    } else if (sb3) map.fitBounds(sb3, { padding: 48, maxZoom: 17.5, pitch: 55, duration: 900 });
     else map.flyTo({ center: [it.lng, it.lat], zoom: Math.max(map.getZoom(), 17), pitch: 55, duration: 900 });
     patch({ three3DActive: true, three3DTitle: itemName(it) + ' · 3D 타일' });
     return !failed;
@@ -704,7 +758,12 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const { positions, colors, indices } = await loadMeshAsset(it.meshUrl, it.align);
     if (stateRef.current.basemap !== '3d') setBasemap('3d');
     addRealMeshLayer(maplibregl, map, lngLat, positions, colors, indices, { followTerrain: !!(it.align && it.align.groundY != null) });
-    map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 16.8), pitch: 55, duration: 900 });
+    // 모델 좌표(x=동, y=위, z=남, m)의 꼭짓점을 추려 지도 좌표로 바꾼 뒤 화면에 꽉 채운다.
+    const cos = Math.cos((lngLat[1] * Math.PI) / 180);
+    const step = Math.max(1, Math.floor(positions.length / 3 / 3000));
+    const points = [];
+    for (let i = 0; i < positions.length / 3; i += step) points.push([lngLat[0] + positions[i * 3] / (111320 * cos), lngLat[1] - positions[i * 3 + 2] / 111320, positions[i * 3 + 1]]);
+    fitModel(map, points);
     patch({ three3DActive: true, three3DTitle: itemName(it) + (it.meshLngLat ? ' · 설계 모델' : ' · 실측 메시') });
   };
 
@@ -758,7 +817,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     if (it.meshUrl || it.pointCloudUrl || it.tilesetUrl) { closeDrawer(); drawerReturnRef.current = it.id; show3DOnMap(it); return; }
     // 상세 패널에서 연 파노라마는 미리보기(지도 핀)에서 보고 있던 사진부터 크게 보여준다.
     if (it.cat === 'pano' && it.panoImages && it.panoImages.length) { openPanoViewer(it.panoImages, it.id === stateRef.current.drawerId ? Math.min(panoIdx, it.panoImages.length - 1) : 0); return; }
-    if (it.images && it.images.length) { openPanoViewer(it.images, 0, '이미지'); return; }
+    if (it.images && it.images.length) { openPanoViewer(it.images, it.id === stateRef.current.drawerId ? Math.min(panoIdx, it.images.length - 1) : 0, '이미지', it.imageGroups); return; }
     if (it.videoUrl) { openVideoViewer(it); return; }
     if (it.embedUrl) { openEmbedViewer(it); return; }
     showToast('표시할 실데이터가 없습니다');
@@ -864,7 +923,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       btnPanoLarge.addEventListener('click', () => {
         const frame = rootEl.querySelector('.sams-gframe-real');
         const idx = frame ? parseInt(frame.dataset.idx, 10) || 0 : 0;
-        openPanoViewer(it.panoImages || it.images, idx, it.panoImages ? '파노라마' : '이미지');
+        openPanoViewer(it.panoImages || it.images, idx, it.panoImages ? '파노라마' : '이미지', it.imageGroups);
       });
     }
     const btnVideoLarge = rootEl.querySelector('[data-act="video-large"]');
@@ -1159,7 +1218,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     }
     try {
       if (v === '3d') {
-        map.setTerrain({ source: 'terrain', exaggeration: 1.15 });
+        map.setTerrain(stateRef.current.three3DActive ? null : { source: 'terrain', exaggeration: 1.15 });
         if (map.getPitch() < 45) map.easeTo({ pitch: 55, duration: 800 });
       } else if (!stateRef.current.three3DActive) {
         map.setTerrain(null);
@@ -1170,6 +1229,13 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     } catch { /* noop */ }
     updateMapControls(v);
   }
+
+  // 3D 렌더링 중에는 지형을 끈다: 가까이 보면 지형(위성사진)이 모델의 바닥·담장을 덮어 버린다. 닫으면 되돌린다.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !layersReadyRef.current || state.basemap !== '3d') return;
+    try { map.setTerrain(state.three3DActive ? null : { source: 'terrain', exaggeration: 1.15 }); } catch { /* noop */ }
+  }, [state.three3DActive, state.basemap]);
 
   const toggleCat = (k) => patch((s) => ({ activeCats: { ...s.activeCats, [k]: !s.activeCats[k] } }));
   const toggleYearSel = (k) => patch((s) => ({ yearSel: { ...s.yearSel, [k]: !s.yearSel[k] } }));
@@ -1851,7 +1917,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   useEffect(() => {
     if (!panoViewer) return;
     const it = state.drawerId ? itemById(state.drawerId) : null;
-    if (it && it.panoImages === panoViewer.images) setPanoIdx(panoViewer.index);
+    if (it && (it.panoImages === panoViewer.images || it.images === panoViewer.images)) setPanoIdx(panoViewer.index);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [panoViewer]);
 
@@ -2237,6 +2303,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                       </div>
                       {(isTileItem(dit) || dit.previewVideo) && <div className="sams-drawer-pv" key={'pv-' + dit.id} style={{ height: 180, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }} />}
                       {dit.cat === 'pano' && dit.panoImages && dit.panoImages.length > 0 && <PanoPreview key={'pano-' + dit.id} images={dit.panoImages} thumbs={dit.panoThumbs} index={panoIdx} onIndexChange={setPanoIdx} onOpen={(idx) => openPanoViewer(dit.panoImages, idx)} />}
+                      {dit.cat === 'image' && dit.images && dit.images.length > 0 && <PhotoPreview key={'photo-' + dit.id} images={dit.images} thumbs={dit.imageThumbs} groups={dit.imageGroups} index={panoIdx} onIndexChange={setPanoIdx} onOpen={(idx) => openPanoViewer(dit.images, idx, '이미지', dit.imageGroups)} />}
                       {dit.embedUrl && (
                         <div key={'embed-' + dit.id} style={{ position: 'relative', height: 200, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }}>
                           <iframe src={embedSrc(dit.embedUrl, false)} title={`${itemName(dit)} 3D 투어`} allow="fullscreen; xr-spatial-tracking" allowFullScreen loading="lazy"
@@ -2584,7 +2651,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
         <div style={{ position: 'fixed', inset: 0, zIndex: 200, background: '#060a10' }}>
           {/* 사진이 화면 높이를 꽉 채우도록 위·아래 막대는 사진 위에 얹는다 */}
           <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', background: 'linear-gradient(to bottom, rgba(6,10,16,0.65), rgba(6,10,16,0))', pointerEvents: 'none' }}>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{panoViewer.label} {panoViewer.index + 1} / {panoViewer.images.length}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{(panoViewer.groups && panoViewer.groups[panoViewer.index]) || panoViewer.label} {panoViewer.index + 1} / {panoViewer.images.length}</span>
             <button onClick={closePanoViewer} style={{ pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 8, height: 32, padding: '0 13px', border: 'none', borderRadius: 8, background: 'rgba(255,255,255,0.14)', color: '#fff', fontSize: 12, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
               <Icon name="IconCloseOutlined" size={13} />닫기
             </button>
@@ -2603,7 +2670,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                 draggable={false}
                 alt=""
                 onLoad={() => { setPanoLoadedSrc(panoViewer.images[panoViewer.index]); startPanoHint(); }}
-                style={{ height: '100%', width: 'auto', maxWidth: 'none', userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block', opacity: panoLoadedSrc === panoViewer.images[panoViewer.index] ? 1 : 0.25, transition: 'opacity 250ms ease' }}
+                style={{ height: '100%', ...(panoViewer.label === '이미지' ? { width: '100%', objectFit: 'contain' } : { width: 'auto', maxWidth: 'none' }), userSelect: 'none', pointerEvents: 'none', margin: '0 auto', display: 'block', opacity: panoLoadedSrc === panoViewer.images[panoViewer.index] ? 1 : 0.25, transition: 'opacity 250ms ease' }}
               />
             </div>
             {panoLoadedSrc !== panoViewer.images[panoViewer.index] && (
@@ -2620,7 +2687,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
             <span style={{ color: '#fff', fontSize: 12, fontWeight: 600, minWidth: 56, textAlign: 'center', background: 'rgba(0,0,0,0.5)', padding: '4px 10px', borderRadius: 20 }}>{panoViewer.index + 1} / {panoViewer.images.length}</span>
             <button onClick={() => panoViewerStep(1)} title="다음 사진" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,0.5)', color: '#fff', fontSize: 20, pointerEvents: 'auto', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>›</button>
           </div>
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 8, zIndex: 2, textAlign: 'center', color: 'rgba(255,255,255,0.75)', fontSize: 11, textShadow: '0 1px 3px rgba(0,0,0,0.8)', pointerEvents: 'none' }}>{sphere ? '드래그해서 360°로 둘러보기 · 휠·더블클릭으로 확대/되돌리기 · ← → 키로 다음 사진' : '드래그해서 좌우로 이동 · ← → 키로 다음 사진'}</div>
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 8, zIndex: 2, textAlign: 'center', color: 'rgba(255,255,255,0.75)', fontSize: 11, textShadow: '0 1px 3px rgba(0,0,0,0.8)', pointerEvents: 'none' }}>{sphere ? '드래그해서 360°로 둘러보기 · 휠·더블클릭으로 확대/되돌리기 · ← → 키로 다음 사진' : panoViewer.label === '이미지' ? '← → 키로 다음 사진' : '드래그해서 좌우로 이동 · ← → 키로 다음 사진'}</div>
         </div>
       ); })()}
 
