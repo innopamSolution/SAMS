@@ -1537,7 +1537,6 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     if (map) map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
   };
   const startSiteMemo = (name) => {
-    patch({ siteDrawer: null, periodDrawer: null });
     setAnnoSpace(name); setAnnoItemId(null);
     setAnnoViewId(null); setAnnoAdd(false);
     setAnnoDraft({ ...blankAnnotation(null, null, null, name, undefined), scope: 'site' });
