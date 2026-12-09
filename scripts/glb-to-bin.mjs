@@ -75,6 +75,8 @@ for (const p of prims) {
   }
 }
 
+// 불러오는 쪽이 색 배열 뒤의 삼각형 번호를 4바이트 경계에서 읽으므로 정점 수를 4의 배수로 맞춘다(남는 정점은 쓰이지 않음).
+while ((verts.length / 3) % 4) { verts.push(0, 0, 0); cols.push(0, 0, 0); }
 const nv = verts.length / 3; const nf = tris.length / 3;
 const buf = Buffer.alloc(8 + nv * 12 + nv * 3 + nf * 12);
 buf.writeUInt32LE(nv, 0); buf.writeUInt32LE(nf, 4);
