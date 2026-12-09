@@ -82,7 +82,7 @@ const LOCAL_ASSETS = {
   // 그만큼 내려, 모델의 지면이 지도 지표면(지형)에 닿게 한다. lng/lat 은 보정된 메시 중심(기준점)이다.
   '성수클러스터 1차|HQ(이마트)': { meshUrl: local('/data/hq-mesh.bin'), extent: [90, 60, 20], align: { mirrorZ: true, groundY: 50.3 }, lng: 127.053116, lat: 37.540131 },
   // /models/Manual/K-HQ — 설계(계획) 모델
-  'SD100%|HQ(이마트)': { meshUrl: local('/data/k-hq-model.bin'), extent: [90, 60, 20] },
+  'SD100%|HQ(이마트)': { meshUrl: local('/data/k-hq-plan-250313.bin'), extent: [90, 60, 20] },
   // /models/2023/Region_20_Samyang — 삼양비즈니스폼 실측
   'C03_1차|C03(삼양비지네스폼)': { meshUrl: local('/data/samyang-mesh.bin'), extent: [70, 50, -12] },
 };
