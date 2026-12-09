@@ -1338,30 +1338,34 @@
      "note": "현재 구현 버전에 SD100% 계획모델로 업로드 되어있는 파일",
      "extra": "",
      "available": true,
-     "mesh": "data/k-hq-model.bin",
+     "mesh": "data/k-hq-plan-250313.bin",
      "lngLat": [
-      127.053226,
-      37.540175
+      127.053662,
+      37.54018
      ],
      "align": {
-      "rotate": 253,
-      "groundY": -1.5,
+      "rotate": 225,
+      "groundY": 0,
       "shade": true
      },
      "date": "2022-12",
-     "preview": "previews/k-hq-model.mp4",
+     "preview": "previews/k-hq-plan-250313.mp4",
      "info": [
       [
-       "만든 프로그램",
-       "Rhinoceros 8"
+       "원본 형식",
+       "GLB 설계 모델 5개(A · B · C 저층부 · C 유리 · C 외관)를 하나로 합침 (텍스처 없음)"
       ],
       [
-       "원본 형식",
-       "COLLADA 설계 모델 (텍스처 없음)"
+       "내보낸 프로그램",
+       "Blender (glTF 내보내기)"
+      ],
+      [
+       "모델 파일 날짜",
+       "2025-03-13 (폴더명 기준)"
       ],
       [
        "웹 보기 파일",
-       "18.5MB · 정점 73.5만 개"
+       "18.5MB · 정점 49.6만 개"
       ]
      ]
     }
