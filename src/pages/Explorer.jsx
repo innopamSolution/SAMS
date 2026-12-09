@@ -2355,7 +2355,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                           <button onClick={() => setMoreId(moreId === dit.id ? null : dit.id)} aria-expanded={moreId === dit.id}
                             style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, width: '100%', height: 28, marginTop: 8, border: 'none', borderTop: '1px solid var(--ant-border-secondary)', background: 'transparent', color: 'var(--ant-primary)', fontSize: 12, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
                             {moreId === dit.id ? '접기' : '더 보기'}
-                            <span style={{ display: 'flex', transform: moreId === dit.id ? 'rotate(180deg)' : 'none' }}><Icon name="IconDownOutlined" size={10} /></span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: moreId === dit.id ? 'rotate(180deg)' : 'none' }}><path d="M6 9l6 6 6-6" /></svg>
                           </button>
                         )}
                       </div>
