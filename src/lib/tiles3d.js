@@ -217,7 +217,9 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
       const k = -lod.projectionMatrix.elements[11];
       if (k > 0) lod.projectionMatrix.multiplyScalar(1 / k);
       lod.projectionMatrixInverse.copy(lod.projectionMatrix).invert();
-      tiles.setResolution(lod, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      // 화면(CSS) 픽셀 기준으로 상세도를 고른다(고해상도 화면에서 drawingBuffer 는 CSS 픽셀의 pr 배)
+      const pr = map.getPixelRatio ? map.getPixelRatio() : 1;
+      tiles.setResolution(lod, gl.drawingBufferWidth / pr, gl.drawingBufferHeight / pr);
 
       tiles.update();
       // 화면이 요구하는 타일이 보관 한도보다 많으면(확대·원경) 받고 버리기를 되풀이하며 깜박인다.
