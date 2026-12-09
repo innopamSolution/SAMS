@@ -882,8 +882,8 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     // 이벤트는 상세를 거치지 않고 팝업에서 바로 전후 비교로 넘어간다.
     const canCompare = it.cat === 'event' && !!it.compare;
     const btnCompareHtml = canCompare ? `<button data-act="event-compare" style="flex:1;height:32px;border-radius:7px;border:1px solid var(--ant-primary);background:var(--ant-primary-bg);color:var(--ant-primary);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;">${EXPAND_SVG}전후 비교</button>` : '';
-    // 이벤트는 내려받을 파일이 없다.
-    const btnDlHtml = it.cat === 'event' ? '' : `<button data-act="download" data-tip="다운로드" aria-label="다운로드" style="flex:none;width:34px;height:32px;border-radius:7px;border:1px solid var(--ant-border);background:var(--ant-bg);color:var(--ant-text);cursor:pointer;display:flex;align-items:center;justify-content:center;">${DL_SVG}</button>`;
+    // 내려받을 파일이 없는 아이템(이벤트·아직 받지 못한 자료)에는 버튼을 두지 않는다.
+    const btnDlHtml = !canDownload(it) ? '' :`<button data-act="download" data-tip="다운로드" aria-label="다운로드" style="flex:none;width:34px;height:32px;border-radius:7px;border:1px solid var(--ant-border);background:var(--ant-bg);color:var(--ant-text);cursor:pointer;display:flex;align-items:center;justify-content:center;">${DL_SVG}</button>`;
     const annoCount = annotations.filter((a) => (ANNOTATION_ADMIN || a.visibility === 'public') && annoItemOf(a) && annoItemOf(a).id === it.id).length;
     const annoChipHtml = annoCount > 0 ? `<div style="display:flex;align-items:center;gap:4px;margin:-2px 0 12px;color:var(--ant-primary);font-size:11.5px;font-weight:600;">${PIN_SVG}메모 ${annoCount}건</div>` : '';
     const html = `<div style="width:236px;font-family:var(--ant-font-sans);">
