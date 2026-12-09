@@ -25,7 +25,7 @@ import { buildSpaceSites } from '../lib/spaceSites';
 import { loadPointCloud } from '../lib/pointCloudAsset';
 import { loadMeshAsset } from '../lib/meshAsset';
 import {
-  thumbHtml, wireGallery, startTurntables, wireTooltips, ensureThree, DL_SVG, CUBE_SVG, EXPAND_SVG, PLAY_SVG,
+  thumbHtml, wireGallery, startTurntables, wireTooltips, ensureThree, canDownload, DL_SVG, CUBE_SVG, EXPAND_SVG, PLAY_SVG,
 } from '../lib/popupHelpers';
 
 // ViewCube for the 3D viewer (Figma "Spatial Log" map controls): a small cube +
