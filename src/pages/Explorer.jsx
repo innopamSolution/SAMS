@@ -1159,35 +1159,6 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   }
   useEffect(() => { syncDrone(); }, [state.basemap, state.three3DActive, state.compareOpen, state.drawerId, state.periodDrawer]);
 
-  // 파일에서 읽은 자료 범위: 선택한 아이템에 있으면 지도에 그린다. 없으면 사이트 경계 표시가 대신한다.
-  // 지도의 선 레이어는 3D 타일 밑에 깔려 안 보이므로, 지도 위에 겹친 SVG 로 그리고 화면이 움직일 때마다 다시 맞춘다.
-  const footprintRef = useRef(null);
-  function syncFootprint() {
-    const map = mapRef.current;
-    if (!map) return;
-    const old = footprintRef.current;
-    if (old) { map.off('render', old.draw); old.svg.remove(); footprintRef.current = null; }
-    const st = stateRef.current;
-    const it = st.drawerId && !st.compareOpen && !st.three3DActive ? itemById(st.drawerId) : null;
-    if (!it || !it.footprint) return;
-    // 긴 변은 잘게 나눠야 기울인 화면·지형에서도 땅을 따라간다.
-    const corners = it.footprint.coordinates[0];
-    const ring = corners.slice(1).flatMap((q, i) => Array.from({ length: 12 }, (_, k) => [corners[i][0] + ((q[0] - corners[i][0]) * k) / 12, corners[i][1] + ((q[1] - corners[i][1]) * k) / 12]));
-    const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('data-footprint', it.id);
-    svg.setAttribute('style', 'position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;pointer-events:none;');
-    const path = document.createElementNS(NS, 'path');
-    Object.entries({ fill: '#faad14', 'fill-opacity': '0.12', stroke: '#faad14', 'stroke-width': '2.5', 'stroke-linejoin': 'round' }).forEach(([k, v]) => path.setAttribute(k, v));
-    svg.appendChild(path);
-    const draw = () => path.setAttribute('d', `M${ring.map((q) => { const p = map.project(q); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`; }).join('L')}Z`);
-    map.getCanvasContainer().insertBefore(svg, map.getCanvas().nextSibling); // 마커보다는 아래
-    map.on('render', draw);
-    draw();
-    footprintRef.current = { svg, draw };
-  }
-  useEffect(() => { syncFootprint(); }, [state.drawerId, state.compareOpen, state.three3DActive]);
-
   function updateMapControls(v) {
     const map = mapRef.current;
     if (!map || !nav3DRef.current) return;
