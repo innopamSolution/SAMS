@@ -913,7 +913,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const btnD = rootEl.querySelector('[data-act="detail"]');
     const btnDl = rootEl.querySelector('[data-act="download"]');
     if (btnD) btnD.addEventListener('click', () => { popup.remove(); openDrawer(it); });
-    if (btnDl) btnDl.addEventListener('click', () => showToast('다운로드 시작: ' + it.title + ' (' + it.size + ')'));
+    if (btnDl) btnDl.addEventListener('click', () => downloadItem(it));
     const btnCmp = rootEl.querySelector('[data-act="event-compare"]');
     if (btnCmp) btnCmp.addEventListener('click', () => { popup.remove(); openEventCompare(it); });
     const btn3d = rootEl.querySelector('[data-act="show3d"]');
