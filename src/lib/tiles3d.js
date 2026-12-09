@@ -211,6 +211,10 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
       lod.matrixWorld.makeBasis(right, up, back).setPosition(pos);
       lod.matrixWorldInverse.copy(lod.matrixWorld).invert();
       lod.projectionMatrix.copy(pv).multiply(lod.matrixWorld);
+      // 지도 행렬에는 확대 배율(m → 화면 픽셀)이 통째로 곱해져 있다. 그대로 두면 상세도 계산이 확대할수록(18단계에서 약 4배)
+      // 지나치게 세밀한 타일을 요청해 받을 양이 폭증하므로, 배율을 나눠 보통의 원근 행렬(w = -z)로 되돌린다.
+      const k = -lod.projectionMatrix.elements[11];
+      if (k > 0) lod.projectionMatrix.multiplyScalar(1 / k);
       lod.projectionMatrixInverse.copy(lod.projectionMatrix).invert();
       tiles.setResolution(lod, gl.drawingBufferWidth, gl.drawingBufferHeight);
 
