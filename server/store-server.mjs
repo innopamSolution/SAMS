@@ -71,6 +71,14 @@ const clientIp = (req) => String(req.headers['x-forwarded-for'] || req.socket.re
 const blocked = (ip) => { const f = fails.get(ip); return !!f && f.n >= 5 && Date.now() - f.t < 60000; };
 const noteFail = (ip) => { const f = fails.get(ip); const now = Date.now(); fails.set(ip, !f || now - f.t >= 60000 ? { n: 1, t: now } : { n: f.n + 1, t: f.t }); };
 
+// ── 원본 내려받기 ───────────────────────────────────
+// 파일은 웹서버(nginx)의 내부 전용 경로(/_download/)에 있다. 여기서는 권한만 확인하고 전송은 X-Accel-Redirect 로 웹서버에 맡긴다.
+// 브라우저의 파일 받기에는 로그인 표를 붙일 수 없어, 로그인한 요청(POST)에 그 파일 하나만 받을 수 있는 1시간짜리 주소를 내준다.
+const DL_MS = 3600 * 1000;
+const ACCEL = (env.SAMS_ACCEL_PREFIX || '/_download/').replace(/\/?$/, '/');
+const dlSig = (file, exp) => sign(`download|${file}|${exp}`);
+const sameSig = (a, b) => { const x = Buffer.from(a); const y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+
 // ── HTTP ────────────────────────────────────────────
 function cors(req, res) {
   const o = req.headers.origin;
