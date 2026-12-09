@@ -21,7 +21,12 @@ export function statusChipHtml(status) {
     : `<span style="font-size:10px;font-weight:600;color:var(--ant-warning);background:var(--ant-warning-bg);border:1px solid var(--ant-warning-border);padding:1px 7px;border-radius:20px;">Draft</span>`;
 }
 
+// 미리 찍어 둔 360° 영상(3D 항목). 3D 를 띄우지 않고 영상만 소리 없이 반복 재생한다. 영상을 받기 전에는 첫 장면 그림을 보인다.
+export const previewVideoHtml = (it, height) =>
+  `<video class="sams-pv-video" src="${it.previewVideo}" poster="${it.previewVideo.replace(/\.mp4$/, '.jpg')}" autoplay muted loop playsinline preload="auto" aria-label="360° 미리보기" style="display:block;width:100%;height:${height}px;object-fit:cover;background:#0b1118;"></video>`;
+
 export function thumbHtml(it, catMap, gallery, compactH) {
+  if (it.previewVideo) return previewVideoHtml(it, compactH || 160);
   const c = catMap[it.cat];
   // 문서·이벤트는 보여줄 화면이 없다 — 의미 없는 자리표시 그림 대신 아예 비운다.
   if (it.cat === 'document' || it.cat === 'event') return '';

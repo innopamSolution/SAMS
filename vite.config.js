@@ -15,7 +15,15 @@ function spatialLogTiles() {
       server.middlewares.use((req, res, next) => {
         const remote = (process.env.SAMS_TILES_REMOTE || '').replace(/\/$/, '')
         const m = (req.url || '').split('?')[0].match(/^\/SAMS\/(media\/.+)$/)
-        if (!m || !remote) return next()
+        if (!m) return next()
+        // 이 컴퓨터에서 만든 사진(.data-cache/media, scripts/make-pano.py)이 있으면 그것을 먼저 쓴다.
+        const mediaRoot = path.resolve(import.meta.dirname, '.data-cache/media')
+        const local = path.resolve(import.meta.dirname, '.data-cache', decodeURIComponent(m[1]))
+        if (local.startsWith(mediaRoot + path.sep) && fs.existsSync(local) && fs.statSync(local).isFile()) {
+          res.setHeader('Content-Type', 'image/jpeg')
+          return fs.createReadStream(local).pipe(res)
+        }
+        if (!remote) return next()
         fetch(`${remote}/${m[1]}`).then(async (r) => {
           res.statusCode = r.status
           res.setHeader('Content-Type', r.headers.get('content-type') || 'application/octet-stream')

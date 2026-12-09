@@ -198,6 +198,8 @@ function siteBoundsOf(it) {
       const b = boundsOf(pts); const c = b.getCenter();
       return boundsOf([b.getSouthWest(), b.getNorthEast()].map((q) => [c.lng + (q.lng - c.lng) * 0.8, c.lat + (q.lat - c.lat) * 0.8]));
     }
+  } else if (it.footprint) { // 자료 범위가 사이트보다 넓으면 범위까지 화면에 들어오게
+    it.footprint.coordinates[0].forEach((q) => whole.extend(q));
   }
   return whole;
 }
@@ -206,7 +208,7 @@ function threeDItemForSpace(space) {
   const list = ITEMS.filter((i) => i.space === space && i.lat != null);
   const d3 = list.filter((i) => i.cat === 'pointcloud' || i.cat === 'model3d');
   // 메모는 실제 모델 표면에 걸리므로, 렌더할 실데이터가 있는 실측 자료를 먼저 고른다(그다음 최신순).
-  const rank = (i) => ((i.meshUrl || i.pointCloudUrl || i.tilesetUrl) ? 2 : 0) + (/계획/.test(i.extra || '') ? 0 : 1);
+  const rank = (i) => ((i.meshUrl || i.pointCloudUrl || i.tilesetUrl) ? 2 : 0) + (/계획/.test(`${i.title} ${i.extra || ''}`) ? 0 : 1);
   d3.sort((a, b) => rank(b) - rank(a) || b.date.localeCompare(a.date));
   return d3[0] || list[0] || null;
 }
@@ -299,7 +301,7 @@ function comparableNodes() {
 const cmpNodeName = (n) => [n.date.slice(0, 7), n.item && n.item.space, n.label].filter(Boolean).join(' · ');
 
 function cmpNodeLngLat(node) {
-  return node.item ? [node.item.lng, node.item.lat] : structLngLat(node.struct);
+  return node.item ? node.item.meshLngLat || [node.item.lng, node.item.lat] : structLngLat(node.struct);
 }
 
 // 선택한 자료에 맞는 비교 A·B 를 정한다. 못 정하면 null(기존 기본 비교로 연다).
@@ -695,15 +697,15 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const renderRealMeshAt = async (it) => {
     const map = mapRef.current;
     if (!map) return;
-    const lngLat = [it.lng, it.lat];
+    const lngLat = it.meshLngLat || [it.lng, it.lat];
     const ok = await ensureThree();
     if (!ok) { showToast('3D 엔진을 불러오지 못했습니다'); return; }
-    showToast('실측 3D 메시 데이터를 불러오는 중…');
+    showToast('3D 메시 데이터를 불러오는 중…');
     const { positions, colors, indices } = await loadMeshAsset(it.meshUrl, it.align);
     if (stateRef.current.basemap !== '3d') setBasemap('3d');
     addRealMeshLayer(maplibregl, map, lngLat, positions, colors, indices, { followTerrain: !!(it.align && it.align.groundY != null) });
     map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 16.8), pitch: 55, duration: 900 });
-    patch({ three3DActive: true, three3DTitle: itemName(it) + ' · 실측 메시' });
+    patch({ three3DActive: true, three3DTitle: itemName(it) + (it.meshLngLat ? ' · 설계 모델' : ' · 실측 메시') });
   };
 
   // Opening the detail drawer also drives the map to the item: zoom past the
@@ -826,7 +828,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const annoCount = annotations.filter((a) => (ANNOTATION_ADMIN || a.visibility === 'public') && annoItemOf(a) && annoItemOf(a).id === it.id).length;
     const annoChipHtml = annoCount > 0 ? `<div style="display:flex;align-items:center;gap:4px;margin:-2px 0 12px;color:var(--ant-primary);font-size:11.5px;font-weight:600;">${PIN_SVG}메모 ${annoCount}건</div>` : '';
     const html = `<div style="width:236px;font-family:var(--ant-font-sans);">
-      ${isTileItem(it) ? tilePreviewHtml(it, 150, true) : thumbHtml(it, CAT_MAP, true)}
+      ${isTileItem(it) || it.previewVideo ? tilePreviewHtml(it, 150, true) : thumbHtml(it, CAT_MAP, true)}
       <div style="padding:10px 12px 12px;">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
           <span style="width:8px;height:8px;border-radius:50%;background:${c.color};"></span>
@@ -873,7 +875,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     });
     startTurntables(popup);
     // 3D 타일 항목: 팝업 안은 정지 이미지만(라이브 3D 는 띄우지 않는다. 3D 로 보려면 '지도에서 3D 렌더링')
-    if (isTileItem(it)) {
+    if (isTileItem(it) || it.previewVideo) {
       const disposePv = mountStillPreview(rootEl, it);
       popup.on('close', disposePv);
     }
@@ -1002,16 +1004,12 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   }
   useEffect(() => { syncSpaceSites(); }, [state.basemap, state.three3DActive, state.compareOpen, state.drawerId, state.activeId]);
 
-  // 처음 화면: 프로젝트 영역(모든 사이트의 폴리곤)이 한눈에 들어오게 맞춘다. (로고를 눌러 처음 상태로 돌아갈 때도 쓴다)
-  // 멀리 떨어진 사이트(역삼·판교 등)까지 넣으면 성수가 점으로 보이므로, 첫 사이트(성수 클러스터)에서 5km 안의 사이트로 맞춘다.
+  // 처음 화면: 성수 일대의 건물 사이트가 모인 범위로 가까이 맞춘다(성수 클러스터 드론 자료를 골랐을 때와 같은 범위).
+  // 클러스터 전체 경계(약 3.3×2km)로 맞추면 건물이 작게 보인다. (로고를 눌러 처음 상태로 돌아갈 때도 쓴다)
   function fitHome(map, duration) {
-    const base = SITES.find((x) => x.center);
-    const near = (x) => !!x.center && !!base && Math.hypot((x.center[0] - base.center[0]) * 88.7, (x.center[1] - base.center[1]) * 111) < 5;
-    const pts = SITES.filter((x) => x.polygon && near(x)).flatMap((x) => x.polygon);
-    if (pts.length) {
-      const b = pts.reduce((bb, q) => bb.extend(q), new maplibregl.LngLatBounds(pts[0], pts[0]));
-      map.fitBounds(b, { padding: 48, pitch: 55, bearing: 0, maxZoom: 16, duration });
-    }
+    const b = siteBoundsOf({ space: DRONE_SPACE, assets: true });
+    // 동쪽 사이트(C4·본기숙사)가 오른쪽 끝에 걸리지 않게 화면 폭의 3% 만큼 왼쪽으로 옮겨 맞춘다.
+    if (b) map.fitBounds(b, { padding: 48, offset: [-map.getContainer().clientWidth * 0.03, 0], pitch: 55, bearing: 0, maxZoom: 16.5, duration });
   }
 
   // 장소찾기(브이월드): 고른 위치로 지도를 옮기고 표시를 하나 세운다. 지우거나 처음 상태로 돌아가면 걷는다.
@@ -1101,6 +1099,35 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     map.setLayoutProperty(DRONE_LAYER, 'visibility', visible ? 'visible' : 'none');
   }
   useEffect(() => { syncDrone(); }, [state.basemap, state.three3DActive, state.compareOpen, state.drawerId, state.periodDrawer]);
+
+  // 파일에서 읽은 자료 범위: 선택한 아이템에 있으면 지도에 그린다. 없으면 사이트 경계 표시가 대신한다.
+  // 지도의 선 레이어는 3D 타일 밑에 깔려 안 보이므로, 지도 위에 겹친 SVG 로 그리고 화면이 움직일 때마다 다시 맞춘다.
+  const footprintRef = useRef(null);
+  function syncFootprint() {
+    const map = mapRef.current;
+    if (!map) return;
+    const old = footprintRef.current;
+    if (old) { map.off('render', old.draw); old.svg.remove(); footprintRef.current = null; }
+    const st = stateRef.current;
+    const it = st.drawerId && !st.compareOpen && !st.three3DActive ? itemById(st.drawerId) : null;
+    if (!it || !it.footprint) return;
+    // 긴 변은 잘게 나눠야 기울인 화면·지형에서도 땅을 따라간다.
+    const corners = it.footprint.coordinates[0];
+    const ring = corners.slice(1).flatMap((q, i) => Array.from({ length: 12 }, (_, k) => [corners[i][0] + ((q[0] - corners[i][0]) * k) / 12, corners[i][1] + ((q[1] - corners[i][1]) * k) / 12]));
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('data-footprint', it.id);
+    svg.setAttribute('style', 'position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;pointer-events:none;');
+    const path = document.createElementNS(NS, 'path');
+    Object.entries({ fill: '#faad14', 'fill-opacity': '0.12', stroke: '#faad14', 'stroke-width': '2.5', 'stroke-linejoin': 'round' }).forEach(([k, v]) => path.setAttribute(k, v));
+    svg.appendChild(path);
+    const draw = () => path.setAttribute('d', `M${ring.map((q) => { const p = map.project(q); return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`; }).join('L')}Z`);
+    map.getCanvasContainer().insertBefore(svg, map.getCanvas().nextSibling); // 마커보다는 아래
+    map.on('render', draw);
+    draw();
+    footprintRef.current = { svg, draw };
+  }
+  useEffect(() => { syncFootprint(); }, [state.drawerId, state.compareOpen, state.three3DActive]);
 
   function updateMapControls(v) {
     const map = mapRef.current;
@@ -1504,6 +1531,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
   // 패널 목록의 메모는 새 카드로 띄우지 않고 그 행 아래로 펼친다(한 번에 하나). 다시 누르면 접힌다.
   const [memoOpenId, setMemoOpenId] = useState(null);
+  const [moreId, setMoreId] = useState(null); // 상세 설명의 '더 보기'를 펼친 아이템
   const editMemoInline = async (x) => {
     if (x.lng != null) await openAnnotationIn3D(x); // 위치가 있는 메모는 3D 화면에서만 고칠 수 있다
     editAnno(x);
@@ -1703,7 +1731,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   // 컨테이너 안은 React 가 다시 그리지 않도록 비워 두고 여기서 채운다(스냅샷이 저장될 때 지도가 지워지지 않게).
   useEffect(() => {
     const it = state.drawerId ? itemById(state.drawerId) : null;
-    if (!it || !isTileItem(it)) return undefined;
+    if (!it || !(isTileItem(it) || it.previewVideo)) return undefined;
     let dispose = null;
     const t = setTimeout(() => {
       const box = document.querySelector('.sams-drawer-pv');
@@ -2207,7 +2235,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                       <div style={{ marginTop: 4, fontSize: 11.5, color: 'var(--ant-text-tertiary)' }}>
                         {dc.label} · {dit.date}
                       </div>
-                      {isTileItem(dit) && <div className="sams-drawer-pv" key={'pv-' + dit.id} style={{ height: 180, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }} />}
+                      {(isTileItem(dit) || dit.previewVideo) && <div className="sams-drawer-pv" key={'pv-' + dit.id} style={{ height: 180, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }} />}
                       {dit.cat === 'pano' && dit.panoImages && dit.panoImages.length > 0 && <PanoPreview key={'pano-' + dit.id} images={dit.panoImages} thumbs={dit.panoThumbs} index={panoIdx} onIndexChange={setPanoIdx} onOpen={(idx) => openPanoViewer(dit.panoImages, idx)} />}
                       {dit.embedUrl && (
                         <div key={'embed-' + dit.id} style={{ position: 'relative', height: 200, marginTop: 12, borderRadius: 12, overflow: 'hidden', background: '#0b1118' }}>
@@ -2222,7 +2250,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                             {viewMeta.label}
                           </button>
                         )}
-                        {isTileItem(dit) && (
+                        {(isTileItem(dit) || dit.meshUrl) && (
                           <button onClick={() => { closeDrawer(); patch({ compareA: dit.id, compareB: null, compareOpen: true }); }} style={{ flex: 'none', width: 74, display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, height: 64, padding: '0 8px', borderRadius: 12, border: 'none', background: '#F3F4FD', color: 'var(--ant-primary)', fontSize: 11.5, fontWeight: 400, fontFamily: 'inherit', cursor: 'pointer', whiteSpace: 'nowrap', transition: 'background .15s' }} onMouseEnter={(e) => { e.currentTarget.style.background = '#E2E6FA'; }} onMouseLeave={(e) => { e.currentTarget.style.background = '#F3F4FD'; }}>
                             <span style={{ display: 'flex', flex: 'none' }} dangerouslySetInnerHTML={{ __html: COMPARE_SVG }} />
                             시점 비교
@@ -2249,11 +2277,14 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                         {dit.detail && dit.detail.length ? (
                           <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
                             <tbody>
-                              {dit.detail.map(([k, v, link]) => (
+                              {[...dit.detail, ...(moreId === dit.id ? dit.more : [])].map(([k, v, link]) => (
                                 <tr key={k}>
                                   <td style={{ padding: '4px 0', color: 'var(--ant-text-tertiary)', width: 88, verticalAlign: 'top' }}>{k}</td>
-                                  <td style={{ padding: '4px 0', color: 'var(--ant-text)', wordBreak: 'break-all', lineHeight: 1.5 }}>
+                                  <td style={{ padding: '4px 0', color: 'var(--ant-text)', wordBreak: 'break-all', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
                                     {v}
+                                    {link && link.itemId && itemById(link.itemId) && (
+                                      <button onClick={() => openDrawer(itemById(link.itemId))} title="이 아이템 열기" style={{ padding: 0, border: 'none', background: 'transparent', textAlign: 'left', fontSize: 12, lineHeight: 1.5, fontFamily: 'inherit', color: 'var(--ant-primary)', cursor: 'pointer', wordBreak: 'keep-all' }}>{link.label}</button>
+                                    )}
                                     {link && link.url && (
                                       <div style={{ marginTop: v ? 4 : 0 }}>
                                         <a href={link.url} target="_blank" rel="noopener noreferrer" title="새 탭에서 열기" style={{ fontSize: 11.5, color: 'var(--ant-primary)', wordBreak: 'break-all' }}>{link.url}</a>
@@ -2278,6 +2309,12 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                           </tbody>
                         </table>
                           </>
+                        )}
+                        {dit.more && dit.more.length > 0 && (
+                          <button onClick={() => setMoreId(moreId === dit.id ? null : dit.id)} aria-expanded={moreId === dit.id}
+                            style={{ display: 'block', width: '100%', height: 28, marginTop: 8, border: 'none', borderTop: '1px solid var(--ant-border-secondary)', background: 'transparent', color: 'var(--ant-primary)', fontSize: 12, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
+                            {moreId === dit.id ? '접기' : '더 보기'}
+                          </button>
                         )}
                       </div>
 

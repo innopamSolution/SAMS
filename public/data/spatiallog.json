@@ -1140,7 +1140,33 @@
      "count": null,
      "note": "현재 구현 버전에 SD100% 계획모델로 업로드 되어있는 파일",
      "extra": "",
-     "available": false
+     "available": true,
+     "mesh": "data/k-hq-model.bin",
+     "lngLat": [
+      127.053226,
+      37.540175
+     ],
+     "align": {
+      "rotate": 253,
+      "groundY": -1.5,
+      "shade": true
+     },
+     "date": "2022-12",
+     "preview": "previews/k-hq-model.mp4",
+     "info": [
+      [
+       "만든 프로그램",
+       "Rhinoceros 8"
+      ],
+      [
+       "원본 형식",
+       "COLLADA 설계 모델 (텍스처 없음)"
+      ],
+      [
+       "웹 보기 파일",
+       "18.5MB · 정점 73.5만 개"
+      ]
+     ]
     }
    ],
    "delivery": "확인필요"
@@ -1163,14 +1189,76 @@
      "path": "02_Photo/250321_C4_파노라마 사진",
      "kind": "폴더",
      "name": "",
-     "gb": null,
-     "count": null,
+     "gb": 0.42,
+     "count": 7,
      "note": "",
      "extra": "",
-     "available": false
+     "available": true
     }
    ],
-   "delivery": "확인필요"
+   "delivery": "확인필요",
+   "panoImages": [
+    "media/pano/250321_C4/web/c4-01.jpg",
+    "media/pano/250321_C4/web/c4-02.jpg",
+    "media/pano/250321_C4/web/c4-03.jpg",
+    "media/pano/250321_C4/web/c4-04.jpg",
+    "media/pano/250321_C4/web/c4-05.jpg",
+    "media/pano/250321_C4/web/c4-06.jpg",
+    "media/pano/250321_C4/web/c4-07.jpg"
+   ],
+   "panoThumbs": [
+    "media/pano/250321_C4/thumb/c4-01.jpg",
+    "media/pano/250321_C4/thumb/c4-02.jpg",
+    "media/pano/250321_C4/thumb/c4-03.jpg",
+    "media/pano/250321_C4/thumb/c4-04.jpg",
+    "media/pano/250321_C4/thumb/c4-05.jpg",
+    "media/pano/250321_C4/thumb/c4-06.jpg",
+    "media/pano/250321_C4/thumb/c4-07.jpg"
+   ],
+   "panoPoints": [
+    {
+     "lng": 127.0624561,
+     "lat": 37.5423242,
+     "yaw": 21.0,
+     "alt": 101.6
+    },
+    {
+     "lng": 127.0633644,
+     "lat": 37.5424246,
+     "yaw": -68.7,
+     "alt": 50.4
+    },
+    {
+     "lng": 127.0627488,
+     "lat": 37.5425943,
+     "yaw": -159.5,
+     "alt": 31.9
+    },
+    {
+     "lng": 127.0618971,
+     "lat": 37.5428726,
+     "yaw": -160.7,
+     "alt": 49.6
+    },
+    {
+     "lng": 127.061647,
+     "lat": 37.5422822,
+     "yaw": 112.2,
+     "alt": 49.0
+    },
+    {
+     "lng": 127.0622704,
+     "lat": 37.5420789,
+     "yaw": 112.3,
+     "alt": 30.8
+    },
+    {
+     "lng": 127.0630204,
+     "lat": 37.5418631,
+     "yaw": 19.9,
+     "alt": 50.7
+    }
+   ]
   },
   {
    "id": "sl-5",
@@ -1413,7 +1501,8 @@
      "available": true,
      "sourceExists": true,
      "tileset": "spatiallog/2026_Seongsu/tileset.json",
-     "groundH": null
+     "groundH": null,
+     "preview": "previews/2026_Seongsu.mp4"
     }
    ],
    "delivery": "이노팸"
@@ -1499,7 +1588,8 @@
      "available": true,
      "sourceExists": true,
      "tileset": "spatiallog/2025_Seongsu/tileset.json",
-     "groundH": null
+     "groundH": null,
+     "preview": "previews/2025_Seongsu.mp4"
     }
    ],
    "delivery": "이노팸"
@@ -1585,7 +1675,8 @@
      "available": true,
      "sourceExists": true,
      "tileset": "spatiallog/2024_KP_Seongsu/tileset.json",
-     "groundH": null
+     "groundH": null,
+     "preview": "previews/2024_KP_Seongsu.mp4"
     }
    ],
    "delivery": "이노팸"
@@ -1671,7 +1762,8 @@
      "available": true,
      "sourceExists": true,
      "tileset": "spatiallog/2023_KP_Seongsu/tileset.json",
-     "groundH": -171.2
+     "groundH": -171.2,
+     "preview": "previews/2023_KP_Seongsu.mp4"
     }
    ],
    "delivery": "이노팸"
@@ -1757,7 +1849,8 @@
      "available": true,
      "sourceExists": true,
      "tileset": "spatiallog/2024_KP_Hanil/tileset.json",
-     "groundH": 24.4
+     "groundH": 24.4,
+     "preview": "previews/2024_KP_Hanil.mp4"
     }
    ],
    "delivery": "외장하드"
@@ -1843,7 +1936,8 @@
      "available": true,
      "sourceExists": true,
      "tileset": "spatiallog/2023_KP_Samyang/tileset.json",
-     "groundH": 34.5
+     "groundH": 34.5,
+     "preview": "previews/2023_KP_Samyang.mp4"
     }
    ],
    "delivery": "외장하드"
@@ -1956,7 +2050,8 @@
      "available": true,
      "sourceExists": true,
      "tileset": "spatiallog/2023_KP_HQ/tileset.json",
-     "groundH": 20.0
+     "groundH": 20.0,
+     "preview": "previews/2023_KP_HQ.mp4"
     }
    ],
    "delivery": "외장하드"

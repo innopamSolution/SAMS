@@ -8,6 +8,7 @@
 //   이벤트                            → 이벤트 아이템
 import { applyStoredStatus, loadItemStatus } from '../lib/itemStatus';
 import { applyStoredEdits, loadItemEdits } from '../lib/itemEdits';
+import { applyItemDetails } from './itemDetails';
 import { ITEMS, PROJECTS, COLLECTIONS, MEMBERSHIP, DERIVATIONS, SITES, PERIODS } from './explorerData';
 
 const asset = (path) => import.meta.env.BASE_URL + path.replace(/^\//, '');
@@ -54,7 +55,9 @@ export async function loadSpatialLogData() {
     const [lng, lat] = (site && site.center) || [null, null];
     const tileAsset = x.assets.find((a) => a.tileset);
     const embedAsset = x.assets.find((a) => isEmbeddable(a.path));
-    const per = periodOf(x.date);
+    const meshAsset = x.assets.find((a) => a.mesh); // 직접 연결한 설계 모델
+    const date = x.date || (meshAsset && meshAsset.date) || '';
+    const per = periodOf(date);
     const totalGB = x.assets.reduce((t, a) => t + (a.gb || 0), 0);
     const methods = [...new Set(x.assets.map((a) => a.method).filter(Boolean))].join(', ');
     return {
@@ -62,7 +65,8 @@ export async function loadSpatialLogData() {
       part: x.part || undefined, // 이름이 같은 자료를 유형별로 나눈 것 중 대표가 아닌 쪽
       title: x.title,
       cat: x.cat,
-      date: x.date || '',
+      date,
+      keyDate: x.date || '', // 저장 키는 엑셀에서 가져온 원래 날짜로 만든다(상세 정보가 날짜를 바로잡아도 키는 그대로)
       space: x.siteName,
       project: projectName,
       size: totalGB ? fmtGB(totalGB) : '',
@@ -75,6 +79,10 @@ export async function loadSpatialLogData() {
       period: per ? per.name : null,
       tilesetUrl: tileAsset ? new URL(asset(tileAsset.tileset), window.location.href).href : null, // 타일 렌더러는 절대 주소가 필요하다
       groundH: tileAsset && tileAsset.groundH != null ? tileAsset.groundH : null,
+      previewVideo: (tileAsset || meshAsset)?.preview ? asset((tileAsset || meshAsset).preview) : undefined, // 미리 찍어 둔 360° 영상(첫 장면 그림은 같은 이름의 .jpg)
+      meshUrl: meshAsset ? asset(meshAsset.mesh) : undefined,
+      meshLngLat: meshAsset ? meshAsset.lngLat : undefined, // 모델 중심(마커 위치와 따로 둔다)
+      align: meshAsset ? meshAsset.align : undefined,
       probe: site && site.polygon ? site.polygon : null,
       // 파노라마·사진 그룹: 서버의 media/ 에 올린 웹용 사본(상대 경로). 오른쪽 패널 미리보기와 전체 화면 보기가 이것을 쓴다.
       // 미리보기(오른쪽 패널·지도 팝업)용 작은 사본. 전체 화면 보기만 큰 사진(panoImages)을 받는다.
@@ -86,12 +94,20 @@ export async function loadSpatialLogData() {
       assets: x.assets,
       detail: [
         ['공간', x.siteName],
-        ['취득 시기', dateRange(x)],
+        meshAsset ? ['작성 시기', date] : ['취득 시기', dateRange(x)],
         methods ? ['취득 방식', methods] : null,
         ...x.assets.map(assetRow),
+        ...((meshAsset && meshAsset.info) || []),
       ].filter((r) => r && (r[1] || (r[2] && r[2].url))),
     };
   });
+
+  // 파일에서 읽은 상세 정보(있는 아이템만). 파일이 없거나 읽지 못하면 엑셀 내용만 보여 준다.
+  try {
+    const r = await fetch(asset('data/ksungsu_items.json'), { cache: 'no-cache' });
+    if (r.ok) applyItemDetails(items, (await r.json()).items || []);
+  } catch (e) { console.warn('[details] 상세 정보를 읽지 못했습니다', e); }
+  items.forEach((i) => { if (i.period === null) i.period = (periodOf(i.date) || {}).name || null; });
 
   // 이벤트: 해당 사이트의 날짜 지점. 전/후 비교 대상은 같은 사이트의 3D 자료 중 날짜가 가장 가까운 앞·뒤.
   const threeD = items.filter((i) => i.tilesetUrl);
@@ -124,7 +140,7 @@ export async function loadSpatialLogData() {
 
   const all = [...items, ...events].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   // 원래 값으로 만든 저장 키. 유형별로 나눈 아이템은 이름·날짜가 같아 유형을 덧붙인다(대표 아이템은 예전 키를 그대로 쓴다).
-  all.forEach((i) => { i._key = `${i.space}|${i.title}|${i.date}${i.part ? `|${i.cat}` : ''}`; });
+  all.forEach((i) => { i._key = `${i.space}|${i.title}|${i.keyDate ?? i.date}${i.part ? `|${i.cat}` : ''}`; });
   await Promise.all([loadItemStatus(), loadItemEdits()]);
   applyStoredStatus(all); // 관리 화면에서 바꾼 공개 여부
   applyStoredEdits(all); // 관리 화면에서 고친 제목·설명·위치

@@ -1026,6 +1026,49 @@ export default function DataManagement({ onNavigate, focus = null }) {
                 );
               })()}
 
+              {editingItem && editingItem.adminInfo && (() => {
+                const info = editingItem.adminInfo;
+                const rows = [...editingItem.detail, ...editingItem.more, ...(ANNOTATION_ADMIN ? info.rows : [])];
+                const tone = { ok: ['정상', 'var(--ant-success)'], warn: ['확인 필요', 'var(--ant-warning)'], none: ['참고', 'var(--ant-text-tertiary)'] };
+                const box = { background: 'var(--ant-bg)', borderRadius: 12, border: '1px solid var(--ant-border-secondary)', padding: '8px 16px' };
+                return (
+                  <>
+                    <div style={{ ...label, marginTop: 20 }}>파일 상세 정보 <span style={{ fontWeight: 500, color: 'var(--ant-text-quaternary)' }}>· 파일에서 읽은 값</span></div>
+                    <div style={box}>
+                      <table style={{ width: '100%', fontSize: 12.5, borderCollapse: 'collapse' }}>
+                        <tbody>
+                          {rows.map(([k, v, link]) => (
+                            <tr key={k}>
+                              <td style={{ padding: '4px 0', width: 112, verticalAlign: 'top', color: 'var(--ant-text-tertiary)' }}>{k}</td>
+                              <td style={{ padding: '4px 0', color: 'var(--ant-text)', lineHeight: 1.5, wordBreak: 'break-all', whiteSpace: 'pre-line' }}>
+                                {v}
+                                {link && link.itemId && (
+                                  <button onClick={() => pickItem(link.itemId)} style={{ padding: 0, border: 'none', background: 'transparent', textAlign: 'left', fontSize: 12.5, fontFamily: 'inherit', color: 'var(--ant-primary)', cursor: 'pointer' }}>{link.label}</button>
+                                )}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {ANNOTATION_ADMIN && (info.checks.length > 0 || info.notes.length > 0) && (
+                      <>
+                        <div style={{ ...label, marginTop: 20 }}>확인 사항 <span style={{ fontWeight: 500, color: 'var(--ant-text-quaternary)' }}>· 관리자만</span></div>
+                        <div style={{ ...box, fontSize: 12.5, lineHeight: 1.6 }}>
+                          {info.notes.map((n) => <div key={n} style={{ padding: '4px 0', color: 'var(--ant-text)' }}>{n}</div>)}
+                          {info.checks.map((c) => (
+                            <div key={c.text} style={{ display: 'flex', gap: 8, padding: '4px 0' }}>
+                              <span style={{ flex: 'none', width: 64, fontWeight: 600, color: (tone[c.state] || tone.none)[1] }}>{(tone[c.state] || tone.none)[0]}</span>
+                              <span style={{ flex: 1, minWidth: 0, color: 'var(--ant-text)' }}>{c.text}{c.sub && <span style={{ color: 'var(--ant-text-tertiary)' }}> · {c.sub}</span>}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </>
+                );
+              })()}
+
               {(() => {
                 const it = ITEMS.find((i) => i.id === itemDraft.orig);
                 const colls = it ? itemCollections(it) : [];

@@ -179,6 +179,17 @@ for n, r in rows_after('어노테이션', STOPS):
 
 # ── 공간 데이터 아이템 ───────────────────────────────────────────────
 # 열: 0 전달상태 · 1 번호 · 2 공간명 · 3 아이템명 · 4 데이터 형식 · 5 세부 내용 · 6 datetime · 7 start · 8 end · 9 취득방식 · 10 파일 형식 · 11 파일 경로 · 12 구분 · 13 비고
+# 엑셀에 파일 경로가 없는 설계 모델(매뉴얼 모델) — 웹용 파일을 public/data 에 두고 직접 연결한다.
+# 모델에 지도 좌표가 없어 바닥 모양을 사이트 윤곽에 맞춘 대략 위치다(lngLat = 모델 중심, rotate = 위에서 본 반시계 회전).
+MANUAL_MESHES = {
+    ('HQ', 'SD 100% 계획 모델'): {
+        'mesh': 'data/k-hq-model.bin', 'lngLat': [127.053226, 37.540175], 'align': {'rotate': 253, 'groundY': -1.5, 'shade': True},
+        'date': '2022-12', 'preview': 'previews/k-hq-model.mp4', 'available': True,
+        'info': [['만든 프로그램', 'Rhinoceros 8'], ['원본 형식', 'COLLADA 설계 모델 (텍스처 없음)'], ['웹 보기 파일', '18.5MB · 정점 73.5만 개']],
+    },
+}
+
+
 def asset_of(r):
     path = (r.get(11) or '').replace('\\', '/').strip()
     a = {
@@ -205,8 +216,11 @@ for n in sorted(item_rows):
     g['date'] = g['date'] or to_date(r.get(6))
     g['assets'].append(asset_of(r))
 
-for g in groups.values():
+for key, g in groups.items():
     for a in g['assets']:
+        if key in MANUAL_MESHES and cat_of(a) == 'model3d':
+            a.update(MANUAL_MESHES[key])
+            continue
         if '타일드' in a['detail'] and a['path']:
             folder = os.path.join(ROOT, a['path'].replace('/', os.sep))
             zips = sorted(f for f in os.listdir(folder) if f.lower().endswith(('.zip', '.3tz'))) if os.path.isdir(folder) else []
@@ -229,6 +243,9 @@ for g in groups.values():
                 if os.path.exists(tj):
                     a['available'] = True
                     a['tileset'] = 'spatiallog/%s/tileset.json' % base
+                    # 미리 찍어 둔 360° 미리보기 영상(scripts/turntable)이 있으면 연결한다.
+                    if os.path.exists(os.path.join(os.path.dirname(os.path.dirname(OUT)), 'previews', '%s.mp4' % base)):
+                        a['preview'] = 'previews/%s.mp4' % base
                     try:
                         props = json.load(open(tj, encoding='utf-8')).get('properties', {})
                         hmin = props.get('Height', {}).get('minimum')
@@ -261,6 +278,21 @@ for i, key in enumerate(order, 1):
         if n:
             item['part'] = True
         items.append(item)
+
+# 따로 연결한 파노라마·사진(scripts/make-pano.py 등)은 엑셀에 없으므로, 지금 JSON 에 있는 값을 이어받는다.
+if os.path.exists(OUT):
+    old = {(i['site'], i['title'], i['cat']): i for i in json.load(open(OUT, encoding='utf-8'))['items']}
+    for item in items:
+        prev = old.get((item['site'], item['title'], item['cat']))
+        if not prev or not prev.get('panoImages'):
+            continue
+        for k in ('panoImages', 'panoThumbs', 'panoPoints'):
+            if k in prev:
+                item[k] = prev[k]
+        for a, b in zip(item['assets'], prev['assets']):
+            a['available'] = a['available'] or b.get('available', False)
+            a['count'] = a['count'] or b.get('count')
+            a['gb'] = a['gb'] or b.get('gb')
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump({'project': project, 'sites': sites, 'periods': periods, 'events': events, 'annotations': annotations, 'items': items}, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

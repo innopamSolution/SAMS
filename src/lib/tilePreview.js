@@ -1,9 +1,11 @@
 // 3D 타일 항목의 팝업 미리보기.
-//  - 클릭 팝업·상세 패널: 정지 이미지만 보여준다(PC 부하를 줄이려고 라이브 3D 는 띄우지 않는다. 3D 로 보려면 '지도에서 3D 렌더링').
+//  - 미리 찍어 둔 360° 영상(public/previews, scripts/turntable)이 있으면 그것을 재생한다.
+//  - 없으면 클릭 팝업·상세 패널: 정지 이미지만 보여준다(PC 부하를 줄이려고 라이브 3D 는 띄우지 않는다. 3D 로 보려면 '지도에서 3D 렌더링').
 //    한 번 만든 항목은 스냅샷을 저장해 두고, 없으면 뒤에서 한 장(한 번에 하나씩) 만들어 채운다.
 import maplibregl from 'maplibre-gl';
 import { buildCompareStyle } from './mapStyles';
 import { addTilesLayer } from './tiles3d';
+import { previewVideoHtml } from './popupHelpers';
 
 export const isTileItem = (it) => !!(it && it.tilesetUrl && it.lat != null && (it.cat === 'model3d' || it.cat === 'pointcloud'));
 
@@ -32,6 +34,7 @@ const HTML_NOTE = 'position:absolute;left:9px;bottom:8px;display:flex;align-item
 
 // 팝업에 넣는 미리보기 자리. live=true 면 스냅샷이 없을 때 '만드는 중' 표시를 넣고, 이어서 mountStillPreview 로 채운다.
 export function tilePreviewHtml(it, height, live) {
+  if (it.previewVideo) return previewVideoHtml(it, height); // 영상이 있으면 정지 이미지를 만들 필요가 없다
   const still = getStill(it.id);
   const img = still ? `<img class="sams-tilepv-still" src="${still}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;">` : '';
   const note = live && !still ? `<div class="sams-tilepv-note" style="${HTML_NOTE}">미리보기 만드는 중…</div>` : '';
@@ -77,6 +80,11 @@ function snapshot(map) {
 
 // 정지 이미지만 채운다: 저장된 스냅샷이 있으면 그대로 두고, 없으면 뒤에서 만들어 채운다. 돌려받는 함수로 정리한다.
 export function mountStillPreview(rootEl, it) {
+  if (it.previewVideo) {
+    const video = rootEl && rootEl.querySelector('video.sams-pv-video');
+    if (video) { video.muted = true; video.play().catch(() => { /* 자동 재생이 막히면 첫 장면 그림이 보인다 */ }); }
+    return () => {};
+  }
   const box = rootEl && rootEl.querySelector(`.sams-tilepv[data-id="${it.id}"]`);
   if (!box || getStill(it.id)) return () => {};
   let alive = true;

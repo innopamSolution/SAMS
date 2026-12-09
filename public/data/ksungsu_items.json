@@ -1,0 +1,3616 @@
+{
+ "about": "K 성수 아카이브 — 테크캡슐 엑셀 '아이템' 시트 한 줄 = Item 하나의 상세 정보",
+ "generated": "2026-12-09",
+ "vocabulary": "테크캡슐 splog-sams docs/data-vocabulary.md (STAC 키 + sams:)",
+ "sourceExcel": "84f62ade-Spatial_Log_K-_____________1.xlsx",
+ "sourceData": "이노팸 회사 서버 사본 (01_Seongsu · 02_HQ · 03_Samyang · 04_Hanil · 파일 5,612개)",
+ "rules": [
+  "factual 의 source: file = 파일에서 읽음 · manual = 엑셀에서 옮김",
+  "id 는 SAMS 가 부여 ({유형코드}-{YYMMDD}-{경로 해시}) — 날짜는 부여일",
+  "relations 는 시스템이 낸 후보 (state = suggested) — 확정은 사람이",
+  "Project · Site · Event · 맥락 제목은 Spatial Log 가 정한다 — excel 에 엑셀 줄을 그대로 둠"
+ ],
+ "items": [
+  {
+   "id": "pc-261209-125cd5",
+   "collectionId": "pointcloud",
+   "excel": {
+    "row": 13,
+    "no": 10,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2024 성수 일대",
+    "dataType": "포인트클라우드",
+    "detail": "드론 포인트 클라우드 모델",
+    "datetime": "2024-04-22",
+    "start": "2024-04-22",
+    "end": "2024-04-24",
+    "method": "드론",
+    "format": "las",
+    "path": "01_Seongsu\\2024_Seongsu_Drone\\02_Pointcloud",
+    "unit": "파일",
+    "note": null
+   },
+   "acquiredAt": "2024-04-22",
+   "acquiredEnd": "2024-04-24",
+   "time": {
+    "source": "manual",
+    "how": [
+     "엑셀"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0372444,
+       37.5341504
+      ],
+      [
+       127.0686406,
+       37.5341363
+      ],
+      [
+       127.0686551,
+       37.5499722
+      ],
+      [
+       127.0372523,
+       37.5499863
+      ],
+      [
+       127.0372444,
+       37.5341504
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.0372444,
+    37.5341363,
+    127.0686551,
+    37.5499863
+   ],
+   "epsg": 5186,
+   "factual": {
+    "title": {
+     "value": "2024 KP Seongsu · LAS 점군",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 1,
+     "source": "file"
+    },
+    "processing:software": {
+     "value": "Agisoft Metashape",
+     "source": "file"
+    },
+    "proj:epsg": {
+     "value": 5186,
+     "source": "file"
+    },
+    "proj:bbox": {
+     "value": [
+      203291.85,
+      548295.04,
+      206066.81,
+      550052.63
+     ],
+     "source": "file"
+    },
+    "pc:encoding": {
+     "value": "LAS",
+     "source": "file"
+    },
+    "file:size": {
+     "value": 27305329068,
+     "source": "file"
+    },
+    "sams:las_version": {
+     "value": "1.2",
+     "source": "file"
+    },
+    "sams:point_format": {
+     "value": 2,
+     "source": "file"
+    },
+    "sams:has_rgb": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:has_intensity": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:height_range": {
+     "value": [
+      -164.69,
+      188.03
+     ],
+     "source": "file"
+    },
+    "pc:density": {
+     "value": 193.05,
+     "source": "file"
+    },
+    "pc:count": {
+     "value": 941563017,
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "original",
+     "roles": [
+      "data"
+     ],
+     "title": "2024 KP Seongsu · LAS 점군",
+     "path": "01_Seongsu/2024_Seongsu_Drone/02_Pointcloud/2024_KP_Seongsu.las",
+     "fileName": "2024_KP_Seongsu.las",
+     "mediaType": "application/vnd.las",
+     "byteSize": 27305329068,
+     "pc:count": 941563017,
+     "pc:encoding": "LAS",
+     "processing:software": "Agisoft Metashape",
+     "locationKnown": true
+    }
+   ],
+   "relations": [
+    {
+     "rel": "predecessor-version",
+     "target": "pc-261209-a8c9e7",
+     "state": "suggested",
+     "reason": "이름이 같음 · 450 m 안 · 나중에 다시 찍음"
+    }
+   ],
+   "checks": [
+    {
+     "state": "warn",
+     "text": "위아래로 멀리 튄 점이 있습니다",
+     "sub": "높이가 -165 m ~ 188 m 인데, 대부분은 33 m ~ 102 m 입니다."
+    },
+    {
+     "state": "none",
+     "text": "파일을 만든 날만 압니다",
+     "sub": "헤더의 2025-03-29 은 파일을 만든 날이고, 이름은 2024년입니다. 실제 촬영은 더 이를 수 있습니다."
+    },
+    {
+     "state": "ok",
+     "text": "색이 실제로 들어 있습니다",
+     "sub": "파일 곳곳에서 점 512,000개를 확인했습니다."
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "msh-261209-1a331c",
+   "collectionId": "mesh",
+   "excel": {
+    "row": 14,
+    "no": 11,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2024 성수 일대",
+    "dataType": "메시",
+    "detail": "드론 타일드 메시 모델",
+    "datetime": "2024-04-22",
+    "start": "2024-04-22",
+    "end": "2024-04-24",
+    "method": "드론",
+    "format": "zip",
+    "path": "01_Seongsu\\2024_Seongsu_Drone\\03_Tiled3DMesh",
+    "unit": "폴더",
+    "note": null
+   },
+   "acquiredAt": "2024-04-22",
+   "acquiredEnd": "2024-04-24",
+   "time": {
+    "source": "manual",
+    "how": [
+     "엑셀"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0441417,
+       37.5419475
+      ],
+      [
+       127.0441658,
+       37.5418031
+      ],
+      [
+       127.0444284,
+       37.5417235
+      ],
+      [
+       127.0476387,
+       37.5407507
+      ],
+      [
+       127.0482807,
+       37.5405649
+      ],
+      [
+       127.0516386,
+       37.5396613
+      ],
+      [
+       127.0550395,
+       37.5387645
+      ],
+      [
+       127.0552663,
+       37.5387072
+      ],
+      [
+       127.0580943,
+       37.5379935
+      ],
+      [
+       127.061221,
+       37.5372045
+      ],
+      [
+       127.0612401,
+       37.5371997
+      ],
+      [
+       127.0612428,
+       37.5371991
+      ],
+      [
+       127.0614828,
+       37.537524
+      ],
+      [
+       127.0631156,
+       37.5404815
+      ],
+      [
+       127.0658434,
+       37.5454614
+      ],
+      [
+       127.0657151,
+       37.5456959
+      ],
+      [
+       127.0646451,
+       37.5460285
+      ],
+      [
+       127.0636787,
+       37.5463182
+      ],
+      [
+       127.0447016,
+       37.548128
+      ],
+      [
+       127.0445167,
+       37.5479189
+      ],
+      [
+       127.0441417,
+       37.5419475
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.0441417,
+    37.5371991,
+    127.0658434,
+    37.548128
+   ],
+   "epsg": null,
+   "factual": {
+    "title": {
+     "value": "2024 KP Seongsu · 3D Tiles",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 1,
+     "source": "file"
+    },
+    "file:size": {
+     "value": 8266648858,
+     "source": "file"
+    },
+    "sams:tile_count": {
+     "value": 256850,
+     "source": "file"
+    },
+    "sams:tileset_count": {
+     "value": 237,
+     "source": "file"
+    },
+    "sams:zip_entries": {
+     "value": 257344,
+     "source": "file"
+    },
+    "sams:extent_m": {
+     "value": [
+      1915.5,
+      1208.5,
+      89.5
+     ],
+     "source": "file"
+    },
+    "sams:tile_depth": {
+     "value": 1,
+     "source": "file"
+    },
+    "sams:tiles_version": {
+     "value": "1.1",
+     "source": "file"
+    },
+    "sams:georef": {
+     "value": "transform×box_center",
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "tiles_cesium",
+     "roles": [
+      "data"
+     ],
+     "title": "2024 KP Seongsu · 3D Tiles",
+     "path": "01_Seongsu/2024_Seongsu_Drone/03_Tiled3DMesh/2024_KP_Seongsu.zip",
+     "fileName": "2024_KP_Seongsu.zip",
+     "mediaType": "application/zip",
+     "byteSize": 8266648858,
+     "locationKnown": true
+    }
+   ],
+   "relations": [
+    {
+     "rel": "predecessor-version",
+     "target": "msh-261209-fce35a",
+     "state": "suggested",
+     "reason": "이름이 같음 · 450 m 안 · 나중에 다시 찍음"
+    }
+   ],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "tileset 하나로 열립니다",
+     "sub": "tileset.json 이 ZIP 맨 위에 있습니다"
+    },
+    {
+     "state": "ok",
+     "text": "가리키는 타일이 ZIP 안에 다 있습니다",
+     "sub": "파일 257,085개 — 모델에 빈 곳이 없습니다"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "pc-261209-a8c9e7",
+   "collectionId": "pointcloud",
+   "excel": {
+    "row": 16,
+    "no": 13,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2023 성수 일대",
+    "dataType": "포인트클라우드",
+    "detail": "드론 포인트 클라우드 모델",
+    "datetime": "2023-09-20",
+    "start": "2023-09-20",
+    "end": "2023-10-07",
+    "method": "드론",
+    "format": "las",
+    "path": "01_Seongsu\\2023_Seongsu_Drone\\02_Pointcloud",
+    "unit": "파일",
+    "note": null
+   },
+   "acquiredAt": "2023-09-20",
+   "acquiredEnd": "2023-10-07",
+   "time": {
+    "source": "manual",
+    "how": [
+     "엑셀"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0457314,
+       37.5363593
+      ],
+      [
+       127.0641814,
+       37.5363508
+      ],
+      [
+       127.0641906,
+       37.5471543
+      ],
+      [
+       127.045738,
+       37.5471629
+      ],
+      [
+       127.0457314,
+       37.5363593
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.0457314,
+    37.5363508,
+    127.0641906,
+    37.5471629
+   ],
+   "epsg": 5186,
+   "factual": {
+    "title": {
+     "value": "2023 KP Seongsu · LAS 점군",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 1,
+     "source": "file"
+    },
+    "processing:software": {
+     "value": "Agisoft Metashape",
+     "source": "file"
+    },
+    "proj:epsg": {
+     "value": 5186,
+     "source": "file"
+    },
+    "proj:bbox": {
+     "value": [
+      204041.862,
+      548540.534,
+      205672.514,
+      549739.593
+     ],
+     "source": "file"
+    },
+    "pc:encoding": {
+     "value": "LAS",
+     "source": "file"
+    },
+    "file:size": {
+     "value": 17930080162,
+     "source": "file"
+    },
+    "sams:las_version": {
+     "value": "1.2",
+     "source": "file"
+    },
+    "sams:point_format": {
+     "value": 2,
+     "source": "file"
+    },
+    "sams:has_rgb": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:has_intensity": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:height_range": {
+     "value": [
+      -158.173,
+      196.739
+     ],
+     "source": "file"
+    },
+    "pc:density": {
+     "value": 316.21,
+     "source": "file"
+    },
+    "pc:count": {
+     "value": 618278573,
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "original",
+     "roles": [
+      "data"
+     ],
+     "title": "2023 KP Seongsu · LAS 점군",
+     "path": "01_Seongsu/2023_Seongsu_Drone/02_Pointcloud/2023_KP_Seongsu.las",
+     "fileName": "2023_KP_Seongsu.las",
+     "mediaType": "application/vnd.las",
+     "byteSize": 17930080162,
+     "pc:count": 618278573,
+     "pc:encoding": "LAS",
+     "processing:software": "Agisoft Metashape",
+     "locationKnown": true
+    }
+   ],
+   "relations": [],
+   "checks": [
+    {
+     "state": "warn",
+     "text": "아래로 멀리 튄 점이 있습니다",
+     "sub": "높이가 -158 m ~ 197 m 인데, 대부분은 35 m ~ 125 m 입니다. 아래쪽 끝은 잘못 찍힌 점으로 보입니다."
+    },
+    {
+     "state": "none",
+     "text": "파일을 만든 날만 압니다",
+     "sub": "헤더의 2023-11-21 — 촬영 시간 칸에 선택지로만 냅니다."
+    },
+    {
+     "state": "ok",
+     "text": "색이 실제로 들어 있습니다",
+     "sub": "파일 곳곳에서 점 512,000개를 확인했습니다."
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "msh-261209-fce35a",
+   "collectionId": "mesh",
+   "excel": {
+    "row": 17,
+    "no": 14,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2023 성수 일대",
+    "dataType": "메시",
+    "detail": "드론 타일드 메시 모델",
+    "datetime": "2023-09-20",
+    "start": "2023-09-20",
+    "end": "2023-10-07",
+    "method": "드론",
+    "format": "zip",
+    "path": "01_Seongsu\\2023_Seongsu_Drone\\03_Tiled3DMesh",
+    "unit": "폴더",
+    "note": null
+   },
+   "acquiredAt": "2023-09-20",
+   "acquiredEnd": "2023-10-07",
+   "time": {
+    "source": "manual",
+    "how": [
+     "엑셀"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.044257,
+       37.5420163
+      ],
+      [
+       127.0443409,
+       37.5418017
+      ],
+      [
+       127.0467945,
+       37.541025
+      ],
+      [
+       127.0480855,
+       37.5406165
+      ],
+      [
+       127.048404,
+       37.5405301
+      ],
+      [
+       127.0610789,
+       37.537239
+      ],
+      [
+       127.0611014,
+       37.5372333
+      ],
+      [
+       127.0612517,
+       37.5372818
+      ],
+      [
+       127.0639813,
+       37.5420588
+      ],
+      [
+       127.0640274,
+       37.5421502
+      ],
+      [
+       127.063784,
+       37.5422611
+      ],
+      [
+       127.0447075,
+       37.5480697
+      ],
+      [
+       127.0445133,
+       37.5478093
+      ],
+      [
+       127.044257,
+       37.5420163
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.044257,
+    37.5372333,
+    127.0640274,
+    37.5480697
+   ],
+   "epsg": null,
+   "factual": {
+    "title": {
+     "value": "2023 KP Seongsu · 3D Tiles",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 1,
+     "source": "file"
+    },
+    "file:size": {
+     "value": 4666536612,
+     "source": "file"
+    },
+    "sams:tile_count": {
+     "value": 134848,
+     "source": "file"
+    },
+    "sams:tileset_count": {
+     "value": 75,
+     "source": "file"
+    },
+    "sams:zip_entries": {
+     "value": 134923,
+     "source": "file"
+    },
+    "sams:extent_m": {
+     "value": [
+      1745.0,
+      1198.2,
+      270.3
+     ],
+     "source": "file"
+    },
+    "sams:tile_depth": {
+     "value": 5,
+     "source": "file"
+    },
+    "sams:tiles_version": {
+     "value": "1.0",
+     "source": "file"
+    },
+    "sams:georef": {
+     "value": "transform×box_center",
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "tiles_cesium",
+     "roles": [
+      "data"
+     ],
+     "title": "2023 KP Seongsu · 3D Tiles",
+     "path": "01_Seongsu/2023_Seongsu_Drone/03_Tiled3DMesh/2023_KP_Seongsu.zip",
+     "fileName": "2023_KP_Seongsu.zip",
+     "mediaType": "application/zip",
+     "byteSize": 4666536612,
+     "locationKnown": true
+    }
+   ],
+   "relations": [],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "tileset 하나로 열립니다",
+     "sub": "tileset.json 이 ZIP 맨 위에 있습니다"
+    },
+    {
+     "state": "ok",
+     "text": "가리키는 타일이 ZIP 안에 다 있습니다",
+     "sub": "파일 134,922개 — 모델에 빈 곳이 없습니다"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "pc-261209-9c96d3",
+   "collectionId": "pointcloud",
+   "excel": {
+    "row": 18,
+    "no": 16,
+    "source": "외장하드",
+    "site": "펍지성수",
+    "itemName": "한일피복 리모델링 전 현황",
+    "dataType": "포인트클라우드",
+    "detail": "지상 포인트 클라우드 모델",
+    "datetime": "2024-05-09",
+    "start": null,
+    "end": null,
+    "method": "LiDAR",
+    "format": "las, e57",
+    "path": "04_Hanil\\2024_Hanil_LiDAR\\02_Pointcloud",
+    "unit": "파일",
+    "note": null
+   },
+   "acquiredAt": "2024-05-09T00:00:00+00:00",
+   "time": {
+    "source": "file",
+    "how": [
+     "scan_name"
+    ]
+   },
+   "geometry": null,
+   "bbox": null,
+   "epsg": null,
+   "factual": {
+    "title": {
+     "value": "한일피복 리모델링 전 현황 · 지상 포인트 클라우드 모델",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 2,
+     "source": "file"
+    },
+    "processing:software": {
+     "value": [
+      "RealityCapture",
+      "FARO SCENE"
+     ],
+     "source": "file"
+    },
+    "proj:bbox": {
+     "value": [
+      -31.255,
+      -37.401,
+      36.257,
+      34.263
+     ],
+     "source": "file"
+    },
+    "pc:encoding": {
+     "value": "LAS · E57",
+     "source": "file"
+    },
+    "file:size": {
+     "value": 49770163849,
+     "source": "file"
+    },
+    "sams:las_version": {
+     "value": "1.2",
+     "source": "file"
+    },
+    "sams:point_format": {
+     "value": 2,
+     "source": "file"
+    },
+    "sams:has_rgb": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:has_intensity": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:height_range": {
+     "value": [
+      -0.609,
+      17.955
+     ],
+     "source": "file"
+    },
+    "pc:density": {
+     "value": 9867.74,
+     "source": "file"
+    },
+    "pc:count": {
+     "value": 47741535,
+     "source": "file"
+    },
+    "platform": {
+     "value": "FARO Focus M 70",
+     "source": "file"
+    },
+    "sams:scan_count": {
+     "value": 67,
+     "source": "file"
+    },
+    "sams:e57_registration": {
+     "value": "registered",
+     "source": "file"
+    },
+    "sams:scanner_serial": {
+     "value": "LLS081813922",
+     "source": "file"
+    },
+    "sams:scanner_software": {
+     "value": "10.2.0.10355",
+     "source": "file"
+    },
+    "sams:scanner_firmware": {
+     "value": "\"iQLib\" 6.8.0.4708",
+     "source": "file"
+    },
+    "sams:e57_guid": {
+     "value": "{7EC8FAAB-1563-4459-AB83-A2AD2D21421F}",
+     "source": "file"
+    },
+    "sams:file_created": {
+     "value": "2024-05-16T06:58:25.510981+00:00",
+     "source": "file"
+    },
+    "pc:type": {
+     "value": "lidar",
+     "source": "file"
+    },
+    "sams:e57_point_count": {
+     "value": 2077868392,
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "original",
+     "roles": [
+      "data"
+     ],
+     "title": "2024 KP Hanil · LAS 점군",
+     "path": "04_Hanil/2024_Hanil_LiDAR/02_Pointcloud/2024_KP_Hanil.las",
+     "fileName": "2024_KP_Hanil.las",
+     "mediaType": "application/vnd.las",
+     "byteSize": 1241280137,
+     "pc:count": 47741535,
+     "pc:encoding": "LAS",
+     "processing:software": "RealityCapture",
+     "locationKnown": false
+    },
+    {
+     "key": "original_e57",
+     "roles": [
+      "data"
+     ],
+     "title": "2024 KP Hanil · E57 스캔",
+     "path": "04_Hanil/2024_Hanil_LiDAR/02_Pointcloud/2024_KP_Hanil.e57",
+     "fileName": "2024_KP_Hanil.e57",
+     "mediaType": "application/vnd.e57",
+     "byteSize": 48528883712,
+     "start": "2024-05-09T00:00:00+00:00",
+     "end": null,
+     "pc:count": 2077868392,
+     "pc:encoding": "E57",
+     "platform": "FARO Focus M 70",
+     "processing:software": "FARO SCENE",
+     "locationKnown": false
+    }
+   ],
+   "relations": [],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "위아래로 튀는 점이 없습니다 (자료 2개 중 1개)",
+     "sub": "높이 -0.6 m ~ 18 m."
+    },
+    {
+     "state": "none",
+     "text": "파일을 만든 날만 압니다 (자료 2개 중 1개)",
+     "sub": "헤더의 2024-05-23 — 촬영 시간 칸에 선택지로만 냅니다."
+    },
+    {
+     "state": "ok",
+     "text": "색이 실제로 들어 있습니다 (자료 2개 중 1개)",
+     "sub": "파일 곳곳에서 점 512,000개를 확인했습니다."
+    },
+    {
+     "state": "ok",
+     "text": "스캔 67개가 모두 정합되어 있습니다 (자료 2개 중 1개)",
+     "sub": "서로 맞춰져 한 덩어리 점군이 됩니다."
+    },
+    {
+     "state": "none",
+     "text": "색은 아직 확인하지 않았습니다 (자료 2개 중 1개)",
+     "sub": "색 칸은 있지만 읽지 않았습니다. 비어 있으면 회색으로 보입니다."
+    }
+   ],
+   "notes": [
+    "파일에 지도 좌표가 없어 위치가 비어 있습니다 — Site 경계로 표시해야 합니다"
+   ]
+  },
+  {
+   "id": "img-261209-c93ab7",
+   "collectionId": "image",
+   "excel": {
+    "row": 19,
+    "no": 17,
+    "source": "외장하드",
+    "site": "펍지성수",
+    "itemName": "한일피복 리모델링 전 현황",
+    "dataType": "사진",
+    "detail": "드론 취득 데이터",
+    "datetime": "2024-04-22",
+    "start": "2024-04-22",
+    "end": "2024-04-24",
+    "method": "드론",
+    "format": "jpg",
+    "path": "04_Hanil\\2024_Hanil_Drone\\01_Rawdata",
+    "unit": "폴더",
+    "note": null
+   },
+   "acquiredAt": "2024-09-11T10:31:08+09:00",
+   "acquiredEnd": "2024-09-11T11:52:11+09:00",
+   "time": {
+    "source": "file",
+    "how": [
+     "file_exif"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0448627,
+       37.5458042
+      ],
+      [
+       127.0448671,
+       37.5456764
+      ],
+      [
+       127.0448986,
+       37.5455769
+      ],
+      [
+       127.0449489,
+       37.5454941
+      ],
+      [
+       127.0450531,
+       37.5453711
+      ],
+      [
+       127.0452306,
+       37.5452543
+      ],
+      [
+       127.0454428,
+       37.5452011
+      ],
+      [
+       127.0454703,
+       37.5452029
+      ],
+      [
+       127.0456823,
+       37.5452206
+      ],
+      [
+       127.0457931,
+       37.5452586
+      ],
+      [
+       127.0459409,
+       37.5453171
+      ],
+      [
+       127.0460028,
+       37.5453673
+      ],
+      [
+       127.0461171,
+       37.5454656
+      ],
+      [
+       127.0461408,
+       37.5455069
+      ],
+      [
+       127.0461415,
+       37.5457226
+      ],
+      [
+       127.0461307,
+       37.5458044
+      ],
+      [
+       127.0461088,
+       37.5458901
+      ],
+      [
+       127.0460722,
+       37.5459871
+      ],
+      [
+       127.0459913,
+       37.5460765
+      ],
+      [
+       127.0459133,
+       37.5461173
+      ],
+      [
+       127.0458267,
+       37.5461564
+      ],
+      [
+       127.0456621,
+       37.5461925
+      ],
+      [
+       127.0450415,
+       37.5461317
+      ],
+      [
+       127.0450005,
+       37.546126
+      ],
+      [
+       127.0449581,
+       37.5460592
+      ],
+      [
+       127.0449141,
+       37.5459884
+      ],
+      [
+       127.044888,
+       37.5459332
+      ],
+      [
+       127.0448627,
+       37.5458042
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.0448627,
+    37.5452011,
+    127.0461415,
+    37.5461925
+   ],
+   "epsg": 4326,
+   "factual": {
+    "title": {
+     "value": "한일피복 리모델링 전 현황 · 드론 취득 데이터",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 930,
+     "source": "file"
+    },
+    "instruments": {
+     "value": [
+      "Hasselblad L2D-20c",
+      "SONY ILCE-7RM4"
+     ],
+     "source": "file"
+    },
+    "processing:software": {
+     "value": "Adobe Photoshop Lightroom Classic 13.3.1 (Macintosh)",
+     "source": "file"
+    },
+    "file:size": {
+     "value": 25771920685,
+     "source": "file"
+    },
+    "sams:image_width": {
+     "value": [
+      "5272×3948",
+      "9504×6336"
+     ],
+     "source": "file"
+    },
+    "sams:camera_software": {
+     "value": "Adobe Photoshop Lightroom Classic 13.3.1 (Macintosh)",
+     "source": "file"
+    },
+    "sams:lens": {
+     "value": "FE 24-70mm F2.8 GM II",
+     "source": "file"
+    },
+    "sams:duration_sec": {
+     "value": 1234,
+     "source": "file"
+    },
+    "proj:epsg": {
+     "value": 4326,
+     "source": "file"
+    },
+    "sams:gimbal_pitch": {
+     "value": -66.0,
+     "source": "file"
+    },
+    "sams:relative_altitude": {
+     "value": 41.3,
+     "source": "file"
+    },
+    "sams:gps_altitude_range": {
+     "value": [
+      -7.9,
+      122.3
+     ],
+     "source": "file"
+    },
+    "sams:session_count": {
+     "value": 2,
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "original_f01",
+     "roles": [
+      "data"
+     ],
+     "title": "240911 KP hanil DSLR jpg · DSLR 사진",
+     "path": "04_Hanil/2024_Hanil_Drone/01_Rawdata/2024_KP_Hanil/240911_KP_hanil_DSLR_jpg",
+     "fileName": "240911_KP_hanil_DSLR_jpg",
+     "mediaType": "application/json",
+     "byteSize": 19797272237,
+     "fileCount": 501,
+     "start": "2024-09-11T10:31:08+09:00",
+     "end": "2024-09-11T10:37:10+09:00",
+     "instruments": [
+      "SONY ILCE-7RM4"
+     ],
+     "processing:software": "Adobe Photoshop Lightroom Classic 13.3.1 (Macintosh)",
+     "locationKnown": false
+    },
+    {
+     "key": "original_f02",
+     "roles": [
+      "data"
+     ],
+     "title": "240911 KP hanil Drone jpg · 드론 사진",
+     "path": "04_Hanil/2024_Hanil_Drone/01_Rawdata/2024_KP_Hanil/240911_KP_hanil_Drone_jpg",
+     "fileName": "240911_KP_hanil_Drone_jpg",
+     "mediaType": "application/json",
+     "byteSize": 5974648448,
+     "fileCount": 429,
+     "start": "2024-09-11T11:37:39+09:00",
+     "end": "2024-09-11T11:52:11+09:00",
+     "instruments": [
+      "Hasselblad L2D-20c"
+     ],
+     "processing:software": "Adobe Photoshop Lightroom Classic 13.3.1 (Macintosh)",
+     "sams:gimbal_pitch": -66.1,
+     "locationKnown": true
+    }
+   ],
+   "relations": [],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "약 1초에 한 장씩 찍었습니다 (자료 2개 중 2개)",
+     "sub": "길게 빈 시간이 없어 빠진 사진은 없어 보입니다"
+    },
+    {
+     "state": "warn",
+     "text": "카메라 원본이 아니라 Lightroom 에서 내보낸 사진입니다 (자료 2개 중 2개)",
+     "sub": "Adobe Photoshop Lightroom Classic 13.3.1 (Macintosh) — 색이나 메타데이터가 바뀌었을 수 있습니다."
+    },
+    {
+     "state": "ok",
+     "text": "429장 모두 GPS 가 있습니다 (자료 2개 중 1개)",
+     "sub": "지도의 범위가 모든 사진을 덮습니다"
+    }
+   ],
+   "notes": [
+    "엑셀 날짜 2024-04-22 와 파일 촬영일 2024-09-11 이 다릅니다",
+    "사진 세션 1개에 GPS 가 없습니다 (DSLR)"
+   ]
+  },
+  {
+   "id": "msh-261209-39dfe7",
+   "collectionId": "mesh",
+   "excel": {
+    "row": 20,
+    "no": 18,
+    "source": "외장하드",
+    "site": "펍지성수",
+    "itemName": "한일피복 리모델링 전 현황",
+    "dataType": "메시",
+    "detail": "드론 타일드 메시 모델",
+    "datetime": "2024-04-22",
+    "start": "2024-04-22",
+    "end": "2024-04-24",
+    "method": "드론",
+    "format": "zip",
+    "path": "04_Hanil\\2024_Hanil_Drone\\03_Tiled3DMesh",
+    "unit": "폴더",
+    "note": null
+   },
+   "acquiredAt": "2024-04-22",
+   "acquiredEnd": "2024-04-24",
+   "time": {
+    "source": "manual",
+    "how": [
+     "엑셀"
+    ],
+    "suggestion": "원본 사진과 같은 날 (2024-09-11)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.045313,
+       37.545591
+      ],
+      [
+       127.0453172,
+       37.545581
+      ],
+      [
+       127.0456128,
+       37.5455218
+      ],
+      [
+       127.0456453,
+       37.5455166
+      ],
+      [
+       127.0456522,
+       37.5455174
+      ],
+      [
+       127.0457329,
+       37.5455268
+      ],
+      [
+       127.0457463,
+       37.5455284
+      ],
+      [
+       127.0457512,
+       37.545529
+      ],
+      [
+       127.0457869,
+       37.5455654
+      ],
+      [
+       127.0457884,
+       37.5455684
+      ],
+      [
+       127.0458034,
+       37.5455996
+      ],
+      [
+       127.0459361,
+       37.5458814
+      ],
+      [
+       127.0459079,
+       37.5459125
+      ],
+      [
+       127.0454015,
+       37.5461558
+      ],
+      [
+       127.0453922,
+       37.5461582
+      ],
+      [
+       127.0453886,
+       37.5461327
+      ],
+      [
+       127.0453725,
+       37.5460185
+      ],
+      [
+       127.045341,
+       37.5457946
+      ],
+      [
+       127.0453155,
+       37.5456094
+      ],
+      [
+       127.0453133,
+       37.5455934
+      ],
+      [
+       127.045313,
+       37.545591
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.045313,
+    37.5455166,
+    127.0459361,
+    37.5461582
+   ],
+   "epsg": null,
+   "factual": {
+    "title": {
+     "value": "한일피복 리모델링 전 현황 · 드론 타일드 메시 모델",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 2,
+     "source": "file"
+    },
+    "file:size": {
+     "value": 5336001201,
+     "source": "file"
+    },
+    "sams:tile_count": {
+     "value": 57724,
+     "source": "file"
+    },
+    "sams:tileset_count": {
+     "value": 44,
+     "source": "file"
+    },
+    "sams:zip_entries": {
+     "value": 57768,
+     "source": "file"
+    },
+    "sams:extent_m": {
+     "value": [
+      55.0,
+      70.9,
+      16.8
+     ],
+     "source": "file"
+    },
+    "sams:tile_depth": {
+     "value": 4,
+     "source": "file"
+    },
+    "sams:tiles_version": {
+     "value": "1.0",
+     "source": "file"
+    },
+    "sams:georef": {
+     "value": "transform×box_center",
+     "source": "file"
+    },
+    "processing:software": {
+     "value": "Bentley ContextCapture",
+     "source": "file"
+    },
+    "sams:format": {
+     "value": "3D Tiles (zip) · .tls",
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "tiles_cesium",
+     "roles": [
+      "data"
+     ],
+     "title": "2024 KP Hanil · 3D Tiles",
+     "path": "04_Hanil/2024_Hanil_Drone/03_Tiled3DMesh/2024_KP_Hanil.zip",
+     "fileName": "2024_KP_Hanil.zip",
+     "mediaType": "application/zip",
+     "byteSize": 1989390166,
+     "locationKnown": true
+    },
+    {
+     "key": "tiles_tls",
+     "roles": [
+      "data"
+     ],
+     "title": "2024 KP Hanil · .tls 파일",
+     "path": "04_Hanil/2024_Hanil_Drone/03_Tiled3DMesh/2024_KP_Hanil.tls",
+     "fileName": "2024_KP_Hanil.tls",
+     "mediaType": "application/octet-stream",
+     "byteSize": 3346611035,
+     "processing:software": "Bentley ContextCapture",
+     "locationKnown": false
+    }
+   ],
+   "relations": [
+    {
+     "rel": "derived_from",
+     "target": "img-261209-c93ab7",
+     "state": "suggested",
+     "reason": "이름이 같음 · 450 m 안 · 사진 → 3D Tiles"
+    }
+   ],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "tileset 하나로 열립니다 (자료 2개 중 1개)",
+     "sub": "tileset.json 이 ZIP 맨 위에 있습니다"
+    },
+    {
+     "state": "ok",
+     "text": "가리키는 타일이 ZIP 안에 다 있습니다 (자료 2개 중 1개)",
+     "sub": "파일 57,767개 — 모델에 빈 곳이 없습니다"
+    },
+    {
+     "state": "none",
+     "text": ".tls 안은 아직 읽지 못합니다 (자료 2개 중 1개)",
+     "sub": "그대로 보관하고 내려받을 수 있지만 미리보기는 없습니다"
+    }
+   ],
+   "notes": [
+    "같은 폴더에 .tls 도 있어 함께 묶었습니다 (엑셀 파일 형식에는 zip 만)"
+   ]
+  },
+  {
+   "id": "img-261209-468ba0",
+   "collectionId": "image",
+   "excel": {
+    "row": 21,
+    "no": 21,
+    "source": "외장하드",
+    "site": "C3",
+    "itemName": "삼양비즈네스폼 철거 전 현황",
+    "dataType": "사진",
+    "detail": "드론 취득 데이터",
+    "datetime": "2023-11-15",
+    "start": "2023-11-15",
+    "end": "2023-11-22",
+    "method": "드론",
+    "format": "jpg",
+    "path": "03_Samyang\\2023_Samyang_Drone\\01_Rawdata",
+    "unit": "폴더",
+    "note": null
+   },
+   "acquiredAt": "2023-11-15T09:00:38+09:00",
+   "acquiredEnd": "2023-11-15T09:23:52+09:00",
+   "time": {
+    "source": "file",
+    "how": [
+     "file_exif"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0568907,
+       37.5405022
+      ],
+      [
+       127.0569064,
+       37.5404313
+      ],
+      [
+       127.0569367,
+       37.5403649
+      ],
+      [
+       127.0569871,
+       37.5403072
+      ],
+      [
+       127.0571543,
+       37.5401352
+      ],
+      [
+       127.0572104,
+       37.5400927
+      ],
+      [
+       127.0572779,
+       37.540061
+      ],
+      [
+       127.0573533,
+       37.5400356
+      ],
+      [
+       127.0574385,
+       37.5400212
+      ],
+      [
+       127.0575282,
+       37.5400209
+      ],
+      [
+       127.0576117,
+       37.540033
+      ],
+      [
+       127.0576871,
+       37.5400638
+      ],
+      [
+       127.0580932,
+       37.5402348
+      ],
+      [
+       127.0581053,
+       37.5402516
+      ],
+      [
+       127.0581069,
+       37.5402993
+      ],
+      [
+       127.0580213,
+       37.5410507
+      ],
+      [
+       127.0580104,
+       37.5410641
+      ],
+      [
+       127.0579968,
+       37.5410805
+      ],
+      [
+       127.0579621,
+       37.5411207
+      ],
+      [
+       127.0579228,
+       37.5411616
+      ],
+      [
+       127.0578813,
+       37.5411936
+      ],
+      [
+       127.0578395,
+       37.5412199
+      ],
+      [
+       127.057783,
+       37.5412531
+      ],
+      [
+       127.057701,
+       37.5412864
+      ],
+      [
+       127.0575988,
+       37.5413115
+      ],
+      [
+       127.057479,
+       37.5413288
+      ],
+      [
+       127.0573695,
+       37.5413267
+      ],
+      [
+       127.0572856,
+       37.5413044
+      ],
+      [
+       127.0571571,
+       37.5412511
+      ],
+      [
+       127.0570714,
+       37.5412036
+      ],
+      [
+       127.0569939,
+       37.5411298
+      ],
+      [
+       127.056941,
+       37.5410467
+      ],
+      [
+       127.0569077,
+       37.5409624
+      ],
+      [
+       127.0568918,
+       37.5408705
+      ],
+      [
+       127.0568907,
+       37.5405022
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.0568907,
+    37.5400209,
+    127.0581069,
+    37.5413288
+   ],
+   "epsg": 4326,
+   "factual": {
+    "title": {
+     "value": "2023 KP Samyang · 드론 사진",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 664,
+     "source": "file"
+    },
+    "instruments": {
+     "value": [
+      "DJI Zenmuse P1"
+     ],
+     "source": "file"
+    },
+    "proj:epsg": {
+     "value": 4326,
+     "source": "file"
+    },
+    "file:size": {
+     "value": 8398468838,
+     "source": "file"
+    },
+    "sams:image_width": {
+     "value": 8192,
+     "source": "file"
+    },
+    "sams:image_height": {
+     "value": 5460,
+     "source": "file"
+    },
+    "sams:megapixels": {
+     "value": 44.7,
+     "source": "file"
+    },
+    "sams:gimbal_pitch": {
+     "value": -53.4,
+     "source": "file"
+    },
+    "sams:camera_software": {
+     "value": "07.00.01.10",
+     "source": "file"
+    },
+    "sams:relative_altitude": {
+     "value": 47.8,
+     "source": "file"
+    },
+    "sams:gps_altitude_range": {
+     "value": [
+      54.0,
+      147.2
+     ],
+     "source": "file"
+    },
+    "sams:duration_sec": {
+     "value": 1394,
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "original",
+     "roles": [
+      "data"
+     ],
+     "title": "2023 KP Samyang · 드론 사진",
+     "path": "03_Samyang/2023_Samyang_Drone/01_Rawdata/2023_KP_Samyang",
+     "fileName": "2023_KP_Samyang",
+     "mediaType": "application/json",
+     "byteSize": 8398468838,
+     "fileCount": 664,
+     "start": "2023-11-15T09:00:38+09:00",
+     "end": "2023-11-15T09:23:52+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -53.4,
+     "locationKnown": true
+    },
+    {
+     "key": "gnss",
+     "roles": [
+      "metadata"
+     ],
+     "title": "RTK 기록 (.bin 1 · .mrk 1 · .nav 1 · .obs 1)",
+     "fileCount": 4,
+     "byteSize": 48731426
+    }
+   ],
+   "relations": [],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "664장 모두 GPS 가 있습니다",
+     "sub": "지도의 범위가 모든 사진을 덮습니다"
+    },
+    {
+     "state": "ok",
+     "text": "약 2초에 한 장씩 찍었습니다",
+     "sub": "길게 빈 시간이 없어 빠진 사진은 없어 보입니다"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "msh-261209-8b7c5f",
+   "collectionId": "mesh",
+   "excel": {
+    "row": 22,
+    "no": 22,
+    "source": "외장하드",
+    "site": "C3",
+    "itemName": "삼양비즈네스폼 철거 전 현황",
+    "dataType": "메시",
+    "detail": "드론 타일드 메시 모델",
+    "datetime": "2023-11-15",
+    "start": "2023-11-15",
+    "end": "2023-11-22",
+    "method": "드론",
+    "format": "zip",
+    "path": "03_Samyang\\2023_Samyang_Drone\\03_Tiled3DMesh",
+    "unit": "폴더",
+    "note": null
+   },
+   "acquiredAt": "2023-11-15",
+   "acquiredEnd": "2023-11-22",
+   "time": {
+    "source": "manual",
+    "how": [
+     "엑셀"
+    ],
+    "suggestion": "원본 사진과 같은 날 (2023-11-15)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0570995,
+       37.5406556
+      ],
+      [
+       127.0575169,
+       37.540187
+      ],
+      [
+       127.0575218,
+       37.5401824
+      ],
+      [
+       127.0575221,
+       37.5401824
+      ],
+      [
+       127.0576049,
+       37.5402022
+      ],
+      [
+       127.0576191,
+       37.5402056
+      ],
+      [
+       127.0576345,
+       37.5402093
+      ],
+      [
+       127.0576378,
+       37.5402297
+      ],
+      [
+       127.0576428,
+       37.5408272
+      ],
+      [
+       127.0576418,
+       37.5408644
+      ],
+      [
+       127.0576293,
+       37.540906
+      ],
+      [
+       127.0574833,
+       37.5409539
+      ],
+      [
+       127.0574528,
+       37.5409639
+      ],
+      [
+       127.0574079,
+       37.5409786
+      ],
+      [
+       127.0573975,
+       37.540982
+      ],
+      [
+       127.0573871,
+       37.5409844
+      ],
+      [
+       127.0573843,
+       37.5409846
+      ],
+      [
+       127.0573704,
+       37.5409854
+      ],
+      [
+       127.0573485,
+       37.5409768
+      ],
+      [
+       127.0570995,
+       37.5406556
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.0570995,
+    37.5401824,
+    127.0576428,
+    37.5409854
+   ],
+   "epsg": null,
+   "factual": {
+    "title": {
+     "value": "2023 KP Samyang · 3D Tiles",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 1,
+     "source": "file"
+    },
+    "file:size": {
+     "value": 101041096,
+     "source": "file"
+    },
+    "sams:tile_count": {
+     "value": 3756,
+     "source": "file"
+    },
+    "sams:tileset_count": {
+     "value": 6,
+     "source": "file"
+    },
+    "sams:zip_entries": {
+     "value": 3762,
+     "source": "file"
+    },
+    "sams:extent_m": {
+     "value": [
+      48.0,
+      88.8,
+      13.4
+     ],
+     "source": "file"
+    },
+    "sams:tile_depth": {
+     "value": 3,
+     "source": "file"
+    },
+    "sams:tiles_version": {
+     "value": "1.0",
+     "source": "file"
+    },
+    "sams:georef": {
+     "value": "transform×box_center",
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "tiles_cesium",
+     "roles": [
+      "data"
+     ],
+     "title": "2023 KP Samyang · 3D Tiles",
+     "path": "03_Samyang/2023_Samyang_Drone/03_Tiled3DMesh/2023_KP_Samyang.zip",
+     "fileName": "2023_KP_Samyang.zip",
+     "mediaType": "application/zip",
+     "byteSize": 101041096,
+     "locationKnown": true
+    }
+   ],
+   "relations": [
+    {
+     "rel": "derived_from",
+     "target": "img-261209-468ba0",
+     "state": "suggested",
+     "reason": "이름이 같음 · 450 m 안 · 사진 → 3D Tiles"
+    }
+   ],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "tileset 하나로 열립니다",
+     "sub": "tileset.json 이 ZIP 맨 위에 있습니다"
+    },
+    {
+     "state": "ok",
+     "text": "가리키는 타일이 ZIP 안에 다 있습니다",
+     "sub": "파일 3,761개 — 모델에 빈 곳이 없습니다"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "pc-261209-c782dc",
+   "collectionId": "pointcloud",
+   "excel": {
+    "row": 23,
+    "no": 23,
+    "source": "외장하드",
+    "site": "C3",
+    "itemName": "삼양비즈네스폼 철거 전 현황",
+    "dataType": "포인트클라우드",
+    "detail": "지상 포인트 클라우드 모델",
+    "datetime": "2023-11-15",
+    "start": "2023-11-15",
+    "end": "2023-11-22",
+    "method": "LiDAR",
+    "format": "e57",
+    "path": "03_Samyang\\2023_Samyang_LiDAR\\02_Pointcloud",
+    "unit": "파일",
+    "note": null
+   },
+   "acquiredAt": "2023-11-22T00:00:00+00:00",
+   "time": {
+    "source": "file",
+    "how": [
+     "scan_name"
+    ]
+   },
+   "geometry": null,
+   "bbox": null,
+   "epsg": null,
+   "factual": {
+    "title": {
+     "value": "2023 KP Samyang · E57 스캔",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 1,
+     "source": "file"
+    },
+    "processing:software": {
+     "value": "CloudCompare v2.12 alpha",
+     "source": "file"
+    },
+    "proj:bbox": {
+     "value": [
+      -115.211,
+      -65.412,
+      89.235,
+      164.819
+     ],
+     "source": "file"
+    },
+    "pc:encoding": {
+     "value": "E57",
+     "source": "file"
+    },
+    "file:size": {
+     "value": 23505556480,
+     "source": "file"
+    },
+    "sams:has_rgb": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:has_intensity": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:height_range": {
+     "value": [
+      -257.094,
+      -175.457
+     ],
+     "source": "file"
+    },
+    "sams:scan_count": {
+     "value": 1,
+     "source": "file"
+    },
+    "sams:e57_registration": {
+     "value": "single",
+     "source": "file"
+    },
+    "sams:e57_guid": {
+     "value": "{50e44cce-b644-4842-ba6e-4e5a8d8b761d}",
+     "source": "file"
+    },
+    "pc:density": {
+     "value": 26169.79,
+     "source": "file"
+    },
+    "pc:count": {
+     "value": 1231802937,
+     "source": "file"
+    },
+    "pc:type": {
+     "value": "lidar",
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "original",
+     "roles": [
+      "data"
+     ],
+     "title": "2023 KP Samyang · E57 스캔",
+     "path": "03_Samyang/2023_Samyang_LiDAR/02_Pointcloud/2023_KP_Samyang.e57",
+     "fileName": "2023_KP_Samyang.e57",
+     "mediaType": "application/vnd.e57",
+     "byteSize": 23505556480,
+     "start": "2023-11-22T00:00:00+00:00",
+     "end": null,
+     "pc:count": 1231802937,
+     "pc:encoding": "E57",
+     "processing:software": "CloudCompare v2.12 alpha",
+     "locationKnown": false
+    }
+   ],
+   "relations": [],
+   "checks": [
+    {
+     "state": "warn",
+     "text": "스캐너 원본이 아니라 합친 사본입니다",
+     "sub": "CloudCompare v2.12 alpha 에서 만들어 스캐너 정보가 없습니다. 원본 스캔은 다른 곳에 있을 수 있습니다."
+    },
+    {
+     "state": "none",
+     "text": "색은 아직 확인하지 않았습니다",
+     "sub": "색 칸은 있지만 읽지 않았습니다. 비어 있으면 회색으로 보입니다."
+    }
+   ],
+   "notes": [
+    "파일에 지도 좌표가 없어 위치가 비어 있습니다 — Site 경계로 표시해야 합니다"
+   ]
+  },
+  {
+   "id": "pc-261209-da2fed",
+   "collectionId": "pointcloud",
+   "excel": {
+    "row": 24,
+    "no": 30,
+    "source": "외장하드",
+    "site": "HQ",
+    "itemName": "이마트 철거 전 부지",
+    "dataType": "포인트클라우드",
+    "detail": "지상 포인트 클라우드 모델",
+    "datetime": "2023-04-09",
+    "start": null,
+    "end": null,
+    "method": "LiDAR",
+    "format": "las, e57",
+    "path": "02_HQ\\2023_HQ_LiDAR\\02_Pointcloud",
+    "unit": "파일",
+    "note": null
+   },
+   "acquiredAt": "2023-04-09T00:00:00+00:00",
+   "time": {
+    "source": "file",
+    "how": [
+     "scan_name"
+    ]
+   },
+   "geometry": null,
+   "bbox": null,
+   "epsg": null,
+   "factual": {
+    "title": {
+     "value": "이마트 철거 전 부지 · 지상 포인트 클라우드 모델",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 2,
+     "source": "file"
+    },
+    "proj:bbox": {
+     "value": [
+      -181.601,
+      -12.538,
+      -19.644,
+      101.314
+     ],
+     "source": "file"
+    },
+    "pc:encoding": {
+     "value": "LAS · E57",
+     "source": "file"
+    },
+    "file:size": {
+     "value": 72589456049,
+     "source": "file"
+    },
+    "sams:las_version": {
+     "value": "1.2",
+     "source": "file"
+    },
+    "sams:point_format": {
+     "value": 2,
+     "source": "file"
+    },
+    "sams:has_rgb": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:has_intensity": {
+     "value": true,
+     "source": "file"
+    },
+    "sams:height_range": {
+     "value": [
+      -32.147,
+      2.352
+     ],
+     "source": "file"
+    },
+    "pc:density": {
+     "value": 45178.79,
+     "source": "file"
+    },
+    "pc:count": {
+     "value": 833055171,
+     "source": "file"
+    },
+    "platform": {
+     "value": "FARO Focus M 70",
+     "source": "file"
+    },
+    "processing:software": {
+     "value": "FARO SCENE",
+     "source": "file"
+    },
+    "sams:scan_count": {
+     "value": 81,
+     "source": "file"
+    },
+    "sams:e57_registration": {
+     "value": "registered",
+     "source": "file"
+    },
+    "sams:scanner_serial": {
+     "value": "LLS081813922",
+     "source": "file"
+    },
+    "sams:scanner_software": {
+     "value": "10.2.0.10355",
+     "source": "file"
+    },
+    "sams:scanner_firmware": {
+     "value": "\"iQLib\" 6.8.0.4708",
+     "source": "file"
+    },
+    "sams:e57_guid": {
+     "value": "{F8D7D63E-BC32-46C6-9D01-8059C79541A6}",
+     "source": "file"
+    },
+    "sams:file_created": {
+     "value": "2023-06-14T04:31:44.797984+00:00",
+     "source": "file"
+    },
+    "pc:type": {
+     "value": "lidar",
+     "source": "file"
+    },
+    "sams:e57_point_count": {
+     "value": 2180618898,
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "original",
+     "roles": [
+      "data"
+     ],
+     "title": "2023 KP HQ LiDAR · LAS 점군",
+     "path": "02_HQ/2023_HQ_LiDAR/02_Pointcloud/2023_KP_HQ_LiDAR.las",
+     "fileName": "2023_KP_HQ_LiDAR.las",
+     "mediaType": "application/vnd.las",
+     "byteSize": 21659434673,
+     "pc:count": 833055171,
+     "pc:encoding": "LAS",
+     "locationKnown": false
+    },
+    {
+     "key": "original_e57",
+     "roles": [
+      "data"
+     ],
+     "title": "2023 KP HQ LiDAR · E57 스캔",
+     "path": "02_HQ/2023_HQ_LiDAR/02_Pointcloud/2023_KP_HQ_LiDAR.e57",
+     "fileName": "2023_KP_HQ_LiDAR.e57",
+     "mediaType": "application/vnd.e57",
+     "byteSize": 50930021376,
+     "start": "2023-04-09T00:00:00+00:00",
+     "end": null,
+     "pc:count": 2180618898,
+     "pc:encoding": "E57",
+     "platform": "FARO Focus M 70",
+     "processing:software": "FARO SCENE",
+     "locationKnown": false
+    }
+   ],
+   "relations": [],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "위아래로 튀는 점이 없습니다 (자료 2개 중 1개)",
+     "sub": "높이 -32 m ~ 2.4 m."
+    },
+    {
+     "state": "ok",
+     "text": "색이 실제로 들어 있습니다 (자료 2개 중 1개)",
+     "sub": "파일 곳곳에서 점 512,000개를 확인했습니다."
+    },
+    {
+     "state": "ok",
+     "text": "스캔 81개가 모두 정합되어 있습니다 (자료 2개 중 1개)",
+     "sub": "서로 맞춰져 한 덩어리 점군이 됩니다."
+    },
+    {
+     "state": "none",
+     "text": "색은 아직 확인하지 않았습니다 (자료 2개 중 1개)",
+     "sub": "색 칸은 있지만 읽지 않았습니다. 비어 있으면 회색으로 보입니다."
+    }
+   ],
+   "notes": [
+    "파일에 지도 좌표가 없어 위치가 비어 있습니다 — Site 경계로 표시해야 합니다"
+   ]
+  },
+  {
+   "id": "img-261209-10cf4a",
+   "collectionId": "image",
+   "excel": {
+    "row": 25,
+    "no": 31,
+    "source": "외장하드",
+    "site": "HQ",
+    "itemName": "이마트 철거 전 현황",
+    "dataType": "사진",
+    "detail": "드론 취득 데이터",
+    "datetime": "2023-04-12",
+    "start": "2023-04-12",
+    "end": "2023-04-13",
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_HQ\\2023_HQ_Drone\\01_Rawdata",
+    "unit": "폴더",
+    "note": null
+   },
+   "acquiredAt": "2023-04-12T09:20:14+09:00",
+   "acquiredEnd": "2023-04-13T11:27:21+09:00",
+   "time": {
+    "source": "file",
+    "how": [
+     "file_exif"
+    ]
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0507596,
+       37.5398836
+      ],
+      [
+       127.0513408,
+       37.5389672
+      ],
+      [
+       127.0516548,
+       37.5386417
+      ],
+      [
+       127.0541132,
+       37.5380272
+      ],
+      [
+       127.0543172,
+       37.5379879
+      ],
+      [
+       127.056086,
+       37.5384101
+      ],
+      [
+       127.0568983,
+       37.5402454
+      ],
+      [
+       127.0557047,
+       37.5412579
+      ],
+      [
+       127.0555436,
+       37.5413586
+      ],
+      [
+       127.0549631,
+       37.5417053
+      ],
+      [
+       127.0545056,
+       37.5418815
+      ],
+      [
+       127.0543281,
+       37.541947
+      ],
+      [
+       127.0538486,
+       37.5420686
+      ],
+      [
+       127.0536382,
+       37.5420907
+      ],
+      [
+       127.0535208,
+       37.5420744
+      ],
+      [
+       127.0526041,
+       37.5416899
+      ],
+      [
+       127.0524553,
+       37.5415622
+      ],
+      [
+       127.0507596,
+       37.5398836
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.0507596,
+    37.5379879,
+    127.0568983,
+    37.5420907
+   ],
+   "epsg": 4326,
+   "factual": {
+    "title": {
+     "value": "이마트 철거 전 현황 · 드론 취득 데이터",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 3907,
+     "source": "file"
+    },
+    "instruments": {
+     "value": [
+      "DJI Zenmuse P1"
+     ],
+     "source": "file"
+    },
+    "proj:epsg": {
+     "value": 4326,
+     "source": "file"
+    },
+    "file:size": {
+     "value": 44966640781,
+     "source": "file"
+    },
+    "sams:image_width": {
+     "value": 8192,
+     "source": "file"
+    },
+    "sams:image_height": {
+     "value": 5460,
+     "source": "file"
+    },
+    "sams:megapixels": {
+     "value": 44.7,
+     "source": "file"
+    },
+    "sams:gimbal_pitch": {
+     "value": [
+      -90.0,
+      -60.0,
+      -45.0,
+      -41.0,
+      -36.0,
+      -30.0,
+      -29.0,
+      -24.0,
+      -16.0
+     ],
+     "source": "file"
+    },
+    "sams:camera_software": {
+     "value": "04.00.02.05",
+     "source": "file"
+    },
+    "sams:relative_altitude": {
+     "value": [
+      10.5,
+      14.9,
+      15.5,
+      16.1,
+      62.1,
+      68.7,
+      73.7,
+      86.9,
+      98.9,
+      100.0
+     ],
+     "source": "file"
+    },
+    "sams:gps_altitude_range": {
+     "value": [
+      51.9,
+      196.0
+     ],
+     "source": "file"
+    },
+    "sams:duration_sec": {
+     "value": 10009,
+     "source": "file"
+    },
+    "sams:session_count": {
+     "value": 20,
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "original_f01",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 09:20 · 수직 · #002",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304120850_002_경사5",
+     "fileName": "DJI_202304120850_002_경사5",
+     "mediaType": "application/json",
+     "byteSize": 1587871632,
+     "fileCount": 130,
+     "start": "2023-04-12T09:20:14+09:00",
+     "end": "2023-04-12T09:25:23+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -89.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f02",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 09:37 · 경사 45° · #003",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304120933_003_경사5",
+     "fileName": "DJI_202304120933_003_경사5",
+     "mediaType": "application/json",
+     "byteSize": 1651263500,
+     "fileCount": 132,
+     "start": "2023-04-12T09:37:08+09:00",
+     "end": "2023-04-12T09:44:40+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -45.0,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f03",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 09:50 · 경사 45° · #004",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304120948_004_경사5",
+     "fileName": "DJI_202304120948_004_경사5",
+     "mediaType": "application/json",
+     "byteSize": 788300723,
+     "fileCount": 63,
+     "start": "2023-04-12T09:50:41+09:00",
+     "end": "2023-04-12T09:53:57+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -44.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f04",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 10:02 · 경사 29° · #005",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304120948_005",
+     "fileName": "DJI_202304120948_005",
+     "mediaType": "application/json",
+     "byteSize": 6024341060,
+     "fileCount": 551,
+     "start": "2023-04-12T10:02:25+09:00",
+     "end": "2023-04-12T10:23:31+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -29.3,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f05",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 10:39 · 경사 16° · #006",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121037_006",
+     "fileName": "DJI_202304121037_006",
+     "mediaType": "application/json",
+     "byteSize": 2753611830,
+     "fileCount": 291,
+     "start": "2023-04-12T10:39:38+09:00",
+     "end": "2023-04-12T10:50:14+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -16.4,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f06",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 11:13 · 경사 41° · #007",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121110_007",
+     "fileName": "DJI_202304121110_007",
+     "mediaType": "application/json",
+     "byteSize": 5028515741,
+     "fileCount": 462,
+     "start": "2023-04-12T11:13:14+09:00",
+     "end": "2023-04-12T11:28:36+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -40.7,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f07",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 11:35 · 경사 24° · #008",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121133_008",
+     "fileName": "DJI_202304121133_008",
+     "mediaType": "application/json",
+     "byteSize": 1302496553,
+     "fileCount": 153,
+     "start": "2023-04-12T11:35:47+09:00",
+     "end": "2023-04-12T11:40:57+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -23.5,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f08",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 13:35 · 수직 · #009",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121329_009_경사5",
+     "fileName": "DJI_202304121329_009_경사5",
+     "mediaType": "application/json",
+     "byteSize": 2858372071,
+     "fileCount": 227,
+     "start": "2023-04-12T13:35:46+09:00",
+     "end": "2023-04-12T13:44:57+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -89.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f09",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 13:45 · 수직 · #010",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121329_010",
+     "fileName": "DJI_202304121329_010",
+     "mediaType": "application/json",
+     "byteSize": 43419695,
+     "fileCount": 4,
+     "start": "2023-04-12T13:45:28+09:00",
+     "end": "2023-04-12T13:45:40+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -89.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f10",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 14:06 · 경사 45° · #011",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121402_011_경사5",
+     "fileName": "DJI_202304121402_011_경사5",
+     "mediaType": "application/json",
+     "byteSize": 1562543262,
+     "fileCount": 114,
+     "start": "2023-04-12T14:06:50+09:00",
+     "end": "2023-04-12T14:13:37+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -45.0,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f11",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 14:13 · 경사 45° · #012",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121402_012",
+     "fileName": "DJI_202304121402_012",
+     "mediaType": "application/json",
+     "byteSize": 71620626,
+     "fileCount": 6,
+     "start": "2023-04-12T14:13:44+09:00",
+     "end": "2023-04-12T14:14:31+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -44.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f12",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 14:19 · 경사 45° · #013",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121402_013_경사5",
+     "fileName": "DJI_202304121402_013_경사5",
+     "mediaType": "application/json",
+     "byteSize": 1832982136,
+     "fileCount": 137,
+     "start": "2023-04-12T14:19:45+09:00",
+     "end": "2023-04-12T14:27:28+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -44.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f13",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 14:33 · 경사 45° · #014",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121430_014_경사5",
+     "fileName": "DJI_202304121430_014_경사5",
+     "mediaType": "application/json",
+     "byteSize": 1672843824,
+     "fileCount": 128,
+     "start": "2023-04-12T14:33:06+09:00",
+     "end": "2023-04-12T14:40:01+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -44.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f14",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 14:41 · 경사 45° · #015",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121430_015",
+     "fileName": "DJI_202304121430_015",
+     "mediaType": "application/json",
+     "byteSize": 25440810,
+     "fileCount": 2,
+     "start": "2023-04-12T14:41:01+09:00",
+     "end": "2023-04-12T14:41:03+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -44.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f15",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 14:57 · 경사 36° · #016",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121454_016",
+     "fileName": "DJI_202304121454_016",
+     "mediaType": "application/json",
+     "byteSize": 5924116039,
+     "fileCount": 541,
+     "start": "2023-04-12T14:57:22+09:00",
+     "end": "2023-04-12T15:15:31+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -35.6,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f16",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 15:53 · 경사 60° · #017",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121550_017_경사5",
+     "fileName": "DJI_202304121550_017_경사5",
+     "mediaType": "application/json",
+     "byteSize": 4190285477,
+     "fileCount": 322,
+     "start": "2023-04-12T15:53:18+09:00",
+     "end": "2023-04-12T16:13:23+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -60.0,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f17",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 16:15 · 경사 60° · #018",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121550_018_경사5",
+     "fileName": "DJI_202304121550_018_경사5",
+     "mediaType": "application/json",
+     "byteSize": 2048973532,
+     "fileCount": 159,
+     "start": "2023-04-12T16:15:46+09:00",
+     "end": "2023-04-12T16:24:28+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -59.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f18",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 16:29 · 경사 60° · #019",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121626_019_경사5",
+     "fileName": "DJI_202304121626_019_경사5",
+     "mediaType": "application/json",
+     "byteSize": 1855238700,
+     "fileCount": 148,
+     "start": "2023-04-12T16:29:13+09:00",
+     "end": "2023-04-12T16:37:17+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -59.9,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f19",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 12일 16:37 · 경사 60° · #020",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304121626_020",
+     "fileName": "DJI_202304121626_020",
+     "mediaType": "application/json",
+     "byteSize": 97905158,
+     "fileCount": 9,
+     "start": "2023-04-12T16:37:28+09:00",
+     "end": "2023-04-12T16:38:31+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -60.0,
+     "locationKnown": true
+    },
+    {
+     "key": "original_f20",
+     "roles": [
+      "data"
+     ],
+     "title": "HQ 이마트 · 4월 13일 11:16 · 경사 30° · #021",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata/2023_KP_HQ/03_P1(이마트)/DJI_202304131112_021",
+     "fileName": "DJI_202304131112_021",
+     "mediaType": "application/json",
+     "byteSize": 3646498412,
+     "fileCount": 328,
+     "start": "2023-04-13T11:16:23+09:00",
+     "end": "2023-04-13T11:27:21+09:00",
+     "instruments": [
+      "DJI Zenmuse P1"
+     ],
+     "sams:gimbal_pitch": -30.3,
+     "locationKnown": true
+    },
+    {
+     "key": "gnss",
+     "roles": [
+      "metadata"
+     ],
+     "title": "RTK 기록 (.bin 20 · .mrk 20 · .nav 18 · .obs 20)",
+     "fileCount": 78,
+     "byteSize": 376598429
+    }
+   ],
+   "relations": [],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "130장 모두 GPS 가 있습니다 (자료 20개 중 20개)",
+     "sub": "지도의 범위가 모든 사진을 덮습니다"
+    },
+    {
+     "state": "ok",
+     "text": "약 2초에 한 장씩 찍었습니다 (자료 20개 중 20개)",
+     "sub": "길게 빈 시간이 없어 빠진 사진은 없어 보입니다"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "id": "msh-261209-08e93e",
+   "collectionId": "mesh",
+   "excel": {
+    "row": 26,
+    "no": 32,
+    "source": "외장하드",
+    "site": "HQ",
+    "itemName": "이마트 철거 전 현황",
+    "dataType": "메시",
+    "detail": "드론 타일드 메시 모델",
+    "datetime": "2023-04-12",
+    "start": "2023-04-12",
+    "end": "2023-04-13",
+    "method": "드론",
+    "format": "zip",
+    "path": "02_HQ\\2023_HQ_Drone\\03_Tiled3DMesh",
+    "unit": "폴더",
+    "note": null
+   },
+   "acquiredAt": "2023-04-12",
+   "acquiredEnd": "2023-04-13",
+   "time": {
+    "source": "manual",
+    "how": [
+     "엑셀"
+    ],
+    "suggestion": "원본 사진을 찍은 때 (2023-04-12 ~ 2023-04-13)"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       127.0513542,
+       37.5419363
+      ],
+      [
+       127.0513546,
+       37.5419294
+      ],
+      [
+       127.051407,
+       37.5410442
+      ],
+      [
+       127.0514609,
+       37.5401345
+      ],
+      [
+       127.0515368,
+       37.5388542
+      ],
+      [
+       127.0515385,
+       37.5388264
+      ],
+      [
+       127.0515585,
+       37.5388102
+      ],
+      [
+       127.0515621,
+       37.5388103
+      ],
+      [
+       127.0552433,
+       37.5389485
+      ],
+      [
+       127.0555593,
+       37.5389604
+      ],
+      [
+       127.0555961,
+       37.5389618
+      ],
+      [
+       127.055618,
+       37.5389627
+      ],
+      [
+       127.0556034,
+       37.5392105
+      ],
+      [
+       127.0555944,
+       37.539363
+      ],
+      [
+       127.0555664,
+       37.5398363
+      ],
+      [
+       127.0555483,
+       37.5401421
+      ],
+      [
+       127.055498,
+       37.5409917
+      ],
+      [
+       127.0554541,
+       37.5417331
+      ],
+      [
+       127.0554225,
+       37.5422666
+      ],
+      [
+       127.0553873,
+       37.5422653
+      ],
+      [
+       127.0553365,
+       37.5422634
+      ],
+      [
+       127.0539342,
+       37.5422108
+      ],
+      [
+       127.0530581,
+       37.5421779
+      ],
+      [
+       127.0527413,
+       37.542166
+      ],
+      [
+       127.0515947,
+       37.5421229
+      ],
+      [
+       127.0515514,
+       37.5421212
+      ],
+      [
+       127.0513542,
+       37.5419363
+      ]
+     ]
+    ]
+   },
+   "bbox": [
+    127.0513542,
+    37.5388102,
+    127.055618,
+    37.5422666
+   ],
+   "epsg": null,
+   "factual": {
+    "title": {
+     "value": "2023 KP HQ · 3D Tiles",
+     "source": "file"
+    },
+    "sams:file_count": {
+     "value": 1,
+     "source": "file"
+    },
+    "file:size": {
+     "value": 1496607229,
+     "source": "file"
+    },
+    "sams:tile_count": {
+     "value": 64098,
+     "source": "file"
+    },
+    "sams:tileset_count": {
+     "value": 61,
+     "source": "file"
+    },
+    "sams:zip_entries": {
+     "value": 64159,
+     "source": "file"
+    },
+    "sams:extent_m": {
+     "value": [
+      376.4,
+      382.2,
+      109.7
+     ],
+     "source": "file"
+    },
+    "sams:tile_depth": {
+     "value": 3,
+     "source": "file"
+    },
+    "sams:tiles_version": {
+     "value": "1.0",
+     "source": "file"
+    },
+    "sams:georef": {
+     "value": "transform×box_center",
+     "source": "file"
+    }
+   },
+   "assets": [
+    {
+     "key": "tiles_cesium",
+     "roles": [
+      "data"
+     ],
+     "title": "2023 KP HQ · 3D Tiles",
+     "path": "02_HQ/2023_HQ_Drone/03_Tiled3DMesh/2023_KP_HQ.zip",
+     "fileName": "2023_KP_HQ.zip",
+     "mediaType": "application/zip",
+     "byteSize": 1496607229,
+     "locationKnown": true
+    }
+   ],
+   "relations": [
+    {
+     "rel": "derived_from",
+     "target": "img-261209-10cf4a",
+     "state": "suggested",
+     "reason": "같은 프로젝트 폴더 · 450 m 안 · 사진 → 3D Tiles"
+    }
+   ],
+   "checks": [
+    {
+     "state": "ok",
+     "text": "tileset 하나로 열립니다",
+     "sub": "tileset.json 이 ZIP 맨 위에 있습니다"
+    },
+    {
+     "state": "ok",
+     "text": "가리키는 타일이 ZIP 안에 다 있습니다",
+     "sub": "파일 64,158개 — 모델에 빈 곳이 없습니다"
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "missing": [
+  {
+   "excel": {
+    "row": 4,
+    "no": 28,
+    "source": "확인필요",
+    "site": "C6",
+    "itemName": "기숙사 테스트베드 입주 전 현황",
+    "dataType": "WebVR",
+    "detail": "웹 VR",
+    "datetime": "2025-06-29",
+    "start": null,
+    "end": null,
+    "method": "MatterPort",
+    "format": "<link>",
+    "path": "https://my.matterport.com/show/?m=42aQXAwEpni",
+    "unit": "링크",
+    "note": null
+   },
+   "reason": "주소(링크)만 있는 자료 — 파일이 없음"
+  },
+  {
+   "excel": {
+    "row": 5,
+    "no": 33,
+    "source": "확인필요",
+    "site": "HQ",
+    "itemName": "SD 100% 계획 모델",
+    "dataType": "메시",
+    "detail": "DCA SD 100% 모델",
+    "datetime": "2022-12",
+    "start": null,
+    "end": null,
+    "method": "모델링",
+    "format": "obj, glb",
+    "path": "매뉴얼 모델",
+    "unit": "파일",
+    "note": "현재 구현 버전에 SD100% 계획모델로 업로드 되어있는 파일"
+   },
+   "reason": "경로 칸이 '매뉴얼 모델' — 파일 위치를 알 수 없음"
+  },
+  {
+   "excel": {
+    "row": 6,
+    "no": 3,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2026 성수 일대",
+    "dataType": "사진",
+    "detail": "드론 취득 데이터",
+    "datetime": "2026-04-07",
+    "start": "2026-04-07",
+    "end": "2026-04-16",
+    "method": "드론",
+    "format": "jpg",
+    "path": "01_Seongsu\\2026_Seongsu_Drone\\01_Rawdata",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "회사 서버 사본에 이 폴더가 없음"
+  },
+  {
+   "excel": {
+    "row": 7,
+    "no": 4,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2026 성수 일대",
+    "dataType": "포인트클라우드",
+    "detail": "드론 포인트 클라우드 모델",
+    "datetime": "2026-04-07",
+    "start": "2026-04-07",
+    "end": "2026-04-16",
+    "method": "드론",
+    "format": "las",
+    "path": "01_Seongsu\\2026_Seongsu_Drone\\02_Pointcloud",
+    "unit": "파일",
+    "note": null
+   },
+   "reason": "회사 서버 사본에 이 폴더가 없음"
+  },
+  {
+   "excel": {
+    "row": 8,
+    "no": 5,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2026 성수 일대",
+    "dataType": "메시",
+    "detail": "드론 타일드 메시 모델",
+    "datetime": "2026-04-07",
+    "start": "2026-04-07",
+    "end": "2026-04-16",
+    "method": "드론",
+    "format": "zip",
+    "path": "01_Seongsu\\2026_Seongsu_Drone\\03_Tiled3DMesh",
+    "unit": "파일",
+    "note": null
+   },
+   "reason": "회사 서버 사본에 이 폴더가 없음"
+  },
+  {
+   "excel": {
+    "row": 9,
+    "no": 6,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2025 성수 일대",
+    "dataType": "사진",
+    "detail": "드론 취득 데이터",
+    "datetime": "2025-03-18",
+    "start": "2025-03-18",
+    "end": "2025-03-20",
+    "method": "드론",
+    "format": "jpg",
+    "path": "01_Seongsu\\2025_Seongsu_Drone\\01_Rawdata",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "회사 서버 사본에 이 폴더가 없음"
+  },
+  {
+   "excel": {
+    "row": 10,
+    "no": 7,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2025 성수 일대",
+    "dataType": "포인트클라우드",
+    "detail": "드론 포인트 클라우드 모델",
+    "datetime": "2025-03-18",
+    "start": "2025-03-18",
+    "end": "2025-03-20",
+    "method": "드론",
+    "format": "las",
+    "path": "01_Seongsu\\2025_Seongsu_Drone\\02_Pointcloud",
+    "unit": "파일",
+    "note": null
+   },
+   "reason": "회사 서버 사본에 이 폴더가 없음"
+  },
+  {
+   "excel": {
+    "row": 11,
+    "no": 8,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2025 성수 일대",
+    "dataType": "메시",
+    "detail": "드론 타일드 메시 모델",
+    "datetime": "2025-03-18",
+    "start": "2025-03-18",
+    "end": "2025-03-20",
+    "method": "드론",
+    "format": "zip",
+    "path": "01_Seongsu\\2025_Seongsu_Drone\\03_Tiled3DMesh",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "회사 서버 사본에 이 폴더가 없음"
+  },
+  {
+   "excel": {
+    "row": 12,
+    "no": 9,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2024 성수 일대",
+    "dataType": "사진",
+    "detail": "드론 취득 데이터",
+    "datetime": "2024-04-22",
+    "start": "2024-04-22",
+    "end": "2024-04-24",
+    "method": "드론",
+    "format": "jpg",
+    "path": "01_Seongsu\\2024_Seongsu_Drone\\01_Rawdata",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "회사 서버 사본에 이 폴더가 없음"
+  },
+  {
+   "excel": {
+    "row": 15,
+    "no": 12,
+    "source": "이노팸",
+    "site": "성수 클러스터",
+    "itemName": "2023 성수 일대",
+    "dataType": "사진",
+    "detail": "드론 취득 데이터",
+    "datetime": "2023-09-20",
+    "start": "2023-09-20",
+    "end": "2023-10-07",
+    "method": "드론",
+    "format": "jpg",
+    "path": "01_Seongsu\\2023_Seongsu_Drone\\01_Rawdata",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "회사 서버 사본에 이 폴더가 없음"
+  },
+  {
+   "excel": {
+    "row": 27,
+    "no": 15,
+    "source": "드라이브",
+    "site": "펍지성수",
+    "itemName": "펍지성수 준공 기록",
+    "dataType": "사진",
+    "detail": "대상지 기록 사진",
+    "datetime": "2024-09-11",
+    "start": null,
+    "end": null,
+    "method": "드론, DSLR",
+    "format": "png",
+    "path": "02_Photo\\240911_KP_펍지성수 준공기록 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 28,
+    "no": 29,
+    "source": "드라이브",
+    "site": "HQ",
+    "itemName": "HQ 옥상 풍경 시뮬레이션",
+    "dataType": "360 파노라마 사진",
+    "detail": "옥상뷰 파노라마 사진",
+    "datetime": "2025-01-15",
+    "start": null,
+    "end": null,
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_Photo\\250115_HQ 옥상뷰 파노라마 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 29,
+    "no": 25,
+    "source": "드라이브",
+    "site": "C4",
+    "itemName": "C4 공모 대상지 기록",
+    "dataType": "360 파노라마 사진",
+    "detail": "대상지 파노라마 사진",
+    "datetime": "2025-03-21",
+    "start": null,
+    "end": null,
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_Photo\\250321_C4_파노라마 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 30,
+    "no": 1,
+    "source": "드라이브",
+    "site": "본기숙사",
+    "itemName": "청용-선도금속 철거 전 현황",
+    "dataType": "포인트클라우드",
+    "detail": "지상 포인트 클라우드 모델",
+    "datetime": "2026-05-23",
+    "start": null,
+    "end": null,
+    "method": "LiDAR",
+    "format": "copc",
+    "path": "260523_KP_CeongYong_C_max120m.copc.laz",
+    "unit": "파일",
+    "note": "서브샘플 우선 전달"
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 31,
+    "no": 20,
+    "source": "드라이브",
+    "site": "C2",
+    "itemName": "고물상 철거 전 현황",
+    "dataType": "포인트클라우드",
+    "detail": "지상 포인트 클라우드 모델",
+    "datetime": "2025-12-04",
+    "start": null,
+    "end": null,
+    "method": "LiDAR",
+    "format": "copc",
+    "path": "251203_KP_C02_max120m.copc.laz",
+    "unit": "파일",
+    "note": "서브샘플 우선 전달"
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 32,
+    "no": 24,
+    "source": "드라이브",
+    "site": "C4",
+    "itemName": "대륭-덕성 철거 전 부지",
+    "dataType": "포인트클라우드",
+    "detail": "지상 포인트 클라우드 모델",
+    "datetime": "2026-06-23",
+    "start": null,
+    "end": null,
+    "method": "LiDAR",
+    "format": "copc",
+    "path": "2606_KP_C4_max120m.copc.laz",
+    "unit": "파일",
+    "note": "서브샘플 우선 전달"
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 33,
+    "no": 27,
+    "source": "드라이브",
+    "site": "C6",
+    "itemName": "기숙사 파일럿 준공 사진",
+    "dataType": "사진",
+    "detail": "대상지 기록 사진",
+    "datetime": "2025-07-11",
+    "start": null,
+    "end": null,
+    "method": "DSLR",
+    "format": "png",
+    "path": "02_Photo\\250711_C6_기숙사 파일럿 준공 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 34,
+    "no": null,
+    "source": "드라이브",
+    "site": "펍지성수",
+    "itemName": "펍지성수 준공 사진",
+    "dataType": "사진",
+    "detail": "대상지 기록 사진",
+    "datetime": "2025-07-29",
+    "start": null,
+    "end": null,
+    "method": "DSLR",
+    "format": "jpg",
+    "path": "02_Photo\\250729_펍지성수 준공 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 35,
+    "no": 2,
+    "source": "드라이브",
+    "site": "본기숙사",
+    "itemName": "기숙사 부지 현황",
+    "dataType": "360 파노라마 사진",
+    "detail": "대상지 파노라마 사진",
+    "datetime": "2025-09-15",
+    "start": null,
+    "end": null,
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_Photo\\250915_본기숙사_기숙사 부지 현황 드론 파노라마 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 36,
+    "no": 19,
+    "source": "드라이브",
+    "site": "C1",
+    "itemName": "메가박스 리모델링 전 현황",
+    "dataType": "사진",
+    "detail": "대상지 기록 사진",
+    "datetime": "2025-12-24",
+    "start": null,
+    "end": null,
+    "method": "DSLR",
+    "format": "jpg",
+    "path": "02_Photo\\251224_C1_메가박스 현황 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 37,
+    "no": 26,
+    "source": "드라이브",
+    "site": "C4",
+    "itemName": "고도별 뷰 시뮬레이션",
+    "dataType": "360 파노라마 사진",
+    "detail": "대상지 파노라마 사진",
+    "datetime": "2025-12-24",
+    "start": null,
+    "end": null,
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_Photo\\251224_C4_고도별 뷰 시뮬레이션 파노라마 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 38,
+    "no": null,
+    "source": "드라이브",
+    "site": "C2",
+    "itemName": "고물상 현황",
+    "dataType": "360 파노라마 사진",
+    "detail": "대상지 파노라마 사진",
+    "datetime": "2026-01-27",
+    "start": null,
+    "end": null,
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_Photo\\260127_C2_고물상 현황 드론 파노라마 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 39,
+    "no": null,
+    "source": "드라이브",
+    "site": "C3",
+    "itemName": "옥상 풍경 시뮬레이션",
+    "dataType": "360 파노라마 사진",
+    "detail": "대상지 파노라마 사진",
+    "datetime": "2026-01-27",
+    "start": null,
+    "end": null,
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_Photo\\260127_C3_옥상 풍경 시뮬레이션 드론 파노라마 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 40,
+    "no": null,
+    "source": "드라이브",
+    "site": "C6",
+    "itemName": "동흥빌딩 현황",
+    "dataType": "360 파노라마 사진",
+    "detail": "대상지 파노라마 사진",
+    "datetime": "2024-12-16",
+    "start": null,
+    "end": null,
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_Photo\\241216_C6_동흥빌딩 현황 드론 파노라마 사진 ",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  },
+  {
+   "excel": {
+    "row": 41,
+    "no": null,
+    "source": "드라이브",
+    "site": "본기숙사",
+    "itemName": "청용모터스-선도금속 현황",
+    "dataType": "360 파노라마 사진",
+    "detail": "대상지 파노라마 사진",
+    "datetime": "2024-12-16",
+    "start": null,
+    "end": null,
+    "method": "드론",
+    "format": "jpg",
+    "path": "02_Photo\\241216_본기숙사_청용모터스-선도금속 현황 드론 파노라마 사진",
+    "unit": "폴더",
+    "note": null
+   },
+   "reason": "드라이브 자료 — 회사 서버 사본에 없음"
+  }
+ ]
+}
