@@ -201,6 +201,11 @@ MANUAL_CLOUDS = {
         'available': True,
         'info': [['원본 형식', 'LAS (포인트 4,774만 개, 1.2GB)'], ['웹 보기 파일', '11MB · 15cm 간격으로 솎은 75.7만 점']],
     },
+    ('C4', '대륭-덕성 철거 전 부지'): {
+        'pointcloud': 'data/c4-pointcloud.bin', 'lngLat': [127.0618, 37.542219], 'align': {'rotate': 355}, 'preview': 'previews/c4-pointcloud.mp4',
+        'available': True,
+        'info': [['원본 형식', 'COPC LAZ (포인트 1.2억 개, 0.7GB)'], ['웹 보기 파일', '21MB · 상위 계층(약 28cm 간격)만 쓴 145만 점']],
+    },
     ('HQ', '이마트 철거 전 부지'): {
         'pointcloud': 'data/hq-pointcloud.bin', 'lngLat': [127.052607, 37.539905], 'align': {'rotate': 350}, 'preview': 'previews/hq-pointcloud.mp4',
         'available': True,

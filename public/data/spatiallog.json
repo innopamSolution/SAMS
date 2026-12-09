@@ -1752,7 +1752,26 @@
      "count": null,
      "note": "",
      "extra": "",
-     "available": false
+     "available": true,
+     "lngLat": [
+      127.0618,
+      37.542219
+     ],
+     "align": {
+      "rotate": 355.0
+     },
+     "pointcloud": "data/c4-pointcloud.bin",
+     "preview": "previews/c4-pointcloud.mp4",
+     "info": [
+      [
+       "원본 형식",
+       "COPC LAZ (포인트 1.2억 개, 0.7GB)"
+      ],
+      [
+       "웹 보기 파일",
+       "21MB · 상위 계층(약 28cm 간격)만 쓴 145만 점"
+      ]
+     ]
     }
    ],
    "delivery": "추후 전달"
