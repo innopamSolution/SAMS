@@ -191,7 +191,7 @@ function siteBoundsOf(it) {
   const boundsOf = (pts) => pts.reduce((bb, q) => bb.extend(q), new maplibregl.LngLatBounds(pts[0], pts[0]));
   const whole = boundsOf(site.polygon);
   // 성수 클러스터 드론(1~4차)은 클러스터 전체 경계(약 3.3×2km)로 맞추면 건물이 작게 보여, 그 안의 건물 사이트들이 모인 범위로 가까이 잡는다.
-  if (it.space === DRONE_SPACE && it.cat === 'model3d') {
+  if (it.space === DRONE_SPACE && it.assets) { // 유형별로 나눈 이미지·포인트클라우드 아이템도 같은 시점
     const pts = SITES.filter((x) => x.name !== site.name && x.polygon && x.center && whole.contains(x.center)).flatMap((x) => x.polygon);
     if (pts.length) {
       // 기울여 보면 좌우에 여백이 남으므로 범위를 중심 기준 80%로 좁혀 한 단계 더 당긴다.
@@ -812,7 +812,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     if (it.extra) meta.push(['규모', it.extra]);
     const metaRows = meta.map((m) => `<div style="display:flex;font-size:11.5px;line-height:1.7;"><span style="width:52px;color:var(--ant-text-tertiary);flex:none;">${m[0]}</span><span style="color:var(--ant-text);font-weight:500;">${m[1]}</span></div>`).join('');
     const projNote = anchoredToProject ? `<div style="display:flex;gap:8px;align-items:flex-start;font-size:10.5px;color:var(--ant-warning);background:var(--ant-warning-bg);border:1px solid var(--ant-warning-border);border-radius:6px;padding:5px 8px;margin:0 0 8px;">이 문헌은 좌표가 없어 프로젝트 위치에 표시됩니다.</div>` : '';
-    const can3D = it.cat === 'pointcloud' || it.cat === 'model3d';
+    const can3D = (it.cat === 'pointcloud' || it.cat === 'model3d') && !!(it.meshUrl || it.pointCloudUrl || it.tilesetUrl); // 열 파일이 없으면 버튼을 내지 않는다
     const btn3D = can3D ? `<button data-act="show3d" data-tip="지도에서 3D 렌더링" aria-label="지도에서 3D 렌더링" style="flex:none;width:34px;height:32px;border-radius:7px;border:1px solid var(--ant-primary);background:var(--ant-primary-bg);color:var(--ant-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;">${CUBE_SVG}</button>` : '';
     const canPanoLarge = (it.cat === 'pano' && it.panoImages && it.panoImages.length > 0) || (it.cat === 'image' && it.images && it.images.length > 0);
     const btnPanoLargeHtml = canPanoLarge ? `<button data-act="pano-large" data-tip="크게 보기" aria-label="크게 보기" style="flex:none;width:34px;height:32px;border-radius:7px;border:1px solid var(--ant-primary);background:var(--ant-primary-bg);color:var(--ant-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;">${EXPAND_SVG}</button>` : '';

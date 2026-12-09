@@ -1399,34 +1399,6 @@
    "cat": "model3d",
    "assets": [
     {
-     "detail": "드론 취득 데이터",
-     "method": "드론",
-     "format": "사진",
-     "fileType": "jpg",
-     "path": "01_Seongsu/2026_Seongsu_Drone/01_Rawdata",
-     "kind": "폴더",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": false
-    },
-    {
-     "detail": "드론 포인트 클라우드 모델",
-     "method": "드론",
-     "format": "포인트클라우드",
-     "fileType": "las",
-     "path": "01_Seongsu/2026_Seongsu_Drone/02_Pointcloud",
-     "kind": "파일",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": false
-    },
-    {
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
      "format": "메시",
@@ -1447,6 +1419,62 @@
    "delivery": "이노팸"
   },
   {
+   "id": "sl-13-pointcloud",
+   "site": "성수클러스터",
+   "siteName": "성수 클러스터",
+   "title": "2026 성수 일대",
+   "date": "2026-04-07",
+   "start": "2026-04-07",
+   "end": "2026-04-16",
+   "cat": "pointcloud",
+   "assets": [
+    {
+     "detail": "드론 포인트 클라우드 모델",
+     "method": "드론",
+     "format": "포인트클라우드",
+     "fileType": "las",
+     "path": "01_Seongsu/2026_Seongsu_Drone/02_Pointcloud",
+     "kind": "파일",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": false
+    }
+   ],
+   "delivery": "이노팸",
+   "part": true
+  },
+  {
+   "id": "sl-13-image",
+   "site": "성수클러스터",
+   "siteName": "성수 클러스터",
+   "title": "2026 성수 일대",
+   "date": "2026-04-07",
+   "start": "2026-04-07",
+   "end": "2026-04-16",
+   "cat": "image",
+   "assets": [
+    {
+     "detail": "드론 취득 데이터",
+     "method": "드론",
+     "format": "사진",
+     "fileType": "jpg",
+     "path": "01_Seongsu/2026_Seongsu_Drone/01_Rawdata",
+     "kind": "폴더",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": false
+    }
+   ],
+   "delivery": "이노팸",
+   "part": true
+  },
+  {
    "id": "sl-14",
    "site": "성수클러스터",
    "siteName": "성수 클러스터",
@@ -1456,34 +1484,6 @@
    "end": "2025-03-20",
    "cat": "model3d",
    "assets": [
-    {
-     "detail": "드론 취득 데이터",
-     "method": "드론",
-     "format": "사진",
-     "fileType": "jpg",
-     "path": "01_Seongsu/2025_Seongsu_Drone/01_Rawdata",
-     "kind": "폴더",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": false
-    },
-    {
-     "detail": "드론 포인트 클라우드 모델",
-     "method": "드론",
-     "format": "포인트클라우드",
-     "fileType": "las",
-     "path": "01_Seongsu/2025_Seongsu_Drone/02_Pointcloud",
-     "kind": "파일",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": false
-    },
     {
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
@@ -1505,6 +1505,62 @@
    "delivery": "이노팸"
   },
   {
+   "id": "sl-14-pointcloud",
+   "site": "성수클러스터",
+   "siteName": "성수 클러스터",
+   "title": "2025 성수 일대",
+   "date": "2025-03-18",
+   "start": "2025-03-18",
+   "end": "2025-03-20",
+   "cat": "pointcloud",
+   "assets": [
+    {
+     "detail": "드론 포인트 클라우드 모델",
+     "method": "드론",
+     "format": "포인트클라우드",
+     "fileType": "las",
+     "path": "01_Seongsu/2025_Seongsu_Drone/02_Pointcloud",
+     "kind": "파일",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": false
+    }
+   ],
+   "delivery": "이노팸",
+   "part": true
+  },
+  {
+   "id": "sl-14-image",
+   "site": "성수클러스터",
+   "siteName": "성수 클러스터",
+   "title": "2025 성수 일대",
+   "date": "2025-03-18",
+   "start": "2025-03-18",
+   "end": "2025-03-20",
+   "cat": "image",
+   "assets": [
+    {
+     "detail": "드론 취득 데이터",
+     "method": "드론",
+     "format": "사진",
+     "fileType": "jpg",
+     "path": "01_Seongsu/2025_Seongsu_Drone/01_Rawdata",
+     "kind": "폴더",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": false
+    }
+   ],
+   "delivery": "이노팸",
+   "part": true
+  },
+  {
    "id": "sl-15",
    "site": "성수클러스터",
    "siteName": "성수 클러스터",
@@ -1514,34 +1570,6 @@
    "end": "2024-04-24",
    "cat": "model3d",
    "assets": [
-    {
-     "detail": "드론 취득 데이터",
-     "method": "드론",
-     "format": "사진",
-     "fileType": "jpg",
-     "path": "01_Seongsu/2024_Seongsu_Drone/01_Rawdata",
-     "kind": "폴더",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": false
-    },
-    {
-     "detail": "드론 포인트 클라우드 모델",
-     "method": "드론",
-     "format": "포인트클라우드",
-     "fileType": "las",
-     "path": "01_Seongsu/2024_Seongsu_Drone/02_Pointcloud",
-     "kind": "파일",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": true
-    },
     {
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
@@ -1563,6 +1591,62 @@
    "delivery": "이노팸"
   },
   {
+   "id": "sl-15-pointcloud",
+   "site": "성수클러스터",
+   "siteName": "성수 클러스터",
+   "title": "2024 성수 일대",
+   "date": "2024-04-22",
+   "start": "2024-04-22",
+   "end": "2024-04-24",
+   "cat": "pointcloud",
+   "assets": [
+    {
+     "detail": "드론 포인트 클라우드 모델",
+     "method": "드론",
+     "format": "포인트클라우드",
+     "fileType": "las",
+     "path": "01_Seongsu/2024_Seongsu_Drone/02_Pointcloud",
+     "kind": "파일",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": true
+    }
+   ],
+   "delivery": "이노팸",
+   "part": true
+  },
+  {
+   "id": "sl-15-image",
+   "site": "성수클러스터",
+   "siteName": "성수 클러스터",
+   "title": "2024 성수 일대",
+   "date": "2024-04-22",
+   "start": "2024-04-22",
+   "end": "2024-04-24",
+   "cat": "image",
+   "assets": [
+    {
+     "detail": "드론 취득 데이터",
+     "method": "드론",
+     "format": "사진",
+     "fileType": "jpg",
+     "path": "01_Seongsu/2024_Seongsu_Drone/01_Rawdata",
+     "kind": "폴더",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": false
+    }
+   ],
+   "delivery": "이노팸",
+   "part": true
+  },
+  {
    "id": "sl-16",
    "site": "성수클러스터",
    "siteName": "성수 클러스터",
@@ -1572,34 +1656,6 @@
    "end": "2023-10-07",
    "cat": "model3d",
    "assets": [
-    {
-     "detail": "드론 취득 데이터",
-     "method": "드론",
-     "format": "사진",
-     "fileType": "jpg",
-     "path": "01_Seongsu/2023_Seongsu_Drone/01_Rawdata",
-     "kind": "폴더",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": false
-    },
-    {
-     "detail": "드론 포인트 클라우드 모델",
-     "method": "드론",
-     "format": "포인트클라우드",
-     "fileType": "las",
-     "path": "01_Seongsu/2023_Seongsu_Drone/02_Pointcloud",
-     "kind": "파일",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": true
-    },
     {
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
@@ -1621,6 +1677,62 @@
    "delivery": "이노팸"
   },
   {
+   "id": "sl-16-pointcloud",
+   "site": "성수클러스터",
+   "siteName": "성수 클러스터",
+   "title": "2023 성수 일대",
+   "date": "2023-09-20",
+   "start": "2023-09-20",
+   "end": "2023-10-07",
+   "cat": "pointcloud",
+   "assets": [
+    {
+     "detail": "드론 포인트 클라우드 모델",
+     "method": "드론",
+     "format": "포인트클라우드",
+     "fileType": "las",
+     "path": "01_Seongsu/2023_Seongsu_Drone/02_Pointcloud",
+     "kind": "파일",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": true
+    }
+   ],
+   "delivery": "이노팸",
+   "part": true
+  },
+  {
+   "id": "sl-16-image",
+   "site": "성수클러스터",
+   "siteName": "성수 클러스터",
+   "title": "2023 성수 일대",
+   "date": "2023-09-20",
+   "start": "2023-09-20",
+   "end": "2023-10-07",
+   "cat": "image",
+   "assets": [
+    {
+     "detail": "드론 취득 데이터",
+     "method": "드론",
+     "format": "사진",
+     "fileType": "jpg",
+     "path": "01_Seongsu/2023_Seongsu_Drone/01_Rawdata",
+     "kind": "폴더",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": false
+    }
+   ],
+   "delivery": "이노팸",
+   "part": true
+  },
+  {
    "id": "sl-17",
    "site": "펍지성수",
    "siteName": "펍지 성수",
@@ -1630,34 +1742,6 @@
    "end": null,
    "cat": "model3d",
    "assets": [
-    {
-     "detail": "지상 포인트 클라우드 모델",
-     "method": "LiDAR",
-     "format": "포인트클라우드",
-     "fileType": "las, e57",
-     "path": "04_Hanil/2024_Hanil_LiDAR/02_Pointcloud",
-     "kind": "파일",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": true
-    },
-    {
-     "detail": "드론 취득 데이터",
-     "method": "드론",
-     "format": "사진",
-     "fileType": "jpg",
-     "path": "04_Hanil/2024_Hanil_Drone/01_Rawdata",
-     "kind": "폴더",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": true
-    },
     {
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
@@ -1679,6 +1763,62 @@
    "delivery": "외장하드"
   },
   {
+   "id": "sl-17-pointcloud",
+   "site": "펍지성수",
+   "siteName": "펍지 성수",
+   "title": "한일피복 리모델링 전 현황",
+   "date": "2024-05-09",
+   "start": null,
+   "end": null,
+   "cat": "pointcloud",
+   "assets": [
+    {
+     "detail": "지상 포인트 클라우드 모델",
+     "method": "LiDAR",
+     "format": "포인트클라우드",
+     "fileType": "las, e57",
+     "path": "04_Hanil/2024_Hanil_LiDAR/02_Pointcloud",
+     "kind": "파일",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": true
+    }
+   ],
+   "delivery": "외장하드",
+   "part": true
+  },
+  {
+   "id": "sl-17-image",
+   "site": "펍지성수",
+   "siteName": "펍지 성수",
+   "title": "한일피복 리모델링 전 현황",
+   "date": "2024-05-09",
+   "start": null,
+   "end": null,
+   "cat": "image",
+   "assets": [
+    {
+     "detail": "드론 취득 데이터",
+     "method": "드론",
+     "format": "사진",
+     "fileType": "jpg",
+     "path": "04_Hanil/2024_Hanil_Drone/01_Rawdata",
+     "kind": "폴더",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": true
+    }
+   ],
+   "delivery": "외장하드",
+   "part": true
+  },
+  {
    "id": "sl-18",
    "site": "C3",
    "siteName": "C3",
@@ -1688,20 +1828,6 @@
    "end": "2023-11-22",
    "cat": "model3d",
    "assets": [
-    {
-     "detail": "드론 취득 데이터",
-     "method": "드론",
-     "format": "사진",
-     "fileType": "jpg",
-     "path": "03_Samyang/2023_Samyang_Drone/01_Rawdata",
-     "kind": "폴더",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": true
-    },
     {
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
@@ -1718,7 +1844,20 @@
      "sourceExists": true,
      "tileset": "spatiallog/2023_KP_Samyang/tileset.json",
      "groundH": 34.5
-    },
+    }
+   ],
+   "delivery": "외장하드"
+  },
+  {
+   "id": "sl-18-pointcloud",
+   "site": "C3",
+   "siteName": "C3",
+   "title": "삼양비즈네스폼 철거 전 현황",
+   "date": "2023-11-15",
+   "start": "2023-11-15",
+   "end": "2023-11-22",
+   "cat": "pointcloud",
+   "assets": [
     {
      "detail": "지상 포인트 클라우드 모델",
      "method": "LiDAR",
@@ -1734,7 +1873,36 @@
      "available": true
     }
    ],
-   "delivery": "외장하드"
+   "delivery": "외장하드",
+   "part": true
+  },
+  {
+   "id": "sl-18-image",
+   "site": "C3",
+   "siteName": "C3",
+   "title": "삼양비즈네스폼 철거 전 현황",
+   "date": "2023-11-15",
+   "start": "2023-11-15",
+   "end": "2023-11-22",
+   "cat": "image",
+   "assets": [
+    {
+     "detail": "드론 취득 데이터",
+     "method": "드론",
+     "format": "사진",
+     "fileType": "jpg",
+     "path": "03_Samyang/2023_Samyang_Drone/01_Rawdata",
+     "kind": "폴더",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": true
+    }
+   ],
+   "delivery": "외장하드",
+   "part": true
   },
   {
    "id": "sl-19",
@@ -1774,20 +1942,6 @@
    "cat": "model3d",
    "assets": [
     {
-     "detail": "드론 취득 데이터",
-     "method": "드론",
-     "format": "사진",
-     "fileType": "jpg",
-     "path": "02_HQ/2023_HQ_Drone/01_Rawdata",
-     "kind": "폴더",
-     "name": "",
-     "gb": null,
-     "count": null,
-     "note": "",
-     "extra": "",
-     "available": true
-    },
-    {
      "detail": "드론 타일드 메시 모델",
      "method": "드론",
      "format": "메시",
@@ -1806,6 +1960,34 @@
     }
    ],
    "delivery": "외장하드"
+  },
+  {
+   "id": "sl-20-image",
+   "site": "HQ",
+   "siteName": "HQ",
+   "title": "이마트 철거 전 현황",
+   "date": "2023-04-12",
+   "start": "2023-04-12",
+   "end": "2023-04-13",
+   "cat": "image",
+   "assets": [
+    {
+     "detail": "드론 취득 데이터",
+     "method": "드론",
+     "format": "사진",
+     "fileType": "jpg",
+     "path": "02_HQ/2023_HQ_Drone/01_Rawdata",
+     "kind": "폴더",
+     "name": "",
+     "gb": null,
+     "count": null,
+     "note": "",
+     "extra": "",
+     "available": true
+    }
+   ],
+   "delivery": "외장하드",
+   "part": true
   }
  ]
 }

@@ -238,16 +238,29 @@ for g in groups.values():
         elif a['path']:
             a['available'] = os.path.exists(os.path.join(ROOT, a['path'].replace('/', os.sep)))
 
+# 이름이 같아도 유형이 다른 자료는 아이템을 따로 만든다. 대표 유형(3D 모델 → 포인트클라우드 → 파노라마 → 이미지 → 문서)이
+# 원래 번호(sl-N)를 갖고, 나머지는 'sl-N-유형'과 part 표시를 붙인다 — 번호가 밀리지 않아 메모·공개 여부 연결이 유지된다.
+CAT_ORDER = ['model3d', 'pointcloud', 'pano', 'image', 'document']
+
+
+def cat_of(a):
+    det = a['detail'] + ' ' + a['format']
+    return 'model3d' if '메시' in det else 'pointcloud' if '포인트' in det else 'pano' if '파노라마' in det else 'image' if ('사진' in det or '취득 데이터' in det) else 'document'
+
+
 items = []
 for i, key in enumerate(order, 1):
     g = groups[key]
     site = site_by_key.get(g['siteKey'])
-    det = ' '.join(a['detail'] + ' ' + a['format'] for a in g['assets'])
-    cat = 'model3d' if '메시' in det else 'pointcloud' if '포인트' in det else 'pano' if '파노라마' in det else 'image' if ('사진' in det or '취득 데이터' in det) else 'document'
-    items.append({
-        'id': 'sl-%d' % i, 'site': g['siteKey'], 'siteName': site['name'] if site else g['siteRaw'], 'title': g['title'], 'date': g['date'],
-        'start': g['start'], 'end': g['end'], 'cat': cat, 'assets': g['assets'], 'delivery': g['delivery'],
-    })
+    cats = sorted({cat_of(a) for a in g['assets']}, key=CAT_ORDER.index)
+    for n, cat in enumerate(cats):
+        item = {
+            'id': 'sl-%d' % i if n == 0 else 'sl-%d-%s' % (i, cat), 'site': g['siteKey'], 'siteName': site['name'] if site else g['siteRaw'], 'title': g['title'], 'date': g['date'],
+            'start': g['start'], 'end': g['end'], 'cat': cat, 'assets': [a for a in g['assets'] if cat_of(a) == cat], 'delivery': g['delivery'],
+        }
+        if n:
+            item['part'] = True
+        items.append(item)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 json.dump({'project': project, 'sites': sites, 'periods': periods, 'events': events, 'annotations': annotations, 'items': items}, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

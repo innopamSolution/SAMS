@@ -59,6 +59,7 @@ export async function loadSpatialLogData() {
     const methods = [...new Set(x.assets.map((a) => a.method).filter(Boolean))].join(', ');
     return {
       id: x.id,
+      part: x.part || undefined, // 이름이 같은 자료를 유형별로 나눈 것 중 대표가 아닌 쪽
       title: x.title,
       cat: x.cat,
       date: x.date || '',
@@ -122,7 +123,8 @@ export async function loadSpatialLogData() {
   });
 
   const all = [...items, ...events].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  all.forEach((i) => { i._key = `${i.space}|${i.title}|${i.date}`; }); // 원래 값으로 만든 저장 키
+  // 원래 값으로 만든 저장 키. 유형별로 나눈 아이템은 이름·날짜가 같아 유형을 덧붙인다(대표 아이템은 예전 키를 그대로 쓴다).
+  all.forEach((i) => { i._key = `${i.space}|${i.title}|${i.date}${i.part ? `|${i.cat}` : ''}`; });
   await Promise.all([loadItemStatus(), loadItemEdits()]);
   applyStoredStatus(all); // 관리 화면에서 바꾼 공개 여부
   applyStoredEdits(all); // 관리 화면에서 고친 제목·설명·위치
