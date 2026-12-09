@@ -321,8 +321,8 @@ export function buildTowerPositions(H, baseR, n) {
   return arr;
 }
 
-// 내려받을 파일이 있는지: 이벤트는 파일이 없고, 아직 받지 못한 자료(available=false)도 내려받을 수 없다.
-export const canDownload = (it) => it.cat !== 'event' && (!it.assets || it.assets.some((a) => a.available));
+// 내려받기를 연결한 아이템만 버튼을 보인다(spatiallog.json 의 download). 자료가 없거나 너무 큰 아이템에는 없다.
+export const canDownload = (it) => !!(it.download && it.download.file);
 export const DL_SVG =`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M5 21h14"/></svg>`;
 export const EXPAND_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`;
 export const CUBE_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg>`;
