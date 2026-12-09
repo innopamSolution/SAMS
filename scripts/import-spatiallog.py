@@ -185,7 +185,7 @@ MANUAL_MESHES = {
     ('HQ', 'SD 100% 계획 모델'): {
         # 2025-03-13 자료(250313_HQ: A · B · C 저층부 · C 유리 · C 외관 GLB 5개)를 scripts/glb-to-bin.mjs 로 하나로 합친 파일.
         # 부지 윤곽과 모델 바닥 모양을 겹쳐 맞춘 대략 위치·방향이다(방향 225°, 지면 y=0).
-        'mesh': 'data/k-hq-plan-250313.bin', 'lngLat': [127.053662, 37.54018], 'align': {'rotate': 315, 'groundY': 0, 'shade': True},
+        'mesh': 'data/k-hq-plan-250313.bin', 'lngLat': [127.052647, 37.540405], 'align': {'rotate': 315, 'groundY': 0, 'shade': True},
         'date': '2022-12', 'preview': 'previews/k-hq-plan-250313.mp4', 'available': True,
         'info': [['원본 형식', 'GLB 설계 모델 5개(A · B · C 저층부 · C 유리 · C 외관)를 하나로 합침 (텍스처 없음)'], ['내보낸 프로그램', 'Blender (glTF 내보내기)'], ['모델 파일 날짜', '2025-03-13 (폴더명 기준)'], ['웹 보기 파일', '18.5MB · 정점 49.6만 개']],
     },
