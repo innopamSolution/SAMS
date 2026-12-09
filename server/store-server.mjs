@@ -123,6 +123,24 @@ const server = http.createServer(async (req, res) => {
     const me = userOf(req);
     if (name === 'me' && req.method === 'GET') return sendJson(res, 200, me ? { loggedIn: true, id: me.id, role: me.role, admin: me.role === 'admin' } : { loggedIn: false, admin: false });
 
+    if (name.startsWith('download/')) {
+      const file = name.slice('download/'.length);
+      if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(file)) return sendJson(res, 404, { error: 'unknown file' }); // 폴더를 벗어나는 이름은 받지 않는다
+      if (req.method === 'POST') {
+        if (!me) return sendJson(res, 401, { error: '로그인이 필요합니다' });
+        const exp = Date.now() + DL_MS;
+        return sendJson(res, 200, { url: `${PREFIX}download/${file}?exp=${exp}&sig=${dlSig(file, exp)}` });
+      }
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        const exp = Number(u.searchParams.get('exp'));
+        if (!(exp > Date.now()) || !sameSig(u.searchParams.get('sig') || '', dlSig(file, exp))) return sendJson(res, 401, { error: '주소가 만료되었습니다. 다시 눌러 주세요' });
+        res.writeHead(200, { 'X-Accel-Redirect': ACCEL + file, 'Content-Disposition': `attachment; filename="${file}"`, 'Cache-Control': 'private, no-store', 'X-Sams-Store': '1' });
+        res.end();
+        return;
+      }
+      return sendJson(res, 405, { error: 'method not allowed' });
+    }
+
     if (!NAMES.has(name)) return sendJson(res, 404, { error: 'unknown document' });
     if (!me) return sendJson(res, 401, { error: '로그인이 필요합니다' }); // 로그인해야 모든 데이터를 볼 수 있다
     const admin = me.role === 'admin';
