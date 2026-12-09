@@ -2463,15 +2463,24 @@
      "path": "02_HQ/2023_HQ_Drone/01_Rawdata",
      "kind": "폴더",
      "name": "",
-     "gb": null,
-     "count": null,
+     "gb": 0.011,
+     "count": 1,
      "note": "",
      "extra": "",
      "available": true
     }
    ],
    "delivery": "외장하드",
-   "part": true
+   "part": true,
+   "images": [
+    "media/photo/230412_HQ_Drone/web/hq-0001.jpg"
+   ],
+   "imageThumbs": [
+    "media/photo/230412_HQ_Drone/thumb/hq-0001.jpg"
+   ],
+   "imageGroups": [
+    ""
+   ]
   }
  ]
 }
