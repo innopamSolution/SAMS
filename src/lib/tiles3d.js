@@ -109,6 +109,10 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
   // 타일셋이 실제로 놓인 곳(경계 구의 중심)과 크기. 항목 좌표는 카메라 시점에서 뽑은 값이라 건물에서 어긋날 수 있어
   // 호출하는 쪽이 작은 타일셋이면 이 중심으로 시점을 맞춘다.
   tiles.addEventListener('load-root-tileset', () => {
+    // 전체를 덮는 거친 모델 없이 블록으로만 나뉜 타일셋(2024 성수)은, 그대로 두면 모든 블록이 도착할 때까지 아무것도 안 보인다.
+    // 맨 위 마디는 그릴 내용이 없으므로 'ADD' 로 바꿔 블록이 도착하는 대로 하나씩 보이게 한다.
+    const { root } = tiles;
+    if (root && !root.content && root.refine === 'REPLACE') root.refine = 'ADD';
     if (!onReady) return;
     const sp = new THREE.Sphere();
     if (!tiles.getBoundingSphere(sp)) { onReady(null); return; }
