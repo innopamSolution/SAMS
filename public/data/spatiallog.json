@@ -1340,11 +1340,11 @@
      "available": true,
      "mesh": "data/k-hq-plan-250313.bin",
      "lngLat": [
-      127.052707,
-      37.540022
+      127.05262,
+      37.540322
      ],
      "align": {
-      "rotate": 315,
+      "rotate": 342,
       "groundY": 0,
       "shade": true
      },
