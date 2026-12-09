@@ -14,7 +14,8 @@ src, item_id, name, prefix = sys.argv[1:5]
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.path.join(here, '..', '.data-cache', 'media', 'pano', name)
 data = os.path.join(here, '..', 'public', 'data', 'spatiallog.json')
-files = sorted(f for f in os.listdir(src) if f.lower().endswith(('.jpg', '.jpeg')))
+# 파일 이름 속의 숫자 순(예: 25m < 100m). 숫자가 없으면 이름 순.
+files = sorted((f for f in os.listdir(src) if f.lower().endswith(('.jpg', '.jpeg'))), key=lambda f: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', f)])
 
 
 def meta(path, key):

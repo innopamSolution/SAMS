@@ -1775,14 +1775,192 @@
      "path": "",
      "kind": "폴더",
      "name": "",
-     "gb": null,
-     "count": null,
+     "gb": 0.41,
+     "count": 21,
      "note": "",
      "extra": "",
-     "available": false
+     "available": true
     }
    ],
-   "delivery": "추후 전달"
+   "delivery": "추후 전달",
+   "panoImages": [
+    "media/pano/251224_C4/web/c4-01.jpg",
+    "media/pano/251224_C4/web/c4-02.jpg",
+    "media/pano/251224_C4/web/c4-03.jpg",
+    "media/pano/251224_C4/web/c4-04.jpg",
+    "media/pano/251224_C4/web/c4-05.jpg",
+    "media/pano/251224_C4/web/c4-06.jpg",
+    "media/pano/251224_C4/web/c4-07.jpg",
+    "media/pano/251224_C4/web/c4-08.jpg",
+    "media/pano/251224_C4/web/c4-09.jpg",
+    "media/pano/251224_C4/web/c4-10.jpg",
+    "media/pano/251224_C4/web/c4-11.jpg",
+    "media/pano/251224_C4/web/c4-12.jpg",
+    "media/pano/251224_C4/web/c4-13.jpg",
+    "media/pano/251224_C4/web/c4-14.jpg",
+    "media/pano/251224_C4/web/c4-15.jpg",
+    "media/pano/251224_C4/web/c4-16.jpg",
+    "media/pano/251224_C4/web/c4-17.jpg",
+    "media/pano/251224_C4/web/c4-18.jpg",
+    "media/pano/251224_C4/web/c4-19.jpg",
+    "media/pano/251224_C4/web/c4-20.jpg",
+    "media/pano/251224_C4/web/c4-21.jpg"
+   ],
+   "panoThumbs": [
+    "media/pano/251224_C4/thumb/c4-01.jpg",
+    "media/pano/251224_C4/thumb/c4-02.jpg",
+    "media/pano/251224_C4/thumb/c4-03.jpg",
+    "media/pano/251224_C4/thumb/c4-04.jpg",
+    "media/pano/251224_C4/thumb/c4-05.jpg",
+    "media/pano/251224_C4/thumb/c4-06.jpg",
+    "media/pano/251224_C4/thumb/c4-07.jpg",
+    "media/pano/251224_C4/thumb/c4-08.jpg",
+    "media/pano/251224_C4/thumb/c4-09.jpg",
+    "media/pano/251224_C4/thumb/c4-10.jpg",
+    "media/pano/251224_C4/thumb/c4-11.jpg",
+    "media/pano/251224_C4/thumb/c4-12.jpg",
+    "media/pano/251224_C4/thumb/c4-13.jpg",
+    "media/pano/251224_C4/thumb/c4-14.jpg",
+    "media/pano/251224_C4/thumb/c4-15.jpg",
+    "media/pano/251224_C4/thumb/c4-16.jpg",
+    "media/pano/251224_C4/thumb/c4-17.jpg",
+    "media/pano/251224_C4/thumb/c4-18.jpg",
+    "media/pano/251224_C4/thumb/c4-19.jpg",
+    "media/pano/251224_C4/thumb/c4-20.jpg",
+    "media/pano/251224_C4/thumb/c4-21.jpg"
+   ],
+   "panoPoints": [
+    {
+     "lng": 127.0623697,
+     "lat": 37.5422768,
+     "yaw": 0.1,
+     "alt": 25.009
+    },
+    {
+     "lng": 127.0623698,
+     "lat": 37.5422757,
+     "yaw": 0.1,
+     "alt": 30.018
+    },
+    {
+     "lng": 127.0623701,
+     "lat": 37.5422757,
+     "yaw": 0.1,
+     "alt": 35.065
+    },
+    {
+     "lng": 127.0623701,
+     "lat": 37.5422758,
+     "yaw": 0.1,
+     "alt": 40.048
+    },
+    {
+     "lng": 127.0623704,
+     "lat": 37.542275,
+     "yaw": 0.1,
+     "alt": 45.035
+    },
+    {
+     "lng": 127.0623738,
+     "lat": 37.5422767,
+     "yaw": 0.1,
+     "alt": 50.079
+    },
+    {
+     "lng": 127.0623711,
+     "lat": 37.5422773,
+     "yaw": 0.1,
+     "alt": 55.023
+    },
+    {
+     "lng": 127.0623701,
+     "lat": 37.542278,
+     "yaw": 0.2,
+     "alt": 60.046
+    },
+    {
+     "lng": 127.0623699,
+     "lat": 37.5422755,
+     "yaw": 0.2,
+     "alt": 65.019
+    },
+    {
+     "lng": 127.0623784,
+     "lat": 37.5422762,
+     "yaw": 0.2,
+     "alt": 70.065
+    },
+    {
+     "lng": 127.062373,
+     "lat": 37.5422771,
+     "yaw": 0.2,
+     "alt": 75.113
+    },
+    {
+     "lng": 127.0623767,
+     "lat": 37.542277,
+     "yaw": 0.2,
+     "alt": 80.081
+    },
+    {
+     "lng": 127.0623758,
+     "lat": 37.5422776,
+     "yaw": 0.1,
+     "alt": 85.049
+    },
+    {
+     "lng": 127.0623743,
+     "lat": 37.5422781,
+     "yaw": 0.2,
+     "alt": 90.089
+    },
+    {
+     "lng": 127.0623738,
+     "lat": 37.542275,
+     "yaw": 0.2,
+     "alt": 95.035
+    },
+    {
+     "lng": 127.062378,
+     "lat": 37.5422762,
+     "yaw": 0.2,
+     "alt": 100.125
+    },
+    {
+     "lng": 127.0623777,
+     "lat": 37.5422741,
+     "yaw": -0.1,
+     "alt": 105.175
+    },
+    {
+     "lng": 127.0623761,
+     "lat": 37.5422788,
+     "yaw": 0.1,
+     "alt": 110.095
+    },
+    {
+     "lng": 127.0623803,
+     "lat": 37.5422758,
+     "yaw": 0.2,
+     "alt": 115.081
+    },
+    {
+     "lng": 127.0623805,
+     "lat": 37.5422755,
+     "yaw": 0.2,
+     "alt": 120.087
+    },
+    {
+     "lng": 127.0623807,
+     "lat": 37.5422738,
+     "yaw": 0.2,
+     "alt": 125.106
+    }
+   ],
+   "download": {
+    "file": "251224_C4_pano.zip",
+    "size": "422MB"
+   }
   },
   {
    "id": "sl-11",
