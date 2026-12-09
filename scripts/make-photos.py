@@ -26,7 +26,8 @@ images, thumbs, groups, total = [], [], [], 0
 for n, p in enumerate(files, 1):
     total += os.path.getsize(p)
     folder = '' if os.path.dirname(p) == src.rstrip('/') else unicodedata.normalize('NFC', os.path.basename(os.path.dirname(p)))
-    groups.append(re.sub(r'^\d+[.\s]*', '', folder).split('_')[-1].strip())
+    floor = re.search(r'_(B?\d+층)_', unicodedata.normalize('NFC', os.path.basename(p)))  # 묶음 폴더가 없으면 파일 이름의 층
+    groups.append(re.sub(r'^\d+[.\s]*', '', folder).split('_')[-1].strip() if folder else (floor.group(1) if floor else ''))
     fname = '%s-%02d.jpg' % (prefix, n)
     for kind, size, q in (('web', 2560, '85'), ('thumb', 720, '80')):
         os.makedirs(os.path.join(out, kind), exist_ok=True)
