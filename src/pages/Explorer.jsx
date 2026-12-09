@@ -681,11 +681,25 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   };
 
 
+  // 3D 렌더링에 들어가기 직전의 지도 시점(패널이 열려 있던 여백 포함). 닫을 때 그대로 되돌린다.
+  const camBeforeRef = useRef(null);
+  const camPresetRef = useRef(false);
+  const saveCamera = (preset) => {
+    const map = mapRef.current;
+    if (!map || stateRef.current.three3DActive) return; // 이미 3D 안이면 처음 들어올 때의 시점을 유지
+    const c = map.getCenter();
+    camBeforeRef.current = { center: [c.lng, c.lat], zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), padding: map.getPadding(), basemap: stateRef.current.basemap };
+    camPresetRef.current = !!preset;
+  };
+
   const hide3D = () => {
     const map = mapRef.current;
+    const cam = camBeforeRef.current;
+    camBeforeRef.current = null;
     if (map) {
       if (map.getLayer('sams-3d')) map.removeLayer('sams-3d');
-      map.easeTo({ pitch: 55, bearing: 0, zoom: 16, duration: 900 });
+      if (cam) map.easeTo({ center: cam.center, zoom: cam.zoom, pitch: cam.pitch, bearing: cam.bearing, padding: cam.padding, duration: 900 });
+      else map.easeTo({ pitch: 55, bearing: 0, zoom: 16, duration: 900 });
     }
     patch({ three3DActive: false, three3DTitle: '', three3DItemId: null });
     setBasemap('3d');
@@ -702,7 +716,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       const id = drawerReturnRef.current;
       drawerReturnRef.current = null;
       patch({ drawerId: id });
-      if (map) map.setPadding({ top: 0, bottom: 0, left: 0, right: 384 });
+      if (map && !cam) map.setPadding({ top: 0, bottom: 0, left: 0, right: 384 });
     }
   };
 
@@ -831,7 +845,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     if (it.cat === 'event') { openEventCompare(it, { returnToDrawer: true }); return; }
     if (it.meshUrl || it.pointCloudUrl || it.tilesetUrl) {
       // 모델 파일을 받는 동안 패널·지도를 그대로 두고(옛 화면만 비어 보이지 않게), 준비가 끝나면 한 번에 넘어간다.
-      const go = () => { if (stateRef.current.drawerId !== it.id) return; closeDrawer(); drawerReturnRef.current = it.id; show3DOnMap(it); };
+      const go = () => { if (stateRef.current.drawerId !== it.id) return; saveCamera(true); closeDrawer(); drawerReturnRef.current = it.id; show3DOnMap(it); };
       if (!(it.meshUrl || it.pointCloudUrl)) { go(); return; }
       const slow = setTimeout(() => showToast('3D 데이터를 불러오는 중…'), 300);
       preload3D(it).then(() => { clearTimeout(slow); go(); });
@@ -860,16 +874,26 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const lngLat = it.lat != null ? [it.lng, it.lat] : it.projectLat != null ? [it.projectLng, it.projectLat] : null;
     if (!lngLat) { showToast('위치 정보가 없어 지도에 3D를 표시할 수 없습니다'); return; }
     popupReopenRef.current = reopenPopup ? it : null;
-    patch({ three3DItemId: it.id });
+    if (camPresetRef.current) camPresetRef.current = false; else saveCamera(false);
     setAnnoSpace(it.space || null);
     setAnnoItemId(it.id);
     if (detailPopupRef.current) { detailPopupRef.current.remove(); detailPopupRef.current = null; }
     if (hoverPopupRef.current) { hoverPopupRef.current.remove(); hoverPopupRef.current = null; }
     if (!(it.tilesetUrl || it.meshUrl || it.pointCloudUrl)) { showToast('이 자료는 3D로 볼 수 있는 파일이 아직 없습니다'); return; } // 가짜 3D 를 만들어 보이지 않는다
-    if (it.tilesetUrl && it.lat != null && (await renderTilesAt(it))) return;
-    if (it.meshUrl && it.lat != null) { await renderRealMeshAt(it); return; }
-    if (it.pointCloudUrl && it.lat != null) { await renderRealPointCloudAt(it); return; }
-    await render3DAt(lngLat, it.title, CAT_MAP[it.cat].color, 4600, 10.4);
+    patch({ three3DItemId: it.id }); // 목록 선택 표시 유지 + 배경 드론 즉시 끔(패널 닫힘과 같은 순간에 반영)
+    if (map.getLayer(DRONE_LAYER)) map.setLayoutProperty(DRONE_LAYER, 'visibility', 'none'); // React 반영을 기다리지 않고 바로 끈다
+    try {
+      if (it.tilesetUrl && it.lat != null && (await renderTilesAt(it))) return;
+      if (it.meshUrl && it.lat != null) { await renderRealMeshAt(it); return; }
+      if (it.pointCloudUrl && it.lat != null) { await renderRealPointCloudAt(it); return; }
+      await render3DAt(lngLat, it.title, CAT_MAP[it.cat].color, 4600, 10.4);
+    } catch (err) {
+      console.warn('[3D] 렌더링 실패', err);
+      showToast('3D를 표시하지 못했습니다');
+    } finally {
+      // 끝내 3D 로 들어가지 못했으면 선택·배경을 원래대로 되돌린다
+      patch((st) => (st.three3DActive ? {} : { three3DItemId: null }));
+    }
   };
 
   const openDetail = (it, anchoredToProject, { keepDrawer } = {}) => {
@@ -1169,7 +1193,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const exists = !!map.getLayer(DRONE_LAYER);
     if (exists && (!target || cur !== target.id)) { map.removeLayer(DRONE_LAYER); droneRef.current.id = null; }
     if (!target) return;
-    const visible = st.basemap === '3d' && !st.three3DActive && !st.compareOpen;
+    const visible = st.basemap === '3d' && !st.three3DActive && !st.three3DItemId && !st.compareOpen; // 3D 렌더링에 들어가는 순간부터 배경 드론을 끈다
     if (!map.getLayer(DRONE_LAYER)) {
       if (!visible) return; // 안 보일 때는 만들지 않는다(타일을 받지 않게)
       addTilesLayer(maplibregl, map, {
@@ -1180,7 +1204,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     }
     map.setLayoutProperty(DRONE_LAYER, 'visibility', visible ? 'visible' : 'none');
   }
-  useEffect(() => { syncDrone(); }, [state.basemap, state.three3DActive, state.compareOpen, state.drawerId, state.periodDrawer]);
+  useEffect(() => { syncDrone(); }, [state.basemap, state.three3DActive, state.three3DItemId, state.compareOpen, state.drawerId, state.periodDrawer]);
   useEffect(() => { // 3D 데이터가 있는 아이템의 패널을 잠시 열어 두면 '3D 렌더링'을 누르기 전에 파일을 받아 둔다
     const it = state.drawerId ? itemById(state.drawerId) : null;
     if (!it || !(it.meshUrl || it.pointCloudUrl)) return undefined;
