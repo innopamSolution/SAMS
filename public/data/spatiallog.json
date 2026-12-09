@@ -2405,7 +2405,26 @@
      "count": null,
      "note": "",
      "extra": "",
-     "available": true
+     "available": true,
+     "lngLat": [
+      127.052607,
+      37.539905
+     ],
+     "align": {
+      "rotate": 350.0
+     },
+     "pointcloud": "data/hq-pointcloud.bin",
+     "preview": "previews/hq-pointcloud.mp4",
+     "info": [
+      [
+       "원본 형식",
+       "LAS (포인트 8.3억 개)"
+      ],
+      [
+       "웹 보기 파일",
+       "14MB · 20cm 간격으로 솎은 95.8만 점"
+      ]
+     ]
     }
    ],
    "delivery": "외장하드"

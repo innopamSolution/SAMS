@@ -201,6 +201,11 @@ MANUAL_CLOUDS = {
         'available': True,
         'info': [['원본 형식', 'LAS (포인트 4,774만 개, 1.2GB)'], ['웹 보기 파일', '11MB · 15cm 간격으로 솎은 75.7만 점']],
     },
+    ('HQ', '이마트 철거 전 부지'): {
+        'pointcloud': 'data/hq-pointcloud.bin', 'lngLat': [127.052607, 37.539905], 'align': {'rotate': 350}, 'preview': 'previews/hq-pointcloud.mp4',
+        'available': True,
+        'info': [['원본 형식', 'LAS (포인트 8.3억 개)'], ['웹 보기 파일', '14MB · 20cm 간격으로 솎은 95.8만 점']],
+    },
 }
 
 
