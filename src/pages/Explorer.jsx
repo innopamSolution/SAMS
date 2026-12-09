@@ -1155,7 +1155,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     if (!map.getLayer(DRONE_LAYER)) {
       if (!visible) return; // 안 보일 때는 만들지 않는다(타일을 받지 않게)
       addTilesLayer(maplibregl, map, {
-        layerId: DRONE_LAYER, beforeId: 'space-sites-fill', url: target.tilesetUrl, lngLat: [target.lng, target.lat], probe: target.probe, cacheMB: 256,
+        layerId: DRONE_LAYER, beforeId: 'space-sites-fill', url: target.tilesetUrl, lngLat: [target.lng, target.lat], probe: target.probe, cacheMB: 384,
         onError: (err) => console.warn('[drone] 불러오기 실패', err),
       });
       droneRef.current.id = target.id;
@@ -1670,7 +1670,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     map.on('load', async () => {
       try { map.setTerrain({ source: 'terrain', exaggeration: 1.15 }); } catch { /* noop */ }
       if (node.item && node.item.tilesetUrl) {
-        addTilesLayer(maplibregl, map, { url: node.item.tilesetUrl, lngLat: ll, probe: node.item.probe, cacheMB: 256, errorTarget: 16 }); // 두 화면을 한꺼번에 받으므로 한 단계 거칠게(받는 양 약 30% 감소)
+        addTilesLayer(maplibregl, map, { url: node.item.tilesetUrl, lngLat: ll, probe: node.item.probe, cacheMB: 384, errorTarget: 16 }); // 두 화면을 한꺼번에 받으므로 한 단계 거칠게(받는 양 약 30% 감소)
       } else if (node.item && node.item.meshUrl) {
         const { positions, colors, indices } = await loadMeshAsset(node.item.meshUrl, node.item.align);
         addRealMeshLayer(maplibregl, map, ll, positions, colors, indices, { followTerrain: !!(node.item.align && node.item.align.groundY != null) });

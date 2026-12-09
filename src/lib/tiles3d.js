@@ -76,7 +76,7 @@ function flatten(scene) {
  *   groundH: 타일셋 좌표계(타원체 높이)에서 지면(길)의 높이(m). 이 높이가 로컬 y=0 — 곧 지형 위 지면이 된다.
  *   probe:   [lng, lat] 목록(보통 사이트 폴리곤). 타일이 다 들어오면 이 둘레의 표면 높이(하위 25%)를 지면으로 삼아 groundH 를 맞춘다.
  */
-export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, probe = null, cacheMB = 384, errorTarget = 12, fade = true, onError, onReady, layerId = 'sams-3d', beforeId }) {
+export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, probe = null, cacheMB = 512, errorTarget = 12, fade = true, onError, onReady, layerId = 'sams-3d', beforeId }) {
   // layerId 가 기본값(sams-3d)이면 "3D 렌더링" 본 화면용이다(map.__sams3d 를 잡고 피킹·메모가 이것을 쓴다).
   // 다른 id(예: 배경 드론 레이어)는 지도에 얹기만 하고 map.__sams3d 는 건드리지 않는다.
   const primary = layerId === 'sams-3d';
@@ -168,6 +168,7 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
   };
   if (primary) map.__sams3d = model;
 
+  const MAX_ERROR = 64; let refusedAt = 0; let raisedAt = 0;
   const rotX = new THREE.Matrix4().makeRotationAxis(new THREE.Vector3(1, 0, 0), Math.PI / 2);
   const layer = {
     id: layerId,
@@ -219,6 +220,18 @@ export function addTilesLayer(maplibregl, map, { url, lngLat, groundH = 37, prob
       tiles.setResolution(lod, gl.drawingBufferWidth, gl.drawingBufferHeight);
 
       tiles.update();
+      // 화면이 요구하는 타일이 보관 한도보다 많으면(확대·원경) 받고 버리기를 되풀이하며 깜박인다.
+      // 한도에 막혀 못 받은 타일이 계속 나오는 동안 상세도(errorTarget)를 올려 필요량을 한도에 맞추고,
+      // 한동안 막힘이 없으면 조금씩 원래 값으로 되돌린다.
+      const now = performance.now();
+      if (tiles.stats.refused >= 6) {
+        refusedAt = now;
+        if (now - raisedAt > 200) { tiles.errorTarget = Math.min(MAX_ERROR, tiles.errorTarget * 1.12); raisedAt = now; }
+        map.triggerRepaint();
+      } else if (tiles.errorTarget > errorTarget && now - refusedAt > 3000 && now - raisedAt > 1000 && tiles.loadProgress >= 1) {
+        tiles.errorTarget = Math.max(errorTarget, tiles.errorTarget * 0.94); raisedAt = now;
+        map.triggerRepaint();
+      }
       this.renderer.resetState();
       this.renderer.render(scene, camera);
       if (tiles.loadProgress < 1) map.triggerRepaint();
