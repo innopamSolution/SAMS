@@ -135,6 +135,7 @@ const initialState = {
   docHover: null,
   activeId: null,
   three3DActive: false,
+  three3DItemId: null, // 3D 렌더링 중인 아이템(왼쪽 목록에서 선택된 것으로 표시)
   three3DTitle: '',
   basemap: '3d', // 기본 지도는 3D(위성+지형, 기울인 시점). 일반지도·위성은 우측 상단에서 바꾼다.
   toast: null,
@@ -249,6 +250,15 @@ function fitModel(map, points) {
   const to = { center: map.getCenter(), zoom: map.getZoom(), pitch: 55 };
   map.jumpTo(from);
   map.flyTo({ ...to, duration: 900 });
+}
+
+// 3D 렌더링에 필요한 엔진과 모델 파일을 미리 받아 둔다(이미 받았으면 곧바로 끝난다). 실패해도 여기서는 무시하고, 실제로 그릴 때 다시 시도·안내한다.
+async function preload3D(it) {
+  try {
+    await ensureThree();
+    if (it.meshUrl) await loadMeshAsset(it.meshUrl, it.align);
+    else if (it.pointCloudUrl) await loadPointCloud(it.pointCloudUrl);
+  } catch { /* noop */ }
 }
 
 function threeDItemForSpace(space) {
@@ -677,7 +687,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       if (map.getLayer('sams-3d')) map.removeLayer('sams-3d');
       map.easeTo({ pitch: 55, bearing: 0, zoom: 16, duration: 900 });
     }
-    patch({ three3DActive: false, three3DTitle: '' });
+    patch({ three3DActive: false, three3DTitle: '', three3DItemId: null });
     setBasemap('3d');
     // If this 3D render was opened from a detail popup's "3D 보기" button,
     // bring that same popup back up in the state it was left in.
@@ -819,7 +829,14 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
 
   const viewRealData = (it) => {
     if (it.cat === 'event') { openEventCompare(it, { returnToDrawer: true }); return; }
-    if (it.meshUrl || it.pointCloudUrl || it.tilesetUrl) { closeDrawer(); drawerReturnRef.current = it.id; show3DOnMap(it); return; }
+    if (it.meshUrl || it.pointCloudUrl || it.tilesetUrl) {
+      // 모델 파일을 받는 동안 패널·지도를 그대로 두고(옛 화면만 비어 보이지 않게), 준비가 끝나면 한 번에 넘어간다.
+      const go = () => { if (stateRef.current.drawerId !== it.id) return; closeDrawer(); drawerReturnRef.current = it.id; show3DOnMap(it); };
+      if (!(it.meshUrl || it.pointCloudUrl)) { go(); return; }
+      const slow = setTimeout(() => showToast('3D 데이터를 불러오는 중…'), 300);
+      preload3D(it).then(() => { clearTimeout(slow); go(); });
+      return;
+    }
     // 상세 패널에서 연 파노라마는 미리보기(지도 핀)에서 보고 있던 사진부터 크게 보여준다.
     if (it.cat === 'pano' && it.panoImages && it.panoImages.length) { openPanoViewer(it.panoImages, it.id === stateRef.current.drawerId ? Math.min(panoIdx, it.panoImages.length - 1) : 0); return; }
     if (it.images && it.images.length) { openPanoViewer(it.images, it.id === stateRef.current.drawerId ? Math.min(panoIdx, it.images.length - 1) : 0, '이미지', it.imageGroups); return; }
@@ -843,6 +860,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     const lngLat = it.lat != null ? [it.lng, it.lat] : it.projectLat != null ? [it.projectLng, it.projectLat] : null;
     if (!lngLat) { showToast('위치 정보가 없어 지도에 3D를 표시할 수 없습니다'); return; }
     popupReopenRef.current = reopenPopup ? it : null;
+    patch({ three3DItemId: it.id });
     setAnnoSpace(it.space || null);
     setAnnoItemId(it.id);
     if (detailPopupRef.current) { detailPopupRef.current.remove(); detailPopupRef.current = null; }
@@ -1116,7 +1134,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
       keyword: '', activeCats: {}, compareOpen: false, groupBy: 'space', advOpen: false,
       drawerId: null, siteDrawer: null, periodDrawer: null, yearSel: {}, periodSel: {}, siteSel: {},
       project: '전체 프로젝트', epsg: '좌표계 전체', boundsFilter: false,
-      hoveredId: null, docHover: null, activeId: null, three3DActive: false, three3DTitle: '',
+      hoveredId: null, docHover: null, activeId: null, three3DActive: false, three3DTitle: '', three3DItemId: null,
     });
     setBasemap('3d');
     if (map) { map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); fitHome(map, 900); }
@@ -1163,6 +1181,12 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
     map.setLayoutProperty(DRONE_LAYER, 'visibility', visible ? 'visible' : 'none');
   }
   useEffect(() => { syncDrone(); }, [state.basemap, state.three3DActive, state.compareOpen, state.drawerId, state.periodDrawer]);
+  useEffect(() => { // 3D 데이터가 있는 아이템의 패널을 잠시 열어 두면 '3D 렌더링'을 누르기 전에 파일을 받아 둔다
+    const it = state.drawerId ? itemById(state.drawerId) : null;
+    if (!it || !(it.meshUrl || it.pointCloudUrl)) return undefined;
+    const timer = setTimeout(() => preload3D(it), 600);
+    return () => clearTimeout(timer);
+  }, [state.drawerId]);
 
   function updateMapControls(v) {
     const map = mapRef.current;
@@ -2181,7 +2205,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
                   {g.items.map((it) => {
                     const c = CAT_MAP[it.cat];
                     // 시점 비교 중이면 비교 대상 두 자료도 활성 상태(배경색)로 보여준다.
-                    const isActive = s.activeId === it.id || s.drawerId === it.id || (s.compareOpen && (cmpNodeA?.item?.id === it.id || cmpNodeB?.item?.id === it.id));
+                    const isActive = s.activeId === it.id || s.drawerId === it.id || (s.three3DActive && s.three3DItemId === it.id) || (s.compareOpen && (cmpNodeA?.item?.id === it.id || cmpNodeB?.item?.id === it.id));
                     const isHover = s.hoveredId === it.id;
                     let rowBg = 'transparent';
                     if (isActive) { rowBg = '#ECEEFC'; }
