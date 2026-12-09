@@ -5,7 +5,32 @@
 //   count * uint8[3]    real RGB sampled from the source point cloud
 const cache = new Map();
 
-export function loadPointCloud(url) {
+// 원본 좌표계와 지도 방향이 어긋난 자료를 위한 보정(로컬 프레임 x=동, y=위, z=남 기준).
+//   rotate: 위에서 봤을 때 반시계 방향 회전(도). 회전 중심은 점 구름의 중심(= lngLat)이다.
+function alignCloud(pc, align) {
+  const { positions, bounds } = pc;
+  const out = new Float32Array(positions.length);
+  const rad = ((align.rotate || 0) * Math.PI) / 180;
+  const c = Math.cos(rad), s = Math.sin(rad);
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (let i = 0; i < positions.length; i += 3) {
+    let x = positions[i], z = positions[i + 2];
+    if (rad) { const n = -z; const e2 = x * c - n * s; const n2 = x * s + n * c; x = e2; z = -n2; }
+    out[i] = x; out[i + 1] = positions[i + 1] - (align.groundY || 0); out[i + 2] = z;
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+  }
+  return { ...pc, positions: out, bounds: { ...bounds, minX, maxX, minZ, maxZ } };
+}
+
+export function loadPointCloud(url, align) {
+  if (!align) return loadPointCloudRaw(url);
+  const key = url + '|' + JSON.stringify(align);
+  if (!cache.has(key)) cache.set(key, loadPointCloudRaw(url).then((pc) => alignCloud(pc, align)));
+  return cache.get(key);
+}
+
+function loadPointCloudRaw(url) {
   if (cache.has(url)) return cache.get(url);
   const promise = fetch(url)
     .then((res) => res.arrayBuffer())

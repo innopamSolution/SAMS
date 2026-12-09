@@ -56,6 +56,7 @@ export async function loadSpatialLogData() {
     const tileAsset = x.assets.find((a) => a.tileset);
     const embedAsset = x.assets.find((a) => isEmbeddable(a.path));
     const meshAsset = x.assets.find((a) => a.mesh); // 직접 연결한 설계 모델
+    const cloudAsset = x.assets.find((a) => a.pointcloud); // 직접 연결한 포인트클라우드
     const date = x.date || (meshAsset && meshAsset.date) || '';
     const per = periodOf(date);
     const totalGB = x.assets.reduce((t, a) => t + (a.gb || 0), 0);
@@ -79,10 +80,11 @@ export async function loadSpatialLogData() {
       period: per ? per.name : null,
       tilesetUrl: tileAsset ? new URL(asset(tileAsset.tileset), window.location.href).href : null, // 타일 렌더러는 절대 주소가 필요하다
       groundH: tileAsset && tileAsset.groundH != null ? tileAsset.groundH : null,
-      previewVideo: (tileAsset || meshAsset)?.preview ? asset((tileAsset || meshAsset).preview) : undefined, // 미리 찍어 둔 360° 영상(첫 장면 그림은 같은 이름의 .jpg)
+      previewVideo: (tileAsset || meshAsset || cloudAsset)?.preview ? asset((tileAsset || meshAsset || cloudAsset).preview) : undefined, // 미리 찍어 둔 360° 영상(첫 장면 그림은 같은 이름의 .jpg)
       meshUrl: meshAsset ? asset(meshAsset.mesh) : undefined,
-      meshLngLat: meshAsset ? meshAsset.lngLat : undefined, // 모델 중심(마커 위치와 따로 둔다)
-      align: meshAsset ? meshAsset.align : undefined,
+      pointCloudUrl: cloudAsset ? asset(cloudAsset.pointcloud) : undefined,
+      meshLngLat: (meshAsset || cloudAsset) ? (meshAsset || cloudAsset).lngLat : undefined, // 모델 중심(마커 위치와 따로 둔다)
+      align: (meshAsset || cloudAsset) ? (meshAsset || cloudAsset).align : undefined,
       probe: site && site.polygon ? site.polygon : null,
       // 파노라마·사진 그룹: 서버의 media/ 에 올린 웹용 사본(상대 경로). 오른쪽 패널 미리보기와 전체 화면 보기가 이것을 쓴다.
       // 미리보기(오른쪽 패널·지도 팝업)용 작은 사본. 전체 화면 보기만 큰 사진(panoImages)을 받는다.

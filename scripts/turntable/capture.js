@@ -6,7 +6,8 @@ import { addTilesLayer } from '../../src/lib/tiles3d';
 import { loadSpatialLogData } from '../../src/data/spatiallog';
 import { ITEMS } from '../../src/data/explorerData';
 import { loadMeshAsset } from '../../src/lib/meshAsset';
-import { addRealMeshLayer } from '../../src/lib/three3d';
+import { loadPointCloud } from '../../src/lib/pointCloudAsset';
+import { addRealMeshLayer, addRealPointCloudLayer } from '../../src/lib/three3d';
 import { ensureThree } from '../../src/lib/popupHelpers';
 
 const FRAMES = 240; // 24fps 로 10초에 한 바퀴
@@ -30,6 +31,12 @@ window.capture = async (id) => {
     const { positions, colors, indices, bounds } = await loadMeshAsset(it.meshUrl, it.align);
     const ll = it.meshLngLat || [it.lng, it.lat];
     addRealMeshLayer(maplibregl, map, ll, positions, colors, indices, { followTerrain: true });
+    sphere = { lng: ll[0], lat: ll[1], radius: Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) * 0.7 };
+  } else if (it.pointCloudUrl) { // 실측 포인트클라우드
+    await ensureThree();
+    const { positions, colors, bounds } = await loadPointCloud(it.pointCloudUrl, it.align);
+    const ll = it.meshLngLat || [it.lng, it.lat];
+    addRealPointCloudLayer(maplibregl, map, ll, positions, colors);
     sphere = { lng: ll[0], lat: ll[1], radius: Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) * 0.7 };
   } else ({ tiles } = addTilesLayer(maplibregl, map, { url: it.tilesetUrl, lngLat: [it.lng, it.lat], probe: it.probe, cacheMB: 768, errorTarget: 20, fade: false, onReady: (s) => { sphere = s; } }));
   while (!sphere) await wait(200);

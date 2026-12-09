@@ -191,6 +191,16 @@ MANUAL_MESHES = {
     },
 }
 
+# 엑셀에 웹용 경로가 없는 실측 포인트클라우드 — scripts/las-to-bin.py 로 솎아 만든 파일(public/data)을 직접 연결한다.
+# LAS 에 지도 좌표가 없어 드론 타일드 메시에 겹쳐 맞춘 대략 위치·방향이다(lngLat = 점 구름 중심, rotate = 위에서 본 반시계 회전).
+MANUAL_CLOUDS = {
+    ('펍지성수', '한일피복 리모델링 전 현황'): {
+        'pointcloud': 'data/hanil-pointcloud.bin', 'lngLat': [127.045644, 37.54583], 'align': {'rotate': 0}, 'preview': 'previews/hanil-pointcloud.mp4',
+        'available': True,
+        'info': [['원본 형식', 'LAS (포인트 4,774만 개, 1.2GB)'], ['웹 보기 파일', '11MB · 15cm 간격으로 솎은 75.7만 점']],
+    },
+}
+
 
 def asset_of(r):
     path = (r.get(11) or '').replace('\\', '/').strip()
@@ -222,6 +232,9 @@ for key, g in groups.items():
     for a in g['assets']:
         if key in MANUAL_MESHES and cat_of(a) == 'model3d':
             a.update(MANUAL_MESHES[key])
+            continue
+        if key in MANUAL_CLOUDS and cat_of(a) == 'pointcloud':
+            a.update(MANUAL_CLOUDS[key])
             continue
         if '타일드' in a['detail'] and a['path']:
             folder = os.path.join(ROOT, a['path'].replace('/', os.sep))

@@ -2239,7 +2239,26 @@
      "count": null,
      "note": "",
      "extra": "",
-     "available": true
+     "available": true,
+     "pointcloud": "data/hanil-pointcloud.bin",
+     "lngLat": [
+      127.045644,
+      37.54583
+     ],
+     "align": {
+      "rotate": 0.0
+     },
+     "info": [
+      [
+       "원본 형식",
+       "LAS (포인트 4,774만 개, 1.2GB)"
+      ],
+      [
+       "웹 보기 파일",
+       "11MB · 15cm 간격으로 솎은 75.7만 점"
+      ]
+     ],
+     "preview": "previews/hanil-pointcloud.mp4"
     }
    ],
    "delivery": "외장하드",

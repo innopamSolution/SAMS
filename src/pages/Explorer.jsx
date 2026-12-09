@@ -257,7 +257,7 @@ async function preload3D(it) {
   try {
     await ensureThree();
     if (it.meshUrl) await loadMeshAsset(it.meshUrl, it.align);
-    else if (it.pointCloudUrl) await loadPointCloud(it.pointCloudUrl);
+    else if (it.pointCloudUrl) await loadPointCloud(it.pointCloudUrl, it.align);
   } catch { /* noop */ }
 }
 
@@ -734,11 +734,11 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
   const renderRealPointCloudAt = async (it) => {
     const map = mapRef.current;
     if (!map) return;
-    const lngLat = [it.lng, it.lat];
+    const lngLat = it.meshLngLat || [it.lng, it.lat];
     const ok = await ensureThree();
     if (!ok) { showToast('3D 엔진을 불러오지 못했습니다'); return; }
     showToast('실측 포인트클라우드 데이터를 불러오는 중…');
-    const { positions, colors } = await loadPointCloud(it.pointCloudUrl);
+    const { positions, colors } = await loadPointCloud(it.pointCloudUrl, it.align);
     if (stateRef.current.basemap !== '3d') setBasemap('3d');
     addRealPointCloudLayer(maplibregl, map, lngLat, positions, colors);
     map.flyTo({ center: lngLat, zoom: Math.max(map.getZoom(), 16.6), pitch: 55, duration: 900 });
@@ -1723,7 +1723,7 @@ export default function Explorer({ onNavigate = () => {}, focus = null, resetTic
         const { positions, colors, indices } = await loadMeshAsset(node.item.meshUrl, node.item.align);
         addRealMeshLayer(maplibregl, map, ll, positions, colors, indices, { followTerrain: !!(node.item.align && node.item.align.groundY != null) });
       } else if (node.item && node.item.pointCloudUrl) {
-        const { positions, colors } = await loadPointCloud(node.item.pointCloudUrl);
+        const { positions, colors } = await loadPointCloud(node.item.pointCloudUrl, node.item.align);
         addRealPointCloudLayer(maplibregl, map, ll, positions, colors);
       } else if (node.pc) {
         add3DLayer(maplibregl, map, node.pc.color, ll, Math.round(node.pc.count * 1.1 + 2600), node.pc.H * 7);
